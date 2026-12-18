@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gazeta">
+<meta name="theme-color" content="#14202c">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<title>Gazeta Mișșișșippi</title>
+<style>
+@font-face{font-family:Bevan;src:url(fonts/bevan-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Bevan;src:url(fonts/bevan-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-024F,U+0259,U+1E00-1EFF}
+@font-face{font-family:'Special Elite';src:url(fonts/special-elite-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:'Special Elite';src:url(fonts/special-elite-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-024F,U+0259,U+1E00-1EFF}
+@font-face{font-family:Nunito;font-weight:700;src:url(fonts/nunito-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Nunito;font-weight:700;src:url(fonts/nunito-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-024F,U+0259,U+1E00-1EFF}
+@font-face{font-family:Nunito;font-weight:900;src:url(fonts/nunito-latin-900-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Nunito;font-weight:900;src:url(fonts/nunito-latin-ext-900-normal.woff2) format('woff2');unicode-range:U+0100-024F,U+0259,U+1E00-1EFF}
+:root{--paper:#f6eedb;--paper2:#efe3c6;--ink:#2b2118;--muted:#76644e;--red:#c8372d;--gold:#d9a521;--blue:#2f5d8a;--accent:#f4a259;--accent-d:#b9733a;--good:#4f9d5b;--cork:#c89b62}
+*{box-sizing:border-box}
+html{background:#14202c}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(circle at 50% 0,#2f4a63,#14202c) fixed;font:700 19px/1.45 Nunito,"Trebuchet MS",system-ui,sans-serif;color:var(--ink);padding:14px 14px 40px;touch-action:manipulation;-webkit-text-size-adjust:100%}
+#app{max-width:1040px;margin:0 auto}
+button{font:inherit;cursor:pointer;touch-action:manipulation}
+.paper{background:var(--paper) repeating-linear-gradient(0deg,rgba(120,90,40,.035) 0 2px,transparent 2px 5px);border-radius:6px;box-shadow:0 14px 40px rgba(0,0,0,.45);padding:22px 26px;position:relative}
+/* capul de ziar */
+.mast{text-align:center;border-bottom:4px double var(--ink);padding-bottom:8px;margin-bottom:14px}
+.mast .name{font:400 clamp(30px,6.4vw,62px)/1.05 Bevan,Georgia,serif;letter-spacing:.02em;margin:6px 0 2px}
+.mast .name svg{width:.8em;height:.95em;vertical-align:-.08em}
+.mast .row{display:flex;justify-content:space-between;gap:10px;border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);padding:3px 4px;font:400 14px 'Special Elite',monospace;text-transform:uppercase;letter-spacing:.04em}
+.mast.small .name{font-size:clamp(24px,4.2vw,38px)}
+h1,h2,h3{font-family:Bevan,Georgia,serif;font-weight:400;margin:.2em 0 .3em;line-height:1.1}
+h1{font-size:clamp(30px,5.4vw,52px);text-align:center}
+h2{font-size:clamp(24px,3.6vw,34px)}
+h3{font-size:22px}
+.kicker{font:400 15px 'Special Elite',monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--red);text-align:center}
+.sub{text-align:center;font-style:italic;color:var(--muted);margin:0 0 14px}
+.type{font-family:'Special Elite',monospace;font-weight:400;font-size:20px;line-height:1.55}
+.type p{margin:.55em 0}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.cols>div{min-width:0}
+@media (max-width:900px){.cols{grid-template-columns:1fr}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:900;font-size:21px;padding:14px 22px;border:0;border-radius:16px;background:var(--accent);color:var(--ink);box-shadow:0 5px 0 var(--accent-d);min-height:60px}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--accent-d)}
+.btn.blue{background:#8ec5e8;box-shadow:0 5px 0 #4f8db5}
+.btn.ghost{background:transparent;box-shadow:none;color:var(--muted);font-size:17px;min-height:0;padding:8px 10px}
+.btn:disabled{opacity:.45}
+.wide{width:100%}
+.center{text-align:center}
+.row-btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+/* chioșcul */
+.stand{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;margin:10px 0 6px}
+.issue{background:#fffaf0;border:2px solid var(--ink);border-radius:8px;padding:12px;text-align:center;position:relative;overflow:hidden}
+.issue img{width:100%;border-radius:4px;border:1.5px solid var(--ink);display:block}
+.issue .nr{font:400 26px Bevan,serif;margin:6px 0 0}
+.issue .when{font:400 14px 'Special Elite',monospace;color:var(--muted);text-transform:uppercase}
+.issue.future{background:repeating-linear-gradient(45deg,#e9dfc8 0 12px,#e2d6bb 12px 24px);color:var(--muted)}
+.issue.future .ph{aspect-ratio:16/9;border:1.5px dashed var(--muted);border-radius:4px;display:flex;align-items:center;justify-content:center;font:400 54px Bevan,serif}
+.lockrow{display:flex;gap:8px;margin-top:10px}
+.lockrow input{flex:1;min-width:0;font:900 22px Nunito,sans-serif;text-transform:uppercase;letter-spacing:.12em;text-align:center;padding:10px;border:2px solid var(--ink);border-radius:12px;background:#fff}
+.msg{min-height:1.5em;color:var(--red);font-size:17px;margin-top:6px}
+.stamp-solved{position:absolute;top:18px;right:-6px;transform:rotate(12deg);font:400 20px Bevan,serif;color:var(--red);border:3px solid var(--red);border-radius:8px;padding:2px 10px;background:rgba(255,250,240,.85)}
+.panels{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+@media (max-width:760px){.panels{grid-template-columns:1fr}}
+.carnet table{width:100%;border-collapse:collapse;font-size:18px}
+.carnet td,.carnet th{border-bottom:1.5px dashed #b9a582;padding:6px 4px;text-align:left}
+.carnet th{font:400 14px 'Special Elite',monospace;text-transform:uppercase;color:var(--muted)}
+.carnet .code{font:400 28px Bevan,serif}
+.gold{color:var(--gold);text-shadow:0 1px 0 #7a5a00}
+.rank{display:flex;align-items:center;gap:10px;background:#fffaf0;border:2px solid var(--ink);border-radius:12px;padding:8px 12px;margin-bottom:10px}
+.rank svg{width:34px;height:41px;flex:none}
+.rank b{font:400 30px Bevan,serif}
+.board{background:var(--cork) radial-gradient(circle at 30% 20%,rgba(255,255,255,.12),transparent 60%);border:6px solid #7b5530;border-radius:8px;min-height:200px;padding:16px;display:flex;flex-wrap:wrap;gap:14px;align-content:flex-start;box-shadow:inset 0 0 18px rgba(0,0,0,.35)}
+.note{background:#fffbe9;padding:12px 14px 10px;font:400 18px/1.35 'Special Elite',monospace;box-shadow:2px 4px 8px rgba(0,0,0,.35);position:relative;max-width:240px}
+.note::before{content:"";position:absolute;top:-7px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff8a7a,#b2271b);box-shadow:0 2px 2px rgba(0,0,0,.4)}
+.note.big{font-size:21px;font-family:Bevan,serif;letter-spacing:.03em;white-space:nowrap;max-width:none}
+.note.empty{background:rgba(255,251,233,.35);color:rgba(43,33,24,.55);box-shadow:none;border:2px dashed rgba(43,33,24,.4)}
+.note.empty::before{display:none}
+/* ediția */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:-4px 0 14px}
+.tabs button{border:2px solid var(--ink);background:#fffaf0;border-radius:999px;padding:6px 14px;font-weight:900;font-size:16px;color:var(--ink)}
+.tabs button.on{background:var(--ink);color:var(--paper)}
+.tabs button:disabled{opacity:.4}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:10px}
+.acorns{display:inline-flex;align-items:center;gap:6px;background:#fffaf0;border:2px solid var(--ink);border-radius:999px;padding:4px 14px 4px 8px;font-weight:900}
+.acorns svg{width:24px;height:29px}
+.acorns.bump{animation:bump .5s}
+@keyframes bump{30%{transform:scale(1.25)}}
+.scene{position:relative;border:2px solid var(--ink);border-radius:6px;overflow:hidden;background:#000;line-height:0}
+.scene img{width:100%;display:block}
+.hot{position:absolute;transform:translate(-50%,-50%);border-radius:50%;border:0;background:transparent;padding:0;-webkit-tap-highlight-color:transparent}
+.pop{position:absolute;transform:translate(-50%,-50%);pointer-events:none;width:64px;height:77px;animation:popup 1.4s ease-out forwards;z-index:5}
+@keyframes popup{0%{opacity:0;transform:translate(-50%,-20%) scale(.3)}25%{opacity:1;transform:translate(-50%,-90%) scale(1.25) rotate(-12deg)}60%{transform:translate(-50%,-110%) scale(1) rotate(8deg)}100%{opacity:0;transform:translate(-50%,-160%) scale(.9)}}
+.bubble{position:absolute;transform:translate(-50%,-115%);background:#fffaf0;border:2px solid var(--ink);border-radius:14px;padding:8px 12px;font:700 16px/1.3 Nunito,sans-serif;max-width:min(320px,70%);width:max-content;z-index:6;box-shadow:0 4px 10px rgba(0,0,0,.3);animation:fadein .2s;pointer-events:none;line-height:1.3}
+@keyframes fadein{from{opacity:0}}
+.hint-coins{font-size:16px;color:var(--muted);margin-top:6px}
+.caption{font:400 14px 'Special Elite',monospace;color:var(--muted);margin:6px 2px 0;line-height:1.3}
+/* scrisoarea cifrată */
+.letter{background:#fffdf4 repeating-linear-gradient(transparent 0 46px,#e6dcc4 46px 48px);border:1.5px solid #cdbf9e;box-shadow:0 6px 16px rgba(0,0,0,.18);transform:rotate(-.6deg);padding:18px 22px;margin:16px 0;font:400 clamp(24px,3.4vw,34px)/48px 'Special Elite',monospace;letter-spacing:.16em;word-spacing:.35em;color:#1d2a55}
+.letter .sig{display:block;text-align:right;margin-top:4px;color:#7a1f16}
+.value{display:inline-flex;align-items:center;gap:6px;background:var(--ink);color:var(--paper);border-radius:999px;padding:4px 14px 4px 8px;font-weight:900}
+.value svg{width:22px;height:27px}
+.hints{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0;align-items:start}
+@media (max-width:620px){.hints{grid-template-columns:1fr}}
+.hint{border:2px solid var(--ink);border-radius:12px;background:#fffaf0;padding:10px 12px;min-height:72px;font-size:17px;text-align:left;color:var(--ink)}
+.hint.locked{background:#e9ddc2;text-align:center;font-weight:900}
+.alpha{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px;font:400 16px 'Special Elite',monospace}
+.alpha span{display:inline-flex;flex-direction:column;align-items:center;border:1px solid #b9a582;border-radius:4px;padding:1px 3px;background:#fff;min-width:22px}
+.alpha span i{font-style:normal;color:var(--red)}
+.keypad{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;max-width:520px;margin:8px auto 0}
+.keypad button{font:400 32px Bevan,serif;padding:10px 0;border:2px solid var(--ink);border-radius:14px;background:#fffaf0;box-shadow:0 4px 0 var(--ink);color:var(--ink)}
+.keypad button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.say{display:flex;gap:12px;align-items:flex-start;margin:12px 0}
+.say img{width:64px;height:64px;border-radius:50%;border:2px solid var(--ink);flex:none}
+.say .b{background:#fffaf0;border:2px solid var(--ink);border-radius:14px;padding:8px 14px;position:relative}
+.solvedbox{text-align:center;padding:10px 0}
+.bigstamp{display:inline-block;font:400 clamp(40px,8vw,74px) Bevan,serif;color:var(--red);border:6px solid var(--red);border-radius:14px;padding:4px 22px;transform:rotate(-8deg);margin:10px 0 18px;mix-blend-mode:multiply;animation:stamp .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes stamp{0%{transform:rotate(-8deg) scale(2.6);opacity:0}100%{transform:rotate(-8deg) scale(1);opacity:1}}
+.codecard{display:inline-block;background:#fffaf0;border:3px solid var(--ink);border-radius:12px;padding:10px 26px;margin:6px 0}
+.codecard b{display:block;font:400 72px/1 Bevan,serif}
+.tv{background:#3a2a1c;border-radius:22px;padding:16px;box-shadow:inset 0 0 0 4px #5b4129,0 8px 22px rgba(0,0,0,.4)}
+.tv video{width:100%;display:block;border-radius:10px;background:#000;aspect-ratio:16/9}
+.tv .lbl{color:#f6e7c8;font:400 15px 'Special Elite',monospace;text-transform:uppercase;letter-spacing:.1em;display:flex;justify-content:space-between;margin-top:8px}
+.press{display:inline-block;text-align:left;background:linear-gradient(135deg,#fffaf0,#f1e4c4);border:3px solid var(--ink);border-radius:14px;padding:14px 18px;min-width:290px;transform:rotate(-2deg);box-shadow:0 8px 18px rgba(0,0,0,.25)}
+.press .t{font:400 26px Bevan,serif;color:var(--red);letter-spacing:.12em}
+.press .l{font:400 15px 'Special Elite',monospace;color:var(--muted);text-transform:uppercase}
+.press .v{font-size:22px;font-weight:900;margin-bottom:4px}
+.crumpled{display:inline-block;background:#fffbe9;padding:22px 30px;transform:rotate(3deg);box-shadow:3px 6px 14px rgba(0,0,0,.35);font:400 clamp(30px,6vw,54px) Bevan,serif;letter-spacing:.06em;background-image:linear-gradient(115deg,transparent 40%,rgba(0,0,0,.06) 41%,transparent 43%),linear-gradient(35deg,transparent 60%,rgba(0,0,0,.05) 61%,transparent 63%)}
+footer{max-width:1040px;margin:18px auto 0;text-align:center;color:rgba(246,231,200,.5);font-size:14px}
+footer button{background:none;border:0;color:inherit;text-decoration:underline;font-size:14px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:999px;font-weight:900;z-index:50;animation:fadein .2s}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="acorn" viewBox="0 0 40 48"><g stroke="#2b2118" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M8 20 Q8 44 20 46 Q32 44 32 20 Z" fill="#d98b3a"/><path d="M13 25 Q14 35 18 40" fill="none" stroke="#f6c58a" stroke-width="3"/><path d="M4 20 Q4 8 20 7 Q36 8 36 20 Q20 24 4 20 Z" fill="#8a5a2b"/><path d="M10 12 l6 8 M18 9 l6 10 M26 10 l5 8 M12 19 l8 -9 M21 19 l8 -9" stroke="#5e3b1a" stroke-width="1.5"/><path d="M20 7 q2 -6 7 -6" fill="none" stroke-width="3"/></g></symbol>
+  </defs>
+</svg>
+<div id="app"></div>
+<footer><span id="foot">Gazeta Mișșișșippi · redacția din scorbura stejarului</span> · <button id="postas">pentru poștaș</button></footer>
+<script>
+// ================= SETĂRI =================
+// Fiecare număr nou se adaugă în EDITII. Parola se compară fără diacritice și fără spații.
+// Gradele de detectiv (ghinde → titlu).
+const GRADE = [[0, 'Corespondent începător'], [100, 'Reporter de teren'], [200, 'Detectiv de presă'], [300, 'Inspector'], [400, 'Inspector-șef al Gazetei']];
+const VALOARE = 30, PENALIZARE = 5, MINIM = 10, PRET_INDICIU = 5, GHINDA_ASCUNSA = 5;
+const SAVE_KEY = 'gazeta-misisipi-v1';
+
+const EDITII = [
+  {
+    nr: 1, titlu: 'A apărut Gazeta!', data: 'Ediția de iarnă · 2026', parola: 'GHINDA', cod: 4, aur: false,
+    coperta: 'nr1/redactia.jpg',
+    // pe Tabla anchetei, după ce enigma e rezolvată
+    tabla: ['OPERAȚIUNEA T', 'Scrisoarea: „David e pe urmele mele”'],
+    pagini: ['prima', 'jurnal', 'enigma', 'ultima'],
+  },
+  { nr: 2, viitor: true, data: '7 februarie 2027' },
+];
+
+// ghinde ascunse și obiecte care răspund când le atingi (x, y, r în procente din lățimea pozei)
+const SCENE = {
+  redactia: { img: 'nr1/redactia.jpg', alt: 'Tenneșșee în redacția din scorbura stejarului', spots: [
+    { id: 'n1-cana', x: 30.5, y: 72, r: 5.5, ghinda: true, txt: 'Sub bezelele din cană era o ghindă!' },
+    { id: 'n1-presa', x: 89, y: 46, r: 7, ghinda: true, txt: 'Din tiparnița veche a ieșit... o ghindă!' },
+    { x: 74.5, y: 72, r: 6.5, txt: 'Astea sunt ghindele MELE! Nu le atinge! — T.' },
+    { x: 47, y: 72, r: 7, txt: 'Clac-clac-clac! Mașina de scris a redacției.' },
+    { x: 80, y: 24, r: 8, txt: 'Tabla anchetei. Deocamdată e aproape goală...' },
+    { x: 20, y: 20, r: 9, txt: 'Afară ninge. Perfect pentru un pui de somn. Zzz...' },
+    { x: 19, y: 46, r: 6, txt: 'Lampa redacției. Merge doar dacă o lovești o dată.' },
+    { x: 18, y: 72, r: 6, txt: 'Numerele vechi ale gazetei. Adică... niciunul. Ăsta e primul!' },
+  ] },
+  scrisoare: { img: 'nr1/mississippi-scrie.jpg', alt: 'Mișșișșippi scrie o scrisoare secretă la lumina lumânării', spots: [
+    { id: 'n1-bomba', x: 57, y: 87, r: 6.5, ghinda: true, txt: 'PUF! Din bomba cu fum a căzut o ghindă!' },
+    { x: 71, y: 72, r: 7, txt: 'Gogoșile lui Mișșișșippi. Numără-le... ba nu, mai bine nu te atinge.' },
+    { x: 88, y: 77, r: 7, txt: 'Un calendar. O zi e încercuită, dar nu se vede care.' },
+    { x: 77, y: 20, r: 12, txt: 'Sub cearșaf e un plan secret. Se vede doar un colț: un castel? niște stele?' },
+    { x: 15, y: 62, r: 5.5, txt: 'Lumânarea. Mișșișșippi lucrează noaptea, ca să nu-l vadă nimeni.' },
+    { x: 5, y: 52, r: 4.5, txt: 'Binoclul lui Mișșișșippi. Cu el te urmărește!' },
+    { x: 16, y: 87, r: 7, txt: 'Un plic cu sigiliu cu lăbuță. Îți sună cunoscut?' },
+    { x: 46, y: 22, r: 8, txt: 'Pălăria cu pană. Mișșișșippi n-o dă jos niciodată.' },
+  ] },
+};
+const GHINDE_NR = { 1: ['n1-cana', 'n1-presa', 'n1-bomba'] };
+
+// ================= STARE =================
+let S = load();
+function fresh() { return { open: {}, ed: {} }; }
+function load() { try { const x = JSON.parse(localStorage.getItem(SAVE_KEY)); if (x && x.open) return x; } catch (e) {} return fresh(); }
+function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
+function ed(nr) { return S.ed[nr] || (S.ed[nr] = { found: [], hints: 0, wrong: 0, solved: false }); }
+function norm(s) { return (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+function valoareAcum(nr) { return Math.max(MINIM, VALOARE - PENALIZARE * ed(nr).wrong); }
+function ghindeNr(nr) {
+  const e = ed(nr); const g = e.found.length * GHINDA_ASCUNSA + (e.solved ? (e.puncte ?? valoareAcum(nr)) : 0) - e.hints * PRET_INDICIU;
+  return Math.max(0, g);
+}
+function ghindeTotal() { return EDITII.filter(x => !x.viitor).reduce((s, x) => s + ghindeNr(x.nr), 0); }
+function grad(g) { let t = GRADE[0][1]; for (const [p, n] of GRADE) if (g >= p) t = n; return t; }
+const $ = s => document.querySelector(s);
+const ACORN = '<svg viewBox="0 0 40 48"><use href="#acorn"/></svg>';
+const AVATAR = 'icon-180.png';
+
+// ================= SUNETE (sintetizate, ca în joc) =================
+let AC;
+function ac() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {} return AC; }
+function tone(f, d = .12, type = 'sine', vol = .2, delay = 0, slide) {
+  const a = ac(); if (!a) return;
+  const t = a.currentTime + delay, o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + d);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + .02);
+}
+function noise(d = .3, vol = .3, f0 = 1000, delay = 0) {
+  const a = ac(); if (!a) return;
+  const b = a.createBuffer(1, Math.floor(a.sampleRate * d), a.sampleRate), x = b.getChannelData(0);
+  for (let i = 0; i < x.length; i++) x[i] = Math.random() * 2 - 1;
+  const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime + delay;
+  s.buffer = b; f.type = 'lowpass'; f.frequency.value = f0; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+  s.connect(f).connect(g).connect(a.destination); s.start(t);
+}
+const SFX = {
+  ghinda() { tone(660, .1, 'triangle', .25); tone(880, .1, 'triangle', .25, .08); tone(1320, .18, 'triangle', .22, .16); },
+  tap() { tone(420, .06, 'triangle', .12); },
+  gresit() { tone(220, .22, 'sawtooth', .12, 0, 140); },
+  stampila() { noise(.25, .55, 600); tone(90, .2, 'sine', .4); },
+  hartie() { noise(.35, .12, 3000); },
+  bravo() { [523, 659, 784, 1047].forEach((f, i) => tone(f, .25, 'triangle', .2, i * .11)); },
+  click() { noise(.03, .25, 4000); },
+};
+
+// ================= AFIȘARE =================
+function mast(small, nr) {
+  const e = nr ? EDITII.find(x => x.nr === nr) : null;
+  return `<div class="mast ${small ? 'small' : ''}">
+    <div class="row"><span>${e ? 'Nr. ' + e.nr : 'Chioșcul de ziare'}</span><span>Ziarul secret al pădurii</span><span>Prețul: 1 ghindă</span></div>
+    <div class="name">GAZETA MIȘȘIȘȘIPPI</div>
+    <div class="row"><span>Redactor-șef: Tenneșșee</span><span>${e ? e.data : 'Apare pe 7 ale lunii'}</span></div>
+  </div>`;
+}
+function render(html) { $('#app').innerHTML = `<div class="paper">${html}</div>`; window.scrollTo(0, 0); }
+function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2200); }
+
+// ---------- chioșcul ----------
+function chiosc() {
+  location.hash = '';
+  const total = ghindeTotal();
+  const cards = EDITII.map(e => {
+    if (e.viitor) return `<div class="issue future"><div class="ph">?</div><div class="nr">Nr. ${e.nr}</div><div class="when">Apare pe ${e.data}</div></div>`;
+    const st = ed(e.nr), open = S.open[e.nr];
+    return `<div class="issue">
+      ${st.solved ? '<div class="stamp-solved">REZOLVAT</div>' : ''}
+      <img src="${e.coperta}" alt="">
+      <div class="nr">Nr. ${e.nr} · ${e.titlu}</div>
+      <div class="when">${e.data}</div>
+      ${open ? `<button class="btn wide" style="margin-top:10px" onclick="deschide(${e.nr})">Citește</button>`
+        : `<div class="lockrow"><input id="p${e.nr}" placeholder="PAROLA" autocomplete="off" autocapitalize="characters" spellcheck="false" onkeydown="if(event.key==='Enter')parola(${e.nr})"><button class="btn" onclick="parola(${e.nr})">Deschide</button></div><div class="msg" id="m${e.nr}"></div>`}
+    </div>`;
+  }).join('');
+  const rows = EDITII.filter(e => !e.viitor).map(e => {
+    const st = ed(e.nr);
+    return `<tr><td>Nr. ${e.nr}</td><td>${e.titlu}</td><td class="code ${e.aur ? 'gold' : ''}">${st.solved ? e.cod + (e.aur ? ' ★' : '') : '?'}</td><td>${ghindeNr(e.nr)}</td></tr>`;
+  }).join('');
+  const notes = EDITII.filter(e => !e.viitor && ed(e.nr).solved).flatMap(e => e.tabla.map((t, i) => `<div class="note ${i === 0 ? 'big' : ''}">${t}</div>`)).join('');
+  render(`${mast(false)}
+    <div class="kicker">Pssst! Ultimul număr te așteaptă. Parola e în plicul de la redacție.</div>
+    <div class="stand">${cards}</div>
+    <div class="panels">
+      <div class="carnet"><h3>Carnetul detectivului</h3>
+        <div class="rank">${ACORN}<div><b>${total}</b> ghinde<br><span style="color:var(--muted)">Grad: ${grad(total)}</span></div></div>
+        <table><tr><th>Număr</th><th>Titlu</th><th>Cod</th><th>Ghinde</th></tr>${rows}</table>
+        <p class="caption">Scrie fiecare cod și în Carnetul tău de hârtie. Codurile cu ★ sunt cele mai importante.</p>
+      </div>
+      <div><h3>Tabla anchetei</h3><div class="board">${notes || '<div class="note empty">Aici se adună indiciile. Rezolvă enigmele ca să le descoperi!</div>'}</div></div>
+    </div>`);
+}
+function parola(nr) {
+  const e = EDITII.find(x => x.nr === nr), inp = $('#p' + nr), m = $('#m' + nr);
+  if (norm(inp.value) === norm(e.parola)) { S.open[nr] = true; save(); SFX.hartie(); deschide(nr); }
+  else { SFX.gresit(); inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake'); m.textContent = inp.value.trim() ? 'Parolă greșită. Caută plicul de la redacție!' : 'Scrie parola din plic.'; }
+}
+
+// ---------- o ediție ----------
+let CUR = { nr: 1, page: 'prima' };
+function deschide(nr, page) {
+  const e = EDITII.find(x => x.nr === nr); if (!e || e.viitor || !S.open[nr]) return chiosc();
+  CUR = { nr, page: page || 'prima' };
+  location.hash = `nr${nr}-${CUR.page}`;
+  PAGINI[nr][CUR.page]();
+}
+function bara(nr) {
+  const e = EDITII.find(x => x.nr === nr), st = ed(nr);
+  const nume = { prima: 'Prima pagină', jurnal: 'Jurnalul de știri', enigma: 'Enigma lunii', ultima: 'Ultima oră' };
+  const tabs = e.pagini.map(p => `<button class="${CUR.page === p ? 'on' : ''}" ${p === 'ultima' && !st.solved ? 'disabled' : ''} onclick="deschide(${nr},'${p}')">${p === 'ultima' && !st.solved ? '🔒 ' : ''}${nume[p]}</button>`).join('');
+  const nGh = (GHINDE_NR[nr] || []).length;
+  return `<div class="topbar"><button class="btn ghost" onclick="chiosc()">← Chioșcul</button>
+    <span class="acorns" id="acorns" title="Ghinde ascunse găsite">${ACORN}<span>${st.found.length} / ${nGh} ascunse · ${ghindeNr(nr)} ghinde</span></span></div>
+    ${mast(true, nr)}<div class="tabs">${tabs}</div>`;
+}
+function scena(key) {
+  const sc = SCENE[key];
+  const hots = sc.spots.map((s, i) => `<button class="hot" aria-label="caută" style="left:${s.x}%;top:${s.y}%;width:${s.r * 2}%;aspect-ratio:1" onclick="atinge('${key}',${i},this)"></button>`).join('');
+  return `<div class="scene" id="sc-${key}"><img src="${sc.img}" alt="${sc.alt}">${hots}</div>`;
+}
+let bubbleT;
+function atinge(key, i, el) {
+  const s = SCENE[key].spots[i], st = ed(CUR.nr), box = el.parentElement;
+  box.querySelectorAll('.bubble').forEach(b => b.remove()); clearTimeout(bubbleT);
+  let txt = s.txt;
+  if (s.ghinda) {
+    if (st.found.includes(s.id)) { txt = 'Aici ai găsit deja o ghindă.'; SFX.tap(); }
+    else {
+      st.found.push(s.id); save(); SFX.ghinda();
+      const p = document.createElement('div'); p.className = 'pop'; p.style.left = s.x + '%'; p.style.top = s.y + '%';
+      p.innerHTML = ACORN.replace('<svg', '<svg width="64" height="77"'); box.appendChild(p); setTimeout(() => p.remove(), 1500);
+      const nGh = (GHINDE_NR[CUR.nr] || []).length;
+      txt += ` +${GHINDA_ASCUNSA} ghinde (${st.found.length} din ${nGh})`;
+      actualizeazaGhinde();
+    }
+  } else SFX.tap();
+  const b = document.createElement('div'); b.className = 'bubble'; b.textContent = txt;
+  // obiect sus în poză → balonul vine dedesubt; altfel deasupra
+  if (s.y - s.r < 30) { b.style.top = (s.y + s.r) + '%'; b.style.transform = 'translate(-50%,0)'; } else b.style.top = (s.y - s.r) + '%';
+  box.appendChild(b);
+  // balonul stă deasupra obiectului atins, dar nu iese din poză
+  const W = box.clientWidth, bw = b.offsetWidth, cx = s.x / 100 * W;
+  b.style.left = Math.min(Math.max(cx, bw / 2 + 6), W - bw / 2 - 6) + 'px';
+  bubbleT = setTimeout(() => b.remove(), 3600);
+}
+function actualizeazaGhinde() {
+  const a = $('#acorns'); if (!a) return; const st = ed(CUR.nr), nGh = (GHINDE_NR[CUR.nr] || []).length;
+  a.querySelector('span').textContent = `${st.found.length} / ${nGh} ascunse · ${ghindeNr(CUR.nr)} ghinde`;
+  a.classList.remove('bump'); void a.offsetWidth; a.classList.add('bump');
+}
+
+// ================= NUMĂRUL 1 =================
+const LITERE_CIFRATE = 'EFUFDUJWVM (KVOJPS) EBWJE F QF VSNFMF NFMF. DPEVM FTUF QBUSV!';
+const SEMNATURA = 'NJTTJTTJQQJ';
+const INDICII_1 = [
+  'Cine a scris scrisoarea? Uită-te la semnătura de la sfârșit. Câte litere are?',
+  `Semnătura <b>${SEMNATURA}</b> înseamnă <b>MISSISSIPPI</b>. Compară literele: M a devenit N, I a devenit J, S a devenit T. Ce observi?`,
+  'Fiecare literă a fost înlocuită cu litera <b>de după ea</b> în alfabet. Ca să citești, ia litera <b>de dinainte</b>. Sus e litera din scrisoare, jos cea adevărată:',
+];
+const GRESELI_1 = ['Hmm... nu, nu cred. Mai citește o dată mesajul!', 'Zzz... ce? Nu, nu e ăsta. Sigur ai descifrat tot?', 'Aproape! Adică... nu chiar. Uită-te la ultimele cuvinte.', 'Nu. Și nu-mi mai lua ghindele, te rog!'];
+function alfabet() {
+  const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  return `<div class="alpha">${[...A].map((c, i) => `<span>${c}<i>${A[(i + 25) % 26]}</i></span>`).join('')}</div>`;
+}
+const PAGINI = { 1: {
+  prima() {
+    render(`${bara(1)}
+      <div class="kicker">Exclusiv! Prima ediție din istoria pădurii</div>
+      <h1>A APĂRUT GAZETA!</h1>
+      <p class="sub">Un pârș morocănos deschide primul ziar secret și angajează un detectiv</p>
+      <div class="cols">
+        <div>${scena('redactia')}
+          <p class="caption">Foto: Pisica redacției. Redactorul-șef în biroul lui din scorbura stejarului. Atinge lucrurile din poză: undeva sunt ascunse două ghinde!</p></div>
+        <div class="type">
+          <p>Dragă Corespondent special David,</p>
+          <p>Eu sunt Tenneșșee, pârșul. Ții minte? Mi-ai dat ghinde și ne-am bătut împreună cu robotul. De atunci nu mai păzesc ușa lui Mișșișșippi. Acum sunt REDACTOR-ȘEF!</p>
+          <p>Am făcut un ziar secret: Gazeta Mișșișșippi. Apare pe 7 ale fiecărei luni și spune tot ce pune la cale fostul meu șef. Tu ești corespondentul nostru special.</p>
+        </div>
+      </div>
+      <div class="type">
+        <p><b>Regulile corespondentului:</b></p>
+        <p>1. În fiecare număr e o ENIGMĂ. Când o rezolvi, primești un COD.</p>
+        <p>2. Scrie codul în Carnetul detectivului. Nu-l pierde! Unele coduri vor avea ștampilă de aur. Pe acelea păzește-le cel mai bine.</p>
+        <p>3. Enigma îți aduce ghinde. Indiciile costă ghinde. Răspunsurile greșite... tot ghinde.</p>
+        <p>4. Prin desene ascund ghinde. Atinge lucrurile din poze ca să le găsești!</p>
+        <p>Când vei avea destule coduri, ele vor deschide ceva. Nu-ți spun ce. Zzz... scuze, am ațipit puțin.</p>
+        <p style="text-align:right">Tenneșșee, redactor-șef</p>
+        <p>P.S. Mișșișșippi nu știe de gazetă. Încă.</p>
+      </div>
+      <div class="row-btns"><button class="btn blue" onclick="deschide(1,'jurnal')">▶ Jurnalul de știri</button></div>`);
+  },
+  jurnal() {
+    render(`${bara(1)}
+      <h2 class="center">Jurnalul de știri</h2>
+      <p class="sub">Prezintă: Tenneșșee, direct din studioul din scorbură</p>
+      <div class="tv"><video id="vid" src="nr1/jurnal.mp4" poster="nr1/studio.jpg" playsinline controls preload="metadata"></video>
+        <div class="lbl"><span>● În direct</span><span>Canalul Ghinda</span></div></div>
+      <div class="row-btns"><button class="btn" onclick="deschide(1,'enigma')">Enigma lunii →</button></div>`);
+    const v = $('#vid'); v.onended = () => { ed(1).seenVideo = true; save(); };
+  },
+  enigma() {
+    const st = ed(1);
+    render(`${bara(1)}
+      <div class="kicker">Enigma lunii · Nr. 1</div>
+      <h2 class="center">Scrisoarea interceptată</h2>
+      <p class="center"><span class="value">${ACORN}<span id="val">${st.solved ? 'Rezolvată' : 'Valoare: ' + valoareAcum(1) + ' ghinde'}</span></span></p>
+      <div class="cols">
+        <div>${scena('scrisoare')}<p class="caption">Foto: Pisica redacției (de după perdea). Și aici e ascunsă o ghindă!</p></div>
+        <div class="type"><p>Azi-noapte m-am strecurat în ascunzătoarea lui Mișșișșippi. Pe birou era o scrisoare pentru nepoții lui, Mișși și Șșippi.</p>
+          <p>Am copiat-o literă cu literă... dar e scrisă cu un CIFRU SECRET! Nimeni din redacție n-o poate citi.</p>
+          <p>Sparge cifrul! Mesajul îți spune codul. Lucrează pe hârtie, în Carnetul detectivului.</p></div>
+      </div>
+      <div class="letter">${LITERE_CIFRATE}<span class="sig">${SEMNATURA}</span></div>
+      <h3>Indicii <span style="font:700 16px Nunito;color:var(--muted)">(fiecare costă ${PRET_INDICIU} ghinde)</span></h3>
+      <div class="hints">${INDICII_1.map((h, i) => i < st.hints ? `<div class="hint">${h}${i === 2 ? alfabet() : ''}</div>`
+        : `<button class="hint locked" ${i !== st.hints || st.solved ? 'disabled' : ''} onclick="indiciu(1)">Indiciul ${i + 1}<br><span style="font-weight:700">deschide (−${PRET_INDICIU} ghinde)</span></button>`).join('')}</div>
+      <div id="raspuns">${st.solved ? rezolvat1() : `<h3 class="center">Care e codul?</h3>
+        <div class="keypad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(n => `<button onclick="raspunde(1,${n})">${n}</button>`).join('')}</div>
+        <div id="tsay"></div>`}</div>`);
+  },
+  ultima() {
+    if (!ed(1).solved) return deschide(1, 'enigma');
+    render(`${bara(1)}
+      <div class="kicker">Ultima oră!</div>
+      <h2 class="center">Ce e Operațiunea T?</h2>
+      <div class="type"><p>Lângă scrisoare, pe biroul lui Mișșișșippi, era un bilețel mototolit. L-am netezit cu lăbuța. Scria doar atât:</p></div>
+      <p class="center"><span class="crumpled">OPERAȚIUNEA T</span></p>
+      <div class="type"><p>Ce înseamnă T? Tunel? Tren? Telescop? Nu știu nici eu. Scrie în Carnet ce crezi tu. L-am pus pe Tabla anchetei și o să aflăm împreună.</p>
+        <p>Și încă ceva: ai rezolvat prima enigmă, deci de azi ai legitimație de presă. Arat-o oricui te întreabă ce cauți prin pădure.</p></div>
+      <p class="center"><span class="press"><span class="t">PRESĂ</span><br><span class="l">Gazeta Mișșișșippi · legitimație nr. 001</span><br><span class="l">Numele</span><br><span class="v">DAVID</span><br><span class="l">Funcția</span><br><span class="v">Corespondent special</span><br><span class="l">Semnătura redactorului-șef</span><br><span class="v" style="font-family:'Special Elite';font-weight:400">Tenneșșee 🐾</span></span></p>
+      <div class="say"><img src="${AVATAR}" alt=""><div class="b">Numărul 2 apare pe <b>7 februarie</b>. Până atunci... ochii în patru! Zzz...</div></div>
+      <div class="row-btns"><button class="btn" onclick="chiosc()">Înapoi la chioșc</button></div>`);
+  },
+} };
+function rezolvat1() {
+  return `<div class="solvedbox"><div class="bigstamp">REZOLVAT!</div>
+    <div class="type"><p>„DETECTIVUL (JUNIOR) DAVID E PE URMELE MELE. CODUL ESTE PATRU!”<br>Deci Mișșișșippi știe de tine...</p></div>
+    <div class="codecard"><span style="font:400 15px 'Special Elite';text-transform:uppercase">Codul numărului 1</span><b>4</b></div>
+    <p>Scrie-l acum în <b>Carnetul detectivului</b>!</p>
+    <div class="row-btns"><button class="btn" onclick="deschide(1,'ultima')">Ultima oră →</button></div></div>`;
+}
+function indiciu(nr) {
+  const st = ed(nr); if (st.solved || st.hints >= 3) return;
+  st.hints++; save(); SFX.hartie(); deschide(nr, 'enigma');
+  setTimeout(() => { const h = document.querySelectorAll('.hint')[st.hints - 1]; if (h) h.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 60);
+}
+function raspunde(nr, n) {
+  const e = EDITII.find(x => x.nr === nr), st = ed(nr); if (st.solved) return;
+  SFX.click();
+  if (n === e.cod) {
+    st.puncte = valoareAcum(nr); st.solved = true; save();
+    SFX.stampila(); setTimeout(SFX.bravo, 350);
+    $('#raspuns').innerHTML = rezolvat1(); $('#val').textContent = 'Rezolvată'; actualizeazaGhinde();
+    document.querySelectorAll('.tabs button').forEach(b => { b.disabled = false; b.textContent = b.textContent.replace('🔒 ', ''); });
+    document.querySelectorAll('.hint.locked').forEach(b => b.disabled = true);
+    setTimeout(() => $('#raspuns').scrollIntoView({ behavior: 'smooth', block: 'center' }), 80);
+  } else {
+    st.wrong++; save(); SFX.gresit();
+    const t = GRESELI_1[(st.wrong - 1) % GRESELI_1.length];
+    $('#tsay').innerHTML = `<div class="say"><img src="${AVATAR}" alt=""><div class="b">${t} <span style="color:var(--red)">Enigma valorează acum ${valoareAcum(nr)} ghinde.</span></div></div>`;
+    $('#val').textContent = 'Valoare: ' + valoareAcum(nr) + ' ghinde';
+  }
+}
+
+// ================= POȘTAȘUL (pentru părinte) =================
+$('#postas').onclick = () => {
+  const total = ghindeTotal();
+  render(`${mast(false)}<h2>Colțul poștașului</h2>
+    <p>Aici vezi tot ce a făcut corespondentul. Ghinde: <b>${total}</b> (${grad(total)}).</p>
+    <ul>${EDITII.filter(e => !e.viitor).map(e => { const s = ed(e.nr); return `<li>Nr. ${e.nr}: ${S.open[e.nr] ? 'deschis' : 'închis'}, ${s.solved ? 'rezolvat' : 'nerezolvat'}, ghinde găsite ${s.found.length}, indicii ${s.hints}, greșeli ${s.wrong}${s.seenVideo ? ', a văzut jurnalul' : ''}</li>`; }).join('')}</ul>
+    <div class="row-btns"><button class="btn" onclick="chiosc()">Înapoi</button><button class="btn blue" id="del">Șterge progresul de pe acest iPad</button></div>`);
+  let armed = false;
+  $('#del').onclick = () => { if (!armed) { armed = true; $('#del').textContent = 'Sigur? Apasă încă o dată'; return; } S = fresh(); save(); chiosc(); toast('Progresul a fost șters.'); };
+};
+
+// ================= PORNIRE =================
+document.addEventListener('pointerdown', ac, { once: true });
+(function start() {
+  const m = /^#nr(\d+)-(\w+)$/.exec(location.hash);
+  if (m && S.open[+m[1]]) deschide(+m[1], m[2]); else chiosc();
+})();
+</script>
+</body>
+</html>
