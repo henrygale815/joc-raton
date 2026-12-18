@@ -77,3 +77,14 @@ Scrisoarea se scrie de mână. `hartie-labute.pdf` e o foaie albă A4 cu urme de
 - `diploma.pdf`: Diploma de detectiv junior, A4 orizontal, cu sigiliu, loc pentru dată și semnătură și un P.S. de la M.
 - `voucher.pdf`: 3 vouchere de 180×85 mm pe o foaie A4 (nr. 001–003), ca un bilet cu cotor. Premiul se scrie de mână pe liniile de la „ÎȚI DĂ DREPTUL LA:”, plus „Valabil până la” și semnătura. P.S.: „Pot să vin și eu? — M.” Împăturit în două are 90×85 mm, pentru lock box.
 - Se regenerează cu `node acte/genereaza.js`.
+
+## Gazeta Mișșișșippi (`gazeta/`)
+Continuarea jocului, pe un an: un ziar secret pe iPad, cu câte un număr pe 7 ale fiecărei luni, până la ediția specială din 7 noiembrie 2027. Redactor-șef e Tenneșșee, iar David e corespondent special. Adresa: https://henrygale815.github.io/joc-raton/gazeta/ (pe iPad: Partajează → „Adaugă pe ecranul principal”; iconița e fața lui Tenneșșee).
+- **Chioșcul** (pagina de start): numerele apărute, fiecare închis cu o parolă care vine în plicul scris de mână; Carnetul detectivului (codurile, ghindele, gradul); Tabla anchetei (indiciile adunate).
+- **Un număr** are 4 pagini: Prima pagină (ilustrație + articolul lui Tenneșșee), Jurnalul de știri (video), Enigma lunii (indicii plătite cu ghinde, tastatură pentru cod), Ultima oră (se deschide după enigmă).
+- **Ghinde**: enigma valorează 30 (−5 la fiecare răspuns greșit, minimum 10), fiecare indiciu costă 5, iar în desene sunt ascunse 3 ghinde de câte 5 (le găsești atingând obiectele; alte obiecte răspund cu câte o glumă). Gradele sunt în `GRADE`, valorile la începutul scriptului.
+- Progresul se salvează în localStorage (cheia `gazeta-misisipi-v1`). Linkul „pentru poștaș” din subsol arată ce a făcut David și poate șterge progresul.
+- **Număr nou**: un obiect în `EDITII` (parolă, cod, `aur` pentru ștampila de aur, notițele de pe Tabla anchetei), ghindele ascunse în `SCENE` și `GHINDE_NR`, paginile în `PAGINI`, fișierele în `gazeta/nrN/`.
+- **Nr. 1** (iarna 2026): parola `GHINDA`, enigma „Scrisoarea interceptată” (fiecare literă mutată cu una), codul 4.
+- Ilustrațiile, vocea, jingle-ul (`audio/jingle-jurnal.mp3`) și video-ul sunt generate cu Magnific, pornind de la desenele din joc (`sursa/ref-*.png`). Vocea lui Tenneșșee: o voce românească trecută prin voice changer, apoi ridicată cu 3 semitonuri. `sursa/carduri-video.js` face cartoanele de început și sfârșit ale Jurnalului; montajul e făcut cu ffmpeg: intro 5 s cu primele secunde din jingle, video-ul cu vocea (rubberband pitch 1.189, compresor), outro 3,3 s cu finalul jingle-ului, H.264 CRF 24.
+- Fonturi (SIL Open Font License): Bevan, Special Elite, Nunito.
