@@ -95,14 +95,14 @@ const SFX = {
 
 /* ---------- vocea înregistrată a lui Tenneșșee (voce.js) ---------- */
 const CLIPURI = {};   // înregistrările desfăcute, gata de pornit
-const desface = k => CLIPURI[k] = CLIPURI[k] || new Promise((da, nu) => { const a = ac(); if (!a || typeof VOCE === 'undefined') { nu(); return; } a.decodeAudioData(Uint8Array.from(atob(VOCE[k].s), c => c.charCodeAt(0)).buffer, da, nu); });
+const desface = (k, s) => CLIPURI[k] = CLIPURI[k] || new Promise((da, nu) => { const a = ac(); if (!a || !(s = s || (typeof VOCE !== 'undefined' && VOCE[k]?.s))) { nu(); return; } a.decodeAudioData(Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer, da, nu); });
 let seAude = null;
 const taceVocea = () => { try { seAude?.stop(); } catch (e) {} seAude = null; };
 /* „merge” e chemat în clipa în care începe vocea. Dacă sunetul nu poate porni, e chemat oricum, ca imaginile să nu aștepte. */
-function rosteste(k, merge) {
+function rosteste(k, merge, s) {
   taceVocea(); const a = ac(); let pornit = false; const hai = () => { if (!pornit) { pornit = true; merge(); } }, rezerva = setTimeout(hai, 700);
-  Promise.all([desface(k), a && a.state !== 'running' ? a.resume() : 0]).then(([b]) => {
-    clearTimeout(rezerva); if (!pornit) { const s = a.createBufferSource(), g = a.createGain(); g.gain.value = 1.5; s.buffer = b; s.connect(g).connect(a.destination); s.start(); seAude = s; } hai();
+  Promise.all([desface(k, s), a && a.state !== 'running' ? a.resume() : 0]).then(([b]) => {
+    clearTimeout(rezerva); if (!pornit) { const z = a.createBufferSource(), g = a.createGain(); g.gain.value = 1.5; z.buffer = b; z.connect(g).connect(a.destination); z.start(); seAude = z; } hai();
   }).catch(() => { delete CLIPURI[k]; clearTimeout(rezerva); hai(); });
 }
 
@@ -233,38 +233,59 @@ const ECRANE = {
       <div class="row" style="justify-content:center;margin-top:16px"><button class="btn" id="m">Ia iPad-ul: poarta închisorii</button></div></div>`;
     $('#m').onclick = () => { SFX.clic(); S.poarta = nou().poarta; ecran('poarta'); };
   },
-  /* știrile: vin după raport. Vocea e în voce.js; gura e un petic mic pus peste poză, iar cuvintele se aprind pe măsură ce se aud. O atingere pe ecran trece la cadrul următor. */
+  /* știrile: vin după raport. Decorul e unul singur și nu se schimbă: Tenneșșee e pe un strat (POZE), iar pe perete e un ecran (G.stiri.ecran).
+     La ce cuvânt se schimbă ceva scrie în G.video, la „scena”. Vocea e în voce.js; gura e un petic mic pus peste poză, iar cuvintele se aprind pe măsură ce se aud.
+     O atingere trece la replica următoare. În demo, PROBA (proba-voci.js) pune sus butoane cu vocile din care alegi. */
   video(L) {
-    const V = G.video, cuVoce = typeof VOCE !== 'undefined', banda = G.stiri.banda.map(t => `<i>${t}</i>`).join('');
-    L.innerHTML = `<div class="ecran"><div class="tv"><button class="ec" id="ec" aria-label="Mai departe"><span class="tele" id="tele"></span><b class="direct">${G.stiri.direct}</b><span class="crawl" aria-hidden="true"><span>${banda}${banda}</span></span></button><div class="sub" id="sb" aria-live="polite"></div><div class="bare">${V.map(() => '<i><u></u></i>').join('')}</div><div class="row" style="justify-content:center"><button class="btn blue" id="iar" hidden>Încă o dată</button><button class="btn" id="m">${S.cio ? 'Înapoi la ziar' : 'Mai departe'}</button></div></div></div>`;
-    /* peticul cu gura: [stânga, sus, lățimea], în % din poză, și 1 dacă pe petic gura e deschisă */
-    const GURI = [[43.568, 51.944, 5.104, 0], [43.203, 49.861, 5.729, 0], [44.453, 50.231, 6.849, 1], [42.188, 50.231, 7.76, 1], [44.036, 52.593, 4.479, 1]];
-    /* cât așteaptă vocea și ce se aude până atunci; apoi cât mai stă cadrul după ultimul cuvânt */
-    const INAINTE = [[1.75, () => { SFX.sforait(); peste(1.4, () => { SFX.clic(); $('.cadru')?.classList.remove('stins'); }); }], [.8, SFX.gong], [.3, SFX.puf], [.45, SFX.pagina], [.3, () => {}]], DUPA = [.6, .6, .9, .8, 3.4];
-    let i = 0, pas = 0, T = []; const peste = (s, f) => T.push(setTimeout(f, s * 1000)), stop = () => { cancelAnimationFrame(pas); T.forEach(clearTimeout); T = []; taceVocea(); };
-    const cadru = (f, d, c = '', g) => { $('#tele').innerHTML = `<span class="cadru ${c}">${img(f, d)}${g ? `<img class="gura" id="gura" src="imagini/v-gura-${i + 1}.webp" alt="" style="left:${g[0]}%;top:${g[1]}%;width:${g[2]}%">` : ''}</span>`; };
-    const gataTot = () => S.cio ? ecran('ziar', 1) : ecran('ciorna');
+    const P = DEMO && typeof PROBA !== 'undefined' ? PROBA : null, al = P && (P.voci[S.proba] || P.voci[S.proba = P.intai]), GLAS = al || (typeof VOCE !== 'undefined' ? VOCE : {});
+    const V = al ? P.video.map((v, j) => ({ ...v, replica: al['r' + (j + 1)] || v.replica })) : G.video, banda = G.stiri.banda.map(t => `<i>${t}</i>`).join('');
+    /* poza: [stânga, sus, lățimea], în % din ecran; apoi peticul cu gura, la fel, și 1 dacă pe petic gura e deschisă */
+    const POZE = { 1: [[29.438, 18.333, 39.625], [43.568, 51.944, 5.104, 0]], 2: [[29.438, 18.333, 39.625], [43.203, 49.861, 5.729, 0]], 3: [[29.375, 19.111, 39.75], [44.453, 50.231, 6.849, 1]],
+      4: [[29.438, 18.333, 58.375], [42.188, 50.231, 7.76, 1]], '5a': [[29.5, 18.556, 29.188], [44.036, 52.593, 4.479, 1]], 5: [[32.062, 32.111, 41.75]] };
+    const loc = ([s, t, w]) => `left:${s}%;top:${t}%;width:${w}%`, E = G.stiri.ecran;
+    L.innerHTML = `<div class="ecran"><div class="tv">${P ? `<div class="st-proba"><b>${P.titlu}</b>${Object.entries(P.voci).map(([n, v]) => `<button data-v="${n}" class="${v === al ? 'on' : ''}"><i>${n}</i>${v.nume}</button>`).join('')}<small>${P.nota}</small></div>` : ''}
+      <button class="ec" id="ec" aria-label="Mai departe"><span class="tele" id="tele"><span class="cadru stins" id="cd">${img('st-fond.jpg', 'Studioul de știri al Gazetei. Tenneșșee stă la birou, iar pe perete e un ecran.')}
+      <span class="st-ec" aria-hidden="true">${Object.entries(E).map(([k, h]) => `<span class="st-${k}" data-e="${k}">${h}</span>`).join('')}</span>
+      ${Object.entries(POZE).map(([k, [l, g]]) => `<span class="st-ps" data-p="${k}">${k === '4' ? '<i class="st-umbra"></i>' : ''}<img src="imagini/st-${k}.webp" alt="" style="${loc(l)}">${g ? `<img class="gura" src="imagini/v-gura-${parseInt(k)}.webp" alt="" style="${loc(g)}">` : ''}${k === '4' ? `<b class="st-semn">${G.stiri.semn}</b>` : ''}</span>`).join('')}
+      <img class="st-lb" id="lb" src="imagini/st-laba.webp" alt="" style="${loc([0, 53.444, 24.375])}"></span><span class="st-tt" id="tt"></span></span><b class="direct">${G.stiri.direct}</b><span class="crawl" aria-hidden="true"><span>${banda}${banda}</span></span></button>
+      <div class="sub" id="sb" aria-live="polite"></div><div class="st-bara"><u id="br"></u></div><div class="row" style="justify-content:center"><button class="btn blue" id="iar" hidden>Încă o dată</button><button class="btn" id="m">${S.cio ? 'Înapoi la ziar' : 'Mai departe'}</button></div></div></div>`;
+    let i = 0, pas = 0, T = [], acum = {}; const peste = (s, f) => T.push(setTimeout(f, s * 1000)), stop = () => { cancelAnimationFrame(pas); T.forEach(clearTimeout); T = []; taceVocea(); };
+    const clip = j => GLAS['v' + (j + 1)], cheie = j => (al ? 'p' + S.proba : '') + 'v' + (j + 1), gura = d => { const g = POZE[acum.p]?.[1]; if (g) $('.st-ps.on .gura').classList.toggle('on', !!d === !!g[3]); };
+    /* pune poza, ce se vede pe ecranul de pe perete și titlul de jos; ce nu e dat rămâne cum era */
+    const pune = ([, p, e, t]) => {
+      if (p && p !== acum.p) { const v = $('.st-ps.on'); $$('.st-ps.iese').forEach(x => x.classList.remove('iese')); if (v) { v.classList.replace('on', 'iese'); setTimeout(() => v.classList.remove('iese'), 170); } acum.p = p; $(`.st-ps[data-p="${p}"]`).classList.add('on'); gura(0); if (p === '4') SFX.pagina(); }
+      if (e && e !== acum.e) { acum.e = e; $$('.st-ec>span').forEach(x => x.classList.toggle('on', x.dataset.e === e)); }
+      if (t && t !== acum.t) { acum.t = t; $('#tt').innerHTML = `<i>GAZETA</i><b class="${t.startsWith('TENN') ? '' : 'r'}">${t}</b>`; }
+    };
+    /* fără voce, cuvintele se împart după lungime, cu o pauză mică la fiecare semn */
+    const imparte = (W, d) => { const g = W.map(w => w.length + 2 + (/[.!?]$/.test(w) ? 7 : /[,:]$/.test(w) ? 3 : 0)), s = g.reduce((a, b) => a + b); let q = 0; return g.map(x => { const c = q / s * d; q += x; return c; }); };
+    const INAINTE = [1.75, .8, .3, .35, .35], gataTot = () => S.cio ? ecran('ziar', 1) : ecran('ciorna'), aprinde = () => $('#cd').classList.remove('stins');
     const joaca = () => {
-      stop(); const v = V[i], u = $$('.bare i'); if (!u.length) return;
-      if (!v) { u[u.length - 1].className = 'f'; cadru('v-5.jpg', V[4].cadru, 'stins'); $('#sb').textContent = 'Zzzzz...'; $('#iar').hidden = false; $('#m').classList.add('pulse2'); return; }
-      const c = cuVoce ? VOCE['v' + (i + 1)] : null, g = GURI[i], [inainte, sunet] = INAINTE[i], d = c ? c.d : v.sec, tot = inainte + d + DUPA[i];
-      cadru(i === 4 ? 'v-5a.jpg' : `v-${i + 1}.jpg`, v.cadru, i ? '' : 'stins', g); $('.cadru').style.animationDuration = tot + 's'; sunet();
-      $('#sb').innerHTML = v.replica.split(' ').map(w => `<span>${w}</span>`).join(' '); const W = $$('#sb>span'), G1 = $('#gura'); if (!g[3]) G1.classList.add('on');
-      u.forEach((e, j) => { e.className = j < i ? 'f' : ''; }); const q = u[i].firstChild; q.style.transitionDuration = tot + 's'; void q.offsetWidth; u[i].className = 'a';
-      peste(inainte, () => { if (!c) { W.forEach(w => { w.className = 'zis'; }); return; } rosteste('v' + (i + 1), () => {
-        const t0 = performance.now(), bate = () => {
-          const s = (performance.now() - t0) / 1000; G1.classList.toggle('on', (c.g[Math.floor(s * 12)] === '1') === !!g[3]);
-          W.forEach((w, j) => { w.className = s < c.c[j] ? '' : s < (c.c[j + 1] || c.d) ? 'ac' : 'zis'; }); if (s < d && G1.isConnected) pas = requestAnimationFrame(bate);
+      stop(); const v = V[i], cd = $('#cd'); if (!cd) return;
+      if (!v) { pune(['', '5', '', V[V.length - 1].scena.at(-1)[3]]); $('#lb').classList.add('on'); cd.classList.add('stins'); $('#br').style.cssText = 'width:100%'; $('#sb').textContent = 'Zzzzz...'; $('#iar').hidden = false; $('#m').classList.add('pulse2'); return; }
+      const c = clip(i), W0 = v.replica.split(' '), d = c ? c.d : v.sec, cl = c ? c.c : imparte(W0, d), tot = INAINTE[i] + d; let q = -1;
+      /* momentele replicii, fiecare la cuvântul lui */
+      const M = v.scena.map(m => { q = W0.findIndex((w, j) => j > q && w.startsWith(m[0])); return [cl[q] ?? 0, m]; });
+      V.slice(0, i).forEach(x => x.scena.forEach(pune)); if (i) aprinde(); else { pune(v.scena[0]); SFX.sforait(); peste(1.4, () => { SFX.clic(); aprinde(); }); } if (i === 1) SFX.gong();
+      $('#sb').innerHTML = W0.map(w => `<span>${w}</span>`).join(' '); const W = $$('#sb>span');
+      const br = $('#br'); br.style.cssText = `width:${i / V.length * 100}%`; void br.offsetWidth; br.style.cssText = `width:${(i + 1) / V.length * 100}%;transition:width ${tot}s linear`;
+      const vorbeste = () => {
+        const t0 = performance.now(); let k = 0; const bate = () => {
+          const s = (performance.now() - t0) / 1000; while (k < M.length && s >= M[k][0] - .06) { pune(M[k][1]); if (M[k++][1][1] === '5') SFX.buf(); }
+          const j = cl.findLastIndex(x => s >= x); gura(c ? c.g[Math.floor(s * 12)] === '1' : j >= 0 && s < d - .2 && s - cl[j] < W0[j].length * .075 && Math.floor(s * 7) % 2);
+          W.forEach((w, n) => { w.className = n < j ? 'zis' : n === j ? 'ac' : ''; }); if (s < d && cd.isConnected) pas = requestAnimationFrame(bate); else { gura(0); W.forEach(w => { w.className = 'zis'; }); }
         }; bate();
-      }); });
-      /* la sfârșit adoarme cu nasul pe birou, iar Archer stinge lampa */
-      if (i === 4) peste(inainte + d + .1, () => { cadru('v-5.jpg', v.cadru); SFX.buf(); peste(.8, SFX.sforait); peste(2.5, () => { SFX.clic(); $('.cadru').classList.add('stins'); }); });
-      peste(tot, () => { i++; joaca(); });
+      };
+      peste(INAINTE[i], () => c ? rosteste(cheie(i), vorbeste, c.s) : vorbeste());
+      /* la sfârșit doarme cu nasul pe birou, iar Archer stinge lampa */
+      if (i === V.length - 1) { peste(tot + .1, SFX.sforait); peste(tot + .5, () => $('#lb').classList.add('on')); peste(tot + 1.7, () => { SFX.clic(); cd.classList.add('stins'); }); }
+      peste(tot + (i === V.length - 1 ? 2.8 : .1), () => { i++; joaca(); });
     };
     const urm = () => { if (i >= V.length) gataTot(); else { i++; SFX.clic(); joaca(); } };
     oprireVideo = () => { stop(); oprireVideo = () => {}; };
-    V.forEach((_, j) => { if (cuVoce) desface('v' + (j + 1)).catch(() => { delete CLIPURI['v' + (j + 1)]; }); new Image().src = `imagini/v-${j + 1}.jpg`; new Image().src = `imagini/v-gura-${j + 1}.webp`; }); new Image().src = 'imagini/v-5a.jpg';
-    $('#ec').onclick = urm; $('#m').onclick = () => S.cio ? gataTot() : urm(); $('#iar').onclick = () => { i = 0; $('#iar').hidden = true; $('#m').classList.remove('pulse2'); joaca(); };
+    V.forEach((_, j) => { const c = clip(j); if (c) desface(cheie(j), c.s).catch(() => { delete CLIPURI[cheie(j)]; }); });
+    $('#ec').onclick = urm; $('#m').onclick = () => S.cio ? gataTot() : urm(); $('#iar').onclick = () => { stop(); ecran('video'); };
+    $$('.st-proba button').forEach(b => { b.onclick = () => { S.proba = b.dataset.v; SFX.clic(); ecran('video'); }; });
     joaca();
   },
   /* ziarul e o ciornă: aici află David ce are de făcut */

@@ -104,14 +104,22 @@ const G = {
   },
 
   /* ---------- ȘTIRILE: vin după raport. Tenneșșee mulțumește și cere ajutor pentru ziar. ---------- */
-  stiri: { direct: 'ÎN DIRECT', banda: ['O felie de tort a dispărut și a fost găsită în paznic.', 'Melcul care a plecat ieri la poștă a ajuns la colț.', 'S-a găsit o șosetă stângă. Cine o recunoaște e rugat să vină cu piciorul.', 'Bufnițele roagă toată pădurea să facă liniște ziua.'] },
-  /* replica e exact ce se aude; dacă o schimbi, se înregistrează din nou (atelier/voce) */
+  stiri: { direct: 'ÎN DIRECT', semn: 'SE CAUTĂ<br>DETECTIV', banda: ['O felie de tort a dispărut și a fost găsită în paznic.', 'Melcul care a plecat ieri la poștă a ajuns la colț.', 'S-a găsit o șosetă stângă. Cine o recunoaște e rugat să vină cu piciorul.', 'Bufnițele roagă toată pădurea să facă liniște ziua.'],
+    /* ce poate apărea pe ecranul de pe perete */
+    ecran: { gazeta: 'GAZETA<br>MIȘȘIȘȘIPPI', afis: 'CĂUTAT', geam: '', palton: '', ratoni: '', paznic: '', camera: '<b>CAMERA 2</b><i>03:07</i>', jefuit: '<small>GAZETA</small>JEFUIT<br>ÎN SOMN!', ciorna: 'GAZETA<i class="et">De terminat</i><i class="et">De terminat</i>' } },
+  /* replica e exact ce se aude; dacă o schimbi, se înregistrează din nou (atelier/voce).
+     scena: [cuvântul la care se schimbă, poza lui Tenneșșee, ce apare pe ecranul de pe perete, titlul de jos]. Pozele: 1 buimac, 2 arată cu degetul, 3 bănuitor, 4 cu semnul, 5a obosit, 5 adormit. */
   video: [
-    { sec: 7, replica: 'Nu dormeam! Ascultam biroul. Ce e hârtia asta? Aha! Raportul domnului detectiv!', banda: 'TENNEȘȘEE · redactor-șef · treaz', sunet: 'sforăit, clic de lampă', cadru: 'Întuneric. Se aude sforăit. Lampa se aprinde. Tenneșșee sare în sus de pe birou, cu o foaie lipită de obraz.' },
-    { sec: 9, replica: 'Bună seara! Sunt Tenneșșee și sunt foarte, foarte treaz. Întrerupem somnul pentru o știre: Mișșișșippi a evadat! Pe geam!', banda: 'ULTIMĂ ORĂ', sunet: 'gong de jurnal', cadru: 'Același birou. În colț apare poza cu geamul închisorii. Două gratii sunt tăiate, iar afară ninge.' },
-    { sec: 8, replica: 'În celulă erau doi ratoni mici, unul peste altul. Domnul detectiv a numărat bine. Paznicul, nu.', banda: 'MISTER ÎN CELULĂ', sunet: 'hm?', cadru: 'În colț apare cel din celulă, cu pălărie și palton. Tenneșșee se scarpină la bărbie.' },
-    { sec: 8, replica: 'Domnule detectiv, mai am nevoie de tine! Azi-noapte, un hoț a fost și aici, la ziar.', banda: 'SE CAUTĂ DETECTIV', sunet: 'hârtie', cadru: 'Ridică un carton pe care a scris SE CAUTĂ DETECTIV. Îl ține invers.' },
-    { sec: 8, replica: 'Iar ziarul nu e gata. Am scris la el toată noaptea, cu ochii închiși. Mă ajuți să-l termin... zzz...', banda: 'TENNEȘȘEE · redactor-șef · <s>treaz</s>', sunet: 'BUF, sforăit, clic', cadru: 'Clipește tot mai rar și cade cu nasul pe birou. O labă de pisică intră în cadru și stinge lampa.' },
+    { sec: 7, replica: 'Nu dormeam! Ascultam biroul. Ce e hârtia asta? Aha! Raportul domnului detectiv!',
+      scena: [['Nu', '1', 'gazeta', 'TENNEȘȘEE · redactor-șef · treaz'], ['Aha!', '2']] },
+    { sec: 9, replica: 'Bună seara! Sunt Tenneșșee și sunt foarte, foarte treaz. Întrerupem somnul pentru o știre: Mișșișșippi a evadat! Pe geam!',
+      scena: [['Bună', '5a'], ['Întrerupem', '2', '', 'ULTIMĂ ORĂ'], ['Mișșișșippi', '2', 'afis'], ['Pe', '2', 'geam']] },
+    { sec: 8, replica: 'În celulă erau doi ratoni mici, unul peste altul. Domnul detectiv a numărat bine. Paznicul, nu.',
+      scena: [['În', '3', 'palton', 'MISTER ÎN CELULĂ'], ['doi', '3', 'ratoni'], ['Paznicul,', '3', 'paznic']] },
+    { sec: 8, replica: 'Domnule detectiv, mai am nevoie de tine! Azi-noapte, un hoț a fost și aici, la ziar.',
+      scena: [['Domnule', '4', 'gazeta', 'SE CAUTĂ DETECTIV'], ['Azi-noapte,', '2', 'jefuit', 'JEFUIT ÎN SOMN']] },
+    { sec: 8, replica: 'Iar ziarul nu e gata. Am scris la el toată noaptea, cu ochii închiși. Mă ajuți să-l termin... zzz...',
+      scena: [['Iar', '3', 'ciorna', 'ZIARUL NU E GATA'], ['Am', '5a', '', 'TENNEȘȘEE · redactor-șef · treaz'], ['zzz...', '5', '', 'TENNEȘȘEE · redactor-șef · <s>treaz</s>']] },
   ],
 
   /* ---------- CIORNA: aici află David ce are de făcut ---------- */
