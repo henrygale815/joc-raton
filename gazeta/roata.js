@@ -55,7 +55,12 @@ function cifru(L, o) {
     if (e.type === 'pointercancel' || t.r < 80) return; if (t.r < 222) { SFX.clic(); schimba($('#cm'), T.alb); return; } pune(rest(Math.round(t.a0 / PASUL)));
   };
   const pas = n => { s.rot = Math.round(s.rot) + n; rele = []; lumina(null); SFX.clic(); intoarce(); literele(); salveaza(); umpleCasute(); };
-  $('.sag.st').onclick = () => pas(-1); $('.sag.dr').onclick = () => pas(1);
+  /* o atingere = o literă; săgeata ținută apăsat învârte mai departe */
+  [['.sag.st', -1], ['.sag.dr', 1]].forEach(([q, n]) => {
+    const b = $(q); let iv = 0, t = 0, lung = false; const stop = () => { clearTimeout(t); clearInterval(iv); };
+    b.onpointerdown = () => { stop(); lung = false; t = setTimeout(() => { lung = true; iv = setInterval(() => b.isConnected ? pas(n) : stop(), 130); }, 420); };
+    b.onpointerup = b.onpointerleave = b.onpointercancel = stop; b.oncontextmenu = e => e.preventDefault(); b.onclick = () => { if (!lung) pas(n); lung = false; };
+  });
   w.onkeydown = e => { const l = e.key.toUpperCase(); if (e.key === 'ArrowLeft') pas(-1); else if (e.key === 'ArrowRight') pas(1); else if (e.key.length === 1 && AL.includes(l)) pune(AL.indexOf(l)); else return; e.preventDefault(); };
   $('#cst').onclick = () => { s.cod = []; ales = null; rele = []; lumina(null); SFX.pagina(); $('#cm').innerHTML = ''; salveaza(); umpleCasute(); };
   $('#cti').onclick = () => { SFX.clic(); schimba($('#cm'), o.indicii[s.tip % o.indicii.length]); s.tip++; salveaza(); };

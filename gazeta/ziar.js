@@ -30,10 +30,10 @@ const GATA = { ce: () => S.g.ce && S.g.cine, anunturi: () => S.anunturi.length =
 const gata = k => !GATA[k] || !!GATA[k]();
 const ramase = () => DE_FACUT.filter(k => !gata(k));
 const eticheta = k => tiparit() ? G.tiparit : gata(k) ? G.bun : G.deTerminat;
-/* misiunea unei pagini stă mereu sus, deasupra locului în care se lucrează: capul lui David 2, eticheta și instrucțiunea */
+/* misiunea unei pagini stă mereu sus, deasupra locului în care se lucrează: capul lui Tenneșșee, eticheta și instrucțiunea */
 const misiune = (t, k = ORDINE[S.p], c = '') => {
   const b = gata(k), n = Math.min(ULTIMA, PAG[k] + 1);
-  return `<div class="mis ${b ? 'bun' : ''} ${c}" id="mis">${img('david2-cap.webp', 'David 2')}<div><b class="et ${b ? 'bun' : ''}">${eticheta(k)}</b><p id="mist" aria-live="polite">${cuPagini(t)}</p></div>${b ? `<button class="btn mica" data-go="${n}">${G.urm.replace('{n}', n)}</button>` : ''}</div>`;
+  return `<div class="mis ${b ? 'bun' : ''} ${c}" id="mis">${img('tennessee-cap.webp', 'Tenneșșee')}<div><b class="et ${b ? 'bun' : ''}">${eticheta(k)}</b><p id="mist" aria-live="polite">${cuPagini(t)}</p></div>${b ? `<button class="btn mica" data-go="${n}">${G.urm.replace('{n}', n)}</button>` : ''}</div>`;
 };
 /* un text care se schimbă clipește o dată și rămâne scris cu cerneală proaspătă */
 const schimba = (el, t) => { if (!el) return; el.innerHTML = t; el.classList.remove('nou-t'); void el.offsetWidth; if (t) el.classList.add('nou-t'); };
@@ -47,6 +47,7 @@ function stampileaza() {
 
 /* ---------- sunete făcute pe loc, fără fișiere ---------- */
 let AC;
+try { navigator.audioSession.type = 'playback'; } catch (e) {}   // pe iPad, vocea se aude și cu soneria oprită
 const ac = () => { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state !== 'running') AC.resume(); } catch (e) {} return AC; };
 // pe iPad sunetul pornește abia când degetul se ridică prima dată, de aceea îl pregătim la orice atingere
 ['pointerup', 'touchend', 'click', 'keydown'].forEach(t => addEventListener(t, ac, { capture: true, passive: true }));
@@ -84,8 +85,23 @@ const SFX = {
   buf: () => { noise(.3, .7, 260); tone(64, .3, 'sine', .5); },
   tipar: () => { for (let i = 0; i < 9; i++) { noise(.09, .4, 900, i * .42); tone(130, .12, 'square', .08, i * .42 + .1); noise(.14, .14, 3600, i * .42 + .2); } },
   sst: () => noise(1, .22, 7000, 0, 1),
+  fuga: () => { for (let i = 0; i < 11; i++) { noise(.05, .26, 1100, i * .13); tone(i % 2 ? 170 : 140, .05, 'triangle', .16, i * .13); } },
+  clopot: () => [0, .9].forEach(d => { tone(1318, 1.6, 'sine', .035, d); tone(2637, 1, 'sine', .014, d); }),
   miau: () => { tone(620, .32, 'sawtooth', .05, 0, 880); tone(880, .3, 'sawtooth', .05, .3, 520); },
 };
+
+/* ---------- vocea înregistrată a lui Tenneșșee (voce.js) ---------- */
+const CLIPURI = {};   // înregistrările desfăcute, gata de pornit
+const desface = k => CLIPURI[k] = CLIPURI[k] || new Promise((da, nu) => { const a = ac(); if (!a || typeof VOCE === 'undefined') { nu(); return; } a.decodeAudioData(Uint8Array.from(atob(VOCE[k].s), c => c.charCodeAt(0)).buffer, da, nu); });
+let seAude = null;
+const taceVocea = () => { try { seAude?.stop(); } catch (e) {} seAude = null; };
+/* „merge” e chemat în clipa în care începe vocea. Dacă sunetul nu poate porni, e chemat oricum, ca imaginile să nu aștepte. */
+function rosteste(k, merge) {
+  taceVocea(); const a = ac(); let pornit = false; const hai = () => { if (!pornit) { pornit = true; merge(); } }, rezerva = setTimeout(hai, 700);
+  Promise.all([desface(k), a && a.state !== 'running' ? a.resume() : 0]).then(([b]) => {
+    clearTimeout(rezerva); if (!pornit) { const s = a.createBufferSource(), g = a.createGain(); g.gain.value = 1.5; s.buffer = b; s.connect(g).connect(a.destination); s.start(); seAude = s; } hai();
+  }).catch(() => { delete CLIPURI[k]; clearTimeout(rezerva); hai(); });
+}
 
 /* ---------- găurile din știre se umplu pe măsură ce David termină paginile ---------- */
 function gaura(id, dupa = '.') {
@@ -120,7 +136,7 @@ function capul() {
   $$('#nav [data-n]').forEach(x => { x.onclick = () => mergi(+x.dataset.n); }); legaturi();
 }
 function deseneaza(dir) {
-  salveaza(); oprireVideo();
+  salveaza(); oprireVideo(); taceVocea();
   const L = $('#loc'), z = S.ecran === 'ziar'; $('#nav').hidden = !z;
   if (!z) { L.innerHTML = ''; $('#nav').innerHTML = ''; ECRANE[S.ecran](L); }
   else {
@@ -197,9 +213,8 @@ const GHINDA_SVG = `<svg viewBox="-150 -170 300 350" role="button" tabindex="0" 
   <g id="gg"><path d="M-84 -30C-92 66 -40 122 0 158C40 122 92 66 84 -30Z" fill="url(#gc)" stroke="#5e3d06" stroke-width="5"/><path d="M-104 -20C-110 -96 -52 -128 0 -128C52 -128 110 -96 104 -20Q0 18 -104 -20Z" fill="url(#gk)" stroke="#3a2412" stroke-width="5"/><path d="M-76 -46L-40 -116M-30 -30L2 -126M24 -28L46 -116M70 -38L84 -84M-98 -60Q0 -30 98 -60M-86 -92Q0 -66 86 -92" stroke="#3a2412" stroke-width="4" fill="none" opacity=".55"/><path d="M0 -128Q4 -150 24 -160" stroke="#3a2412" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M-52 10Q-54 60 -22 98" stroke="#fff6da" stroke-width="9" fill="none" stroke-linecap="round" opacity=".7"/></g></defs>
   <g id="gt"><use href="#gg" class="intreg"/><g class="st1" clip-path="url(#g1)"><use href="#gg"/></g><g class="dr1" clip-path="url(#g2)"><use href="#gg"/></g><path id="cr" d="M4 -128L-14 -70L12 -20L-12 40L10 90L0 156" fill="none" stroke="#fff3b0" stroke-width="7" stroke-linejoin="round" pathLength="100" stroke-dasharray="0 100"/></g></svg>`;
 
-/* ---------- ce scrii de mână: cheia cu număr și gogoșile numărate ---------- */
-const cheita = n => `<svg class="cheita" viewBox="0 0 190 86" role="img" aria-label="O cheie desenată${n ? ', cu numărul ' + n : ''}"><g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><circle cx="44" cy="43" r="35"/><path d="M79 43H178M146 43V66M168 43V62"/></g>${n ? `<text x="44" y="60" text-anchor="middle" font-size="48" fill="currentColor">${n}</text>` : ''}</svg>`;
-const GOGO = '<svg class="gogo" viewBox="0 0 60 60" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><circle cx="30" cy="30" r="24"/><circle cx="30" cy="30" r="8"/><path d="M15 20l3 3M30 12v4M44 20l-3 3M14 38l4-1M45 39l-4-2M30 48v-4"/></g></svg>';
+/* ---------- ce scrii de mână: cheia cu număr ---------- */
+const cheita = n => `<svg class="cheita" viewBox="0 0 190 86" role="img" aria-label="O cheie desenată, cu numărul ${n}"><g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><circle cx="44" cy="43" r="35"/><path d="M79 43H178M146 43V66M168 43V62"/></g><text x="44" y="${n > 9 ? 58 : 60}" text-anchor="middle" font-size="${n > 9 ? 42 : 48}" fill="currentColor">${n}</text></svg>`;
 
 /* ---------- ecranele ---------- */
 let oprireVideo = () => {};
@@ -211,24 +226,41 @@ const ECRANE = {
     L.innerHTML = `<div class="ecran"><h1>${H.titlu}</h1><p class="mic" style="margin:0 0 14px">Foile le scrii tu, de mână. David nu vede ecranul ăsta: la el, jocul începe la poarta închisorii.</p><div class="hartii">
       <div><span class="unde">1. Cutia poștală</span><div class="hart">${s.slice(0, 4).map(p).join('')}<div class="qr">codul QR<br>cu filmul</div>${p(s[5])}<div class="josh"><span>${s[6]}</span><span class="chz">${cheita(G.poarta.cheie)}<small>${H.cheia}</small></span></div></div></div>
       <div><span class="unde">2. Foaia din brad, pe față</span><div class="hart f2">${p(H.fata[0])}${p(H.fata[1])}${p(H.fata[2])}<p class="cod">${incurca(G.poarta.parola, G.poarta.cheie)}</p>${p(H.fata[3])}</div></div>
-      <div><span class="unde">Aceeași foaie, pe spate</span><div class="hart f3"><p class="tt3">${H.spate[0]}</p><ol>${H.spate[1].map(t => `<li>${t}</li>`).join('')}</ol><p class="cod">${incurca(G.tiparnita.parola, G.tiparnita.cheie)}</p><p class="chz2">${cheita()} = ${GOGO.repeat(G.tiparnita.cheie)}</p>${p(H.spate[2])}<p style="text-align:right">${H.spate[3]}</p></div></div></div>
+      <div><span class="unde">Aceeași foaie, pe spate</span><div class="hart f3"><p class="tt3">${H.spate[0]}</p><ol>${H.spate[1].map(t => `<li>${t}</li>`).join('')}</ol><p class="cod">${incurca(G.tiparnita.parola, G.tiparnita.cheie)}</p><p class="chz2">${cheita(G.tiparnita.cheie)}</p>${p(H.spate[2])}<p style="text-align:right">${H.spate[3]}</p></div></div></div>
       <div class="row" style="justify-content:center;margin-top:16px"><button class="btn" id="m">Ia iPad-ul: poarta închisorii</button></div></div>`;
     $('#m').onclick = () => { SFX.clic(); S.poarta = nou().poarta; ecran('poarta'); };
   },
-  /* știrile: vin după raport; o atingere pe ecran trece mai departe */
+  /* știrile: vin după raport. Vocea e în voce.js; gura e un petic mic pus peste poză, iar cuvintele se aprind pe măsură ce se aud. O atingere pe ecran trece la cadrul următor. */
   video(L) {
-    L.innerHTML = `<div class="ecran"><div class="tv"><button class="ec" id="ec" aria-label="Mai departe"></button><div class="sub" id="sb" aria-live="polite"></div><div class="bare">${G.video.map(() => '<i><u></u></i>').join('')}</div><div class="row" style="justify-content:center"><button class="btn blue" id="iar" hidden>Încă o dată</button><button class="btn" id="m">${S.cio ? 'Înapoi la ziar' : 'Mai departe'}</button></div></div></div>`;
-    let t, i = 0; const SUN = [() => { SFX.sforait(); setTimeout(SFX.clic, 900); setTimeout(SFX.puf, 1000); }, SFX.gong, SFX.puf, SFX.pagina, () => { setTimeout(SFX.buf, 5200); setTimeout(SFX.sforait, 5500); setTimeout(SFX.clic, 7000); }];
+    const V = G.video, cuVoce = typeof VOCE !== 'undefined', banda = G.stiri.banda.map(t => `<i>${t}</i>`).join('');
+    L.innerHTML = `<div class="ecran"><div class="tv"><button class="ec" id="ec" aria-label="Mai departe"><span class="tele" id="tele"></span><b class="direct">${G.stiri.direct}</b><span class="crawl" aria-hidden="true"><span>${banda}${banda}</span></span></button><div class="sub" id="sb" aria-live="polite"></div><div class="bare">${V.map(() => '<i><u></u></i>').join('')}</div><div class="row" style="justify-content:center"><button class="btn blue" id="iar" hidden>Încă o dată</button><button class="btn" id="m">${S.cio ? 'Înapoi la ziar' : 'Mai departe'}</button></div></div></div>`;
+    /* peticul cu gura: [stânga, sus, lățimea], în % din poză, și 1 dacă pe petic gura e deschisă */
+    const GURI = [[43.568, 51.944, 5.104, 0], [43.203, 49.861, 5.729, 0], [44.453, 50.231, 6.849, 1], [42.188, 50.231, 7.76, 1], [44.036, 52.593, 4.479, 1]];
+    /* cât așteaptă vocea și ce se aude până atunci; apoi cât mai stă cadrul după ultimul cuvânt */
+    const INAINTE = [[1.75, () => { SFX.sforait(); peste(1.4, () => { SFX.clic(); $('.cadru')?.classList.remove('stins'); }); }], [.8, SFX.gong], [.3, SFX.puf], [.45, SFX.pagina], [.3, () => {}]], DUPA = [.6, .6, .9, .8, 3.4];
+    let i = 0, pas = 0, T = []; const peste = (s, f) => T.push(setTimeout(f, s * 1000)), stop = () => { cancelAnimationFrame(pas); T.forEach(clearTimeout); T = []; taceVocea(); };
+    const cadru = (f, d, c = '', g) => { $('#tele').innerHTML = `<span class="cadru ${c}">${img(f, d)}${g ? `<img class="gura" id="gura" src="imagini/v-gura-${i + 1}.webp" alt="" style="left:${g[0]}%;top:${g[1]}%;width:${g[2]}%">` : ''}</span>`; };
     const gataTot = () => S.cio ? ecran('ziar', 1) : ecran('ciorna');
     const joaca = () => {
-      clearTimeout(t); const v = G.video[i], u = $$('.bare i'); if (!u.length) return;
-      if (!v) { u[u.length - 1].className = 'f'; $('#ec img').classList.add('stins'); $('#sb').textContent = 'Zzzzz...'; $('#iar').hidden = false; $('#m').classList.add('pulse2'); return; }
-      $('#ec').innerHTML = img(`v-${i + 1}.jpg`, v.cadru, 'mis-tv'); $('#sb').textContent = v.replica; SUN[i]();
-      u.forEach((e, j) => { e.className = j < i ? 'f' : ''; }); const q = u[i].firstChild; q.style.transitionDuration = v.sec + 's'; void q.offsetWidth; u[i].className = 'a';
-      t = setTimeout(() => { i++; joaca(); }, v.sec * 1000);
+      stop(); const v = V[i], u = $$('.bare i'); if (!u.length) return;
+      if (!v) { u[u.length - 1].className = 'f'; cadru('v-5.jpg', V[4].cadru, 'stins'); $('#sb').textContent = 'Zzzzz...'; $('#iar').hidden = false; $('#m').classList.add('pulse2'); return; }
+      const c = cuVoce ? VOCE['v' + (i + 1)] : null, g = GURI[i], [inainte, sunet] = INAINTE[i], d = c ? c.d : v.sec, tot = inainte + d + DUPA[i];
+      cadru(i === 4 ? 'v-5a.jpg' : `v-${i + 1}.jpg`, v.cadru, i ? '' : 'stins', g); $('.cadru').style.animationDuration = tot + 's'; sunet();
+      $('#sb').innerHTML = v.replica.split(' ').map(w => `<span>${w}</span>`).join(' '); const W = $$('#sb>span'), G1 = $('#gura'); if (!g[3]) G1.classList.add('on');
+      u.forEach((e, j) => { e.className = j < i ? 'f' : ''; }); const q = u[i].firstChild; q.style.transitionDuration = tot + 's'; void q.offsetWidth; u[i].className = 'a';
+      peste(inainte, () => { if (!c) { W.forEach(w => { w.className = 'zis'; }); return; } rosteste('v' + (i + 1), () => {
+        const t0 = performance.now(), bate = () => {
+          const s = (performance.now() - t0) / 1000; G1.classList.toggle('on', (c.g[Math.floor(s * 12)] === '1') === !!g[3]);
+          W.forEach((w, j) => { w.className = s < c.c[j] ? '' : s < (c.c[j + 1] || c.d) ? 'ac' : 'zis'; }); if (s < d && G1.isConnected) pas = requestAnimationFrame(bate);
+        }; bate();
+      }); });
+      /* la sfârșit adoarme cu nasul pe birou, iar Archer stinge lampa */
+      if (i === 4) peste(inainte + d + .1, () => { cadru('v-5.jpg', v.cadru); SFX.buf(); peste(.8, SFX.sforait); peste(2.5, () => { SFX.clic(); $('.cadru').classList.add('stins'); }); });
+      peste(tot, () => { i++; joaca(); });
     };
-    const urm = () => { if (i >= G.video.length) gataTot(); else { i++; SFX.clic(); joaca(); } };
-    oprireVideo = () => { clearTimeout(t); oprireVideo = () => {}; };
+    const urm = () => { if (i >= V.length) gataTot(); else { i++; SFX.clic(); joaca(); } };
+    oprireVideo = () => { stop(); oprireVideo = () => {}; };
+    V.forEach((_, j) => { if (cuVoce) desface('v' + (j + 1)).catch(() => { delete CLIPURI['v' + (j + 1)]; }); new Image().src = `imagini/v-${j + 1}.jpg`; new Image().src = `imagini/v-gura-${j + 1}.webp`; }); new Image().src = 'imagini/v-5a.jpg';
     $('#ec').onclick = urm; $('#m').onclick = () => S.cio ? gataTot() : urm(); $('#iar').onclick = () => { i = 0; $('#iar').hidden = true; $('#m').classList.remove('pulse2'); joaca(); };
     joaca();
   },
@@ -243,18 +275,26 @@ const ECRANE = {
   final(L) {
     const T = G.final;
     L.innerHTML = `<div class="ecran"><div class="subnoapte" id="ft"><h1>${T.titlu}</h1><p class="povf">${T.text}</p><p class="et-i">${T.snur}</p></div><div class="noapte" id="no">${img('final-lumina.jpg', 'Redacția, seara. Tenneșșee doarme cu capul pe perna primită de la Moș Crăciun.')}<button class="snur" id="sn" aria-label="${T.snur}"><i></i></button></div></div>`;
+    ['final-gol.jpg', 'final-geam.webp', 'final-sst.webp', 'final-palarie.webp', 'final-fuge.webp'].forEach(f => { new Image().src = 'imagini/' + f; });
     const N = $('#no'), sn = $('#sn'), F = $('#ft'); let y0 = null, vazut = 0, gataS = false, t0;
     const zice = t => { F.innerHTML = '<p class="et-i"></p>'; schimba(F.firstChild, t); };
+    /* pe întuneric: camera goală, apoi ratonul, decupat pe forma geamului (final-geam.webp), ca să stea în spatele lui; deasupra, bezna cu lumina lanternei */
     const stinge = () => {
       if (gataS) return; gataS = true; SFX.clic(); sn.remove();
-      N.innerHTML = img('final-noapte.jpg', 'Aceeași cameră, pe întuneric') + '<div class="bez" id="bz"></div>'; zice(T.lanterna); N.style.setProperty('--x', '50%'); N.style.setProperty('--y', '78%'); t0 = setTimeout(() => { if (!vazut) { SFX.tictac(8); zice(T.aude); } }, 9000);
+      N.innerHTML = `${img('final-gol.jpg', 'Aceeași cameră, pe întuneric')}<div class="geamul" id="ge" data-r="sst">${img('final-sst.webp', 'Mișșișșippi la geam, îmbrăcat în Moș, cu ceasul furat', 'r-sst')}${img('final-palarie.webp', '', 'r-palarie')}${img('final-fuge.webp', '', 'r-fuge')}${Array.from({ length: 14 }, (_, i) => `<i style="left:${45 + (i * 37 % 29)}%;animation-delay:${-(i * 53 % 40) / 10}s;animation-duration:${3 + i % 4 * .7}s"></i>`).join('')}</div><div class="bez" id="bz"></div>`;
+      zice(T.lanterna); N.style.setProperty('--x', '50%'); N.style.setProperty('--y', '78%'); t0 = setTimeout(() => { if (!vazut) { SFX.tictac(8); zice(T.aude); } }, 9000);
       const misca = e => { const b = N.getBoundingClientRect(), x = (e.clientX - b.x) / b.width, y = (e.clientY - b.y) / b.height; N.style.setProperty('--x', x * 100 + '%'); N.style.setProperty('--y', y * 100 + '%'); if (!vazut && Math.hypot((x - .593) * 1.6, y - .3) < .16) prins(); };
       N.onpointerdown = N.onpointermove = misca;
     };
+    /* prins în lumină: „Șșșș!”, își scoate căciula, se lasă sub pervaz, fuge prin fața geamului, apoi rămâne numai ninsoarea */
     const prins = () => {
-      vazut = 1; clearTimeout(t0); $('#bz').classList.add('prins'); SFX.sst(); SFX.tictac(5); N.insertAdjacentHTML('beforeend', `<div class="sst">${T.sst}</div>`); F.innerHTML = '';
-      setTimeout(() => { if (!N.isConnected) return; $('.sst').remove(); N.querySelector('img').src = 'imagini/final-gol.jpg'; SFX.puf(); }, 2400);
-      setTimeout(() => { if (!N.isConnected) return; $('#bz').className = 'bez tot'; N.onpointermove = N.onpointerdown = null; N.insertAdjacentHTML('beforeend', `<div class="gen"><b>${T.gata}</b><p>${T.numar2}</p><div class="row" style="justify-content:center;margin-top:14px"><button class="btn" id="zi">${T.inapoi}</button></div></div>`); SFX.gong(); $('#zi').onclick = () => ecran('ziar', 1); }, 4600);
+      vazut = 1; clearTimeout(t0); N.onpointermove = N.onpointerdown = null; const R = $('#ge'), dupa = (s, f) => setTimeout(() => { if (R.isConnected) f(); }, s * 1000);
+      $('#bz').classList.add('prins'); SFX.sst(); SFX.tictac(5); N.insertAdjacentHTML('beforeend', `<div class="sst">${T.sst}</div>`); F.innerHTML = '';
+      dupa(2.4, () => { $('.sst').remove(); R.dataset.r = 'palarie'; SFX.clinc(); });
+      dupa(4.1, () => { R.dataset.r = 'jos'; SFX.puf(); });
+      dupa(4.9, () => { R.dataset.r = 'fuge'; SFX.fuga(); });
+      dupa(6.9, () => { R.dataset.r = ''; SFX.clopot(); });
+      dupa(8.6, () => { $('#bz').className = 'bez tot'; N.insertAdjacentHTML('beforeend', `<div class="gen"><b>${T.gata}</b><p>${T.numar2}</p><div class="row" style="justify-content:center;margin-top:14px"><button class="btn" id="zi">${T.inapoi}</button></div></div>`); SFX.gong(); $('#zi').onclick = () => ecran('ziar', 1); });
     };
     sn.onpointerdown = e => { y0 = e.clientY; try { sn.setPointerCapture(e.pointerId); } catch (x) {} }; sn.onpointermove = e => { if (y0 != null && e.clientY - y0 > 22) stinge(); }; sn.onpointerup = () => { y0 = null; }; sn.onclick = stinge;
   },
