@@ -52,13 +52,13 @@ const PAGINI = {
       <p class="cit">${P.citire}</p><button class="btn asc hold" id="asc"><b class="tasta" aria-hidden="true">T</b><span>${P.tine}</span></button><div class="tii">${P.scris[0]}<b id="tii">${P.scris[1]}</b></div></div>
       <div class="opt">${P.text.map(t => `<p>${t.replace('{semn}', P.semn[S.semnT ? 1 : 0])}</p>`).join('')}</div></div>`;
     $('.tt').onclick = () => SFX.tictac(3);
-    /* sunetul începe cu un T scurt și tare; Î-ul de după el se aude și se lungește pe foaie cât ține David degetul pe buton. Când îl ridică, Tenneșșee sforăie. Merge și cu tasta T. */
+    /* Î-ul se aude și se lungește pe foaie cât ține David degetul pe buton. Când îl ridică, Tenneșșee sforăie. Merge și cu tasta T. */
     const b = $('#asc'), t = $('#tii'); let iv = 0, o = null, n = 0;
     const sus = () => { if (!iv) return; clearInterval(iv); iv = 0; b.classList.remove('merge'); if (o) { try { o.stop(); } catch (e) {} o = null; }
       t.textContent = P.scris[1] + 'Î'.repeat(n) + '... zzz'; schimba($('.cit'), P.dupa[n > 25 ? 1 : 0]); n > 25 ? SFX.sforait() : SFX.clic(); };
     const jos = e => {
       if (iv) return; e.preventDefault(); n = 0; t.textContent = P.scris[1]; b.classList.add('merge'); const a = ac();
-      if (a) o = SFX.tiii(a);
+      if (a) o = SFX.iii(a);
       iv = setInterval(() => { n++; if (!t.isConnected) { sus(); return; } t.textContent += 'Î'; if (n >= 110) sus(); }, 65);
     };
     b.onpointerdown = jos; b.onpointerup = b.onpointercancel = b.onpointerleave = sus; b.oncontextmenu = e => e.preventDefault();
