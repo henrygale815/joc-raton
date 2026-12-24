@@ -79,4 +79,11 @@ Scrisoarea se scrie de mână. `hartie-labute.pdf` e o foaie albă A4 cu urme de
 - Se regenerează cu `node acte/genereaza.js`.
 
 ## Camera 2 (`camera2-7kq4x/`)
-Pagina la care duce codul QR de Crăciun: un buton mare care pornește o filmare scurtă cu Mișșișșippi. Filmarea (`film.bin`) e criptată cu AES-GCM. Cheia nu e în depozit: vine numai din codul QR, după `#` în adresă, iar browserul nu o trimite la server. Fără cod, pagina spune doar că filmarea e secretă.
+Pagina la care duce codul QR de Crăciun: un buton mare care pornește o filmare scurtă cu Mișșișșippi. Filmarea (`film.bin`) e criptată cu AES-GCM. Cheia nu e în depozit: vine numai din codul QR, după `#` în adresă, iar browserul nu o trimite la server. Fără cod, pagina spune doar că filmarea e secretă. După film apare butonul „Am găsit pagina 2”, care duce la gazetă. Dacă pagina e deschisă din nou în următoarele trei ore, butonul e acolo de la început.
+
+## Gazeta Mișșișșippi, numărul 1 (`gazeta/`)
+Ziarul digital de Crăciun. Drumul: scrisoarea cu QR → filmul → foaia din brad → poarta închisorii (roata cifrului) → celula → ziarul în lucru, cu zece pagini → tiparnița → medalia.
+- `continut.js`: toate textele și parolele. `ziar.js`: starea, sunetele, ecranele. `roata.js`: roata cifrului și poarta. `celula.js`: episodul din celulă. `pagini.js`: cele zece pagini. `imagini/`: desenele.
+- Progresul se ține în browser. Panoul pentru părinți: cinci secunde cu degetul pe „Prețul”, pe prima pagină (răspunsurile despre T, „Termină paginile”, „De la capăt”).
+- Răspunsurile la „Ce înseamnă T?” pleacă la formularul din `FORMULAR` (`continut.js`). Fără internet, așteaptă și se trimit mai târziu.
+- După prima deschidere merge și fără internet (`fara-net.js`). Cu internet, ia mereu varianta nouă.

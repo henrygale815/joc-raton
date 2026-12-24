@@ -22,10 +22,14 @@ h1{margin:0;font-size:clamp(30px,8vw,54px);letter-spacing:.08em;font-weight:700}
 h1 i{display:inline-block;width:.42em;height:.42em;border-radius:50%;background:#e33;margin-right:.35em;vertical-align:.08em;animation:clipeste 1.2s steps(2,jump-none) infinite}
 @keyframes clipeste{from{opacity:1}to{opacity:.15}}
 p{margin:0;font-size:clamp(17px,4.4vw,24px);line-height:1.45}
-button{font:inherit;font-weight:700;font-size:clamp(20px,5.2vw,28px);color:#0b0e0c;background:#d8e6da;border:0;border-radius:18px;min-height:76px;padding:18px 34px;cursor:pointer;display:flex;align-items:center;gap:.6em}
+#butoane{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 18px}
+button,#jos{font:inherit;font-weight:700;font-size:clamp(20px,5.2vw,28px);color:#0b0e0c;background:#d8e6da;border:0;border-radius:18px;min-height:76px;padding:18px 34px;cursor:pointer;display:flex;align-items:center;gap:.6em;text-decoration:none}
+#jos{background:#ffd34d}
+.gata #b{background:rgba(11,14,12,.72);color:#d8e6da;box-shadow:inset 0 0 0 2px #d8e6da}
+.gata #ecran{width:min(94vw,860px)}
 button svg{width:1em;height:1em;fill:currentColor;flex:none}
-button:active{transform:translateY(3px)}
-button:focus-visible{outline:4px solid #7fd39a;outline-offset:4px}
+button:active,#jos:active{transform:translateY(3px)}
+button:focus-visible,#jos:focus-visible{outline:4px solid #7fd39a;outline-offset:4px}
 #bara{width:min(70vw,360px);height:12px;border-radius:6px;background:#26302a;overflow:hidden}
 #bara i{display:block;height:100%;width:0;background:#7fd39a}
 [hidden]{display:none!important}
@@ -39,11 +43,17 @@ button:focus-visible{outline:4px solid #7fd39a;outline-offset:4px}
     <h1 class="doar-la-inceput"><i></i>CAMERA 2</h1>
     <p class="doar-la-inceput" id="t">25 decembrie, ora 03:07<br>S-a mișcat ceva lângă brad.</p>
     <div id="bara" class="doar-la-inceput"><i></i></div>
-    <button id="b" type="button" hidden><svg viewBox="0 0 24 24"><path d="M5 2 22 12 5 22Z"/></svg><span>Vezi filmarea</span></button>
+    <div id="butoane">
+      <a id="jos" href="../gazeta/" hidden>Am găsit pagina 2</a>
+      <button id="b" type="button" hidden><svg viewBox="0 0 24 24"><path d="M5 2 22 12 5 22Z"/></svg><span>Vezi filmarea</span></button>
+    </div>
   </div>
 </main>
 <script>
 const $ = i => document.getElementById(i), m = $('m'), v = $('v'), b = $('b'), t = $('t'), bara = $('bara');
+// butonul spre joc apare după film. Dacă pagina se deschide din nou în următoarele trei ore, e acolo de la început:
+// destul cât să caute în brad, dar proba părinților din seara dinainte nu-l arată a doua zi înaintea filmului
+const vazut = () => { try { return Date.now() - localStorage.getItem('camera2-vazut') < 3 * 36e5; } catch (e) {} };
 const spune = s => { t.textContent = s; bara.hidden = true; };
 let film;
 async function deschide() {
@@ -70,10 +80,10 @@ async function deschide() {
   v.src = URL.createObjectURL(film);
   // dacă un browser mai vechi nu redă adresa blob:, încercăm încă o dată cu data:
   v.onerror = () => { v.onerror = null; const f = new FileReader(); f.onload = () => { v.src = f.result; }; f.readAsDataURL(film); };
-  bara.hidden = true; b.hidden = false; b.onclick = porneste;
+  bara.hidden = true; b.hidden = false; b.onclick = porneste; $('jos').hidden = !vazut();
 }
 function porneste() { m.className = 'joaca'; v.currentTime = 0; v.play().catch(() => { m.className = ''; }); }
-v.onended = () => { m.className = 'gata'; b.lastElementChild.textContent = 'Încă o dată'; };
+v.onended = () => { m.className = 'gata'; b.lastElementChild.textContent = 'Încă o dată'; $('jos').hidden = false; try { localStorage.setItem('camera2-vazut', Date.now()); } catch (e) {} };
 v.onclick = () => { if (m.className === 'joaca') v.paused ? v.play() : v.pause(); };
 addEventListener('hashchange', () => location.reload());
 deschide();

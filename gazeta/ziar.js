@@ -1,0 +1,261 @@
+/* Miezul ziarului: starea, sunetele, răsfoitul și ecranele dinainte și de după ziar. Textele sunt în continut.js. */
+const $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)];
+const img = (n, alt = '', c = '') => `<img src="imagini/${n}" alt="${alt}"${c ? ` class="${c}"` : ''} draggable="false">`;
+/* paginile, în ordinea din ziar: [cheia, numele, e de terminat?]. O pagină nouă se adaugă aici, iar trimiterile „pagina X” se refac singure. */
+const LISTA = [
+  ['prima', 'Prima pagină', 0], ['evadare', 'Evadarea, pas cu pas', 0], ['ce', 'CE a furat hoțul?', 1], ['operatiunea', 'Ce este Operațiunea T?', 0],
+  ['anunturi', 'Mica publicitate', 1], ['jurnal', 'Jurnalul din Ajun', 0], ['cand', 'CÂND a venit hoțul?', 1], ['comic', 'Comic: Țara Șomnului', 1],
+  ['concurs', 'Concurs: ce înseamnă T?', 1], ['tiparnita', 'Tiparnița', 0]];
+const ORDINE = ['', ...LISTA.map(l => l[0])], NUME = ['', ...LISTA.map(l => l[1])], ULTIMA = LISTA.length;
+const PAG = Object.fromEntries(ORDINE.map((k, i) => [k, i]));
+
+/* ---------- starea: tot ce a făcut David, ținută minte pe iPad ---------- */
+const CHEIE = 'gazeta-nr1-d';
+const nou = () => ({ ecran: DEMO ? 'acasa' : 'poarta', p: 1, g: {}, semnT: 0, cio: 0, stampile: [],
+  poarta: { rot: 0, cod: [], gres: 0, tip: 0, deschis: 0 }, cel: { ind: {}, rap: {}, tip: '', scris: 0, iar: 0, intrat: 0 },
+  ce: { pas: 1, gasite: [], puse: [], nu: [], tip: 0, x: 38, y: 68 }, anunturi: [], cand: { ord: [3, 4, 0, 1, 2], pas: 1, tip: 0, rau: 0 }, hot: [],
+  tiparnita: { pas: 'cere', rot: 0, cod: [], gres: 0, tip: 0, titlu: -1 }, cap: '', ghiciri: [], note: false });
+let S = nou();
+const salveaza = () => { try { localStorage.setItem(CHEIE, JSON.stringify(S)); } catch (e) {} };
+const reia = () => { try { return JSON.parse(localStorage.getItem(CHEIE)); } catch (e) { return null; } };
+const esc = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const putinaMiscare = matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---------- ciorna: ce pagini mai sunt de terminat ---------- */
+const DE_FACUT = LISTA.filter(l => l[2]).map(l => l[0]);
+const cadreCuHot = G.comic.cadre.filter(c => c.hot).length;
+const tiparit = () => ['editie', 'medalie'].includes(S.tiparnita.pas);
+const GATA = { ce: () => S.g.ce && S.g.cine, anunturi: () => S.anunturi.length === 4, cand: () => S.g.cand, comic: () => S.hot.length === cadreCuHot, concurs: () => S.g.dece,
+  prima: () => tiparit(), tiparnita: () => tiparit() };
+const gata = k => !GATA[k] || !!GATA[k]();
+const ramase = () => DE_FACUT.filter(k => !gata(k));
+const eticheta = k => tiparit() ? G.tiparit : gata(k) ? G.bun : G.deTerminat;
+/* misiunea unei pagini stă mereu sus, deasupra locului în care se lucrează: capul lui David 2, eticheta și instrucțiunea */
+const misiune = (t, k = ORDINE[S.p], c = '') => {
+  const b = gata(k), n = Math.min(ULTIMA, PAG[k] + 1);
+  return `<div class="mis ${b ? 'bun' : ''} ${c}" id="mis">${img('david2-cap.webp', 'David 2')}<div><b class="et ${b ? 'bun' : ''}">${eticheta(k)}</b><p id="mist" aria-live="polite">${cuPagini(t)}</p></div>${b ? `<button class="btn mica" data-go="${n}">${G.urm.replace('{n}', n)}</button>` : ''}</div>`;
+};
+/* un text care se schimbă clipește o dată și rămâne scris cu cerneală proaspătă */
+const schimba = (el, t) => { if (!el) return; el.innerHTML = t; el.classList.remove('nou-t'); void el.offsetWidth; if (t) el.classList.add('nou-t'); };
+/* ștampila cade o singură dată, când pagina a devenit bună de tipar */
+function stampileaza() {
+  const k = ORDINE[S.p]; if (S.ecran !== 'ziar') return; capul();
+  if (!DE_FACUT.includes(k) || !gata(k) || S.stampile.includes(k)) return;
+  S.stampile.push(k); salveaza();
+  setTimeout(() => { const F = $('#foaie'); if (!F || ORDINE[S.p] !== k) return; F.insertAdjacentHTML('beforeend', `<div class="cade"><span>${G.bun}</span></div>`); setTimeout(SFX.stampila, 180); setTimeout(SFX.bravo, 420); setTimeout(() => $('.cade')?.remove(), 1900); }, 500);
+}
+
+/* ---------- sunete făcute pe loc, fără fișiere ---------- */
+let AC;
+const ac = () => { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state !== 'running') AC.resume(); } catch (e) {} return AC; };
+// pe iPad sunetul pornește abia când degetul se ridică prima dată, de aceea îl pregătim la orice atingere
+['pointerup', 'touchend', 'click', 'keydown'].forEach(t => addEventListener(t, ac, { capture: true, passive: true }));
+function tone(f, d, type, vol, delay = 0, slide) {
+  const a = ac(); if (!a) return;
+  const t = a.currentTime + delay, o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + d);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + .02);
+}
+function noise(d, vol, f0, delay = 0, urca) {
+  const a = ac(); if (!a) return;
+  const b = a.createBuffer(1, Math.floor(a.sampleRate * d), a.sampleRate), x = b.getChannelData(0);
+  for (let i = 0; i < x.length; i++) x[i] = Math.random() * 2 - 1;
+  const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime + delay;
+  s.buffer = b; f.type = 'lowpass'; f.frequency.value = f0;
+  if (urca) { g.gain.setValueAtTime(.001, t); g.gain.linearRampToValueAtTime(vol, t + d * .6); } else g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(.001, t + d);
+  s.connect(f).connect(g).connect(a.destination); s.start(t);
+}
+const SFX = {
+  clic: () => noise(.03, .25, 4000),
+  clanc: () => { noise(.12, .6, 1800); tone(180, .35, 'square', .12); tone(1240, .5, 'triangle', .12, .03); },
+  litera: () => { noise(.04, .4, 5000); tone(1700, .05, 'square', .04, .05); },
+  gresit: () => tone(220, .22, 'sawtooth', .1, 0, 140),
+  stampila: () => { noise(.25, .55, 600); tone(90, .2, 'sine', .4); },
+  bravo: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .25, 'triangle', .18, i * .11)),
+  pagina: () => noise(.32, .13, 2600),
+  sforait: () => { noise(.8, .3, 420, 0, 1); tone(74, .8, 'sawtooth', .07); noise(.5, .1, 2400, 1); },
+  tic: () => tone(2300, .035, 'square', .06), tac: () => tone(1500, .035, 'square', .06),
+  tictac: n => { for (let i = 0; i < (n || 6); i++) tone(i % 2 ? 1500 : 2300, .035, 'square', .06, i * .42); },
+  gong: () => { tone(392, 1.1, 'sine', .2); tone(784, .8, 'sine', .08); }, puf: () => noise(.2, .4, 900),
+  clinc: () => { tone(2093, .5, 'sine', .14); tone(3136, .35, 'sine', .06, .03); },
+  tuse: () => { noise(.12, .5, 700); noise(.16, .5, 500, .22); },
+  buf: () => { noise(.3, .7, 260); tone(64, .3, 'sine', .5); },
+  tipar: () => { for (let i = 0; i < 9; i++) { noise(.09, .4, 900, i * .42); tone(130, .12, 'square', .08, i * .42 + .1); noise(.14, .14, 3600, i * .42 + .2); } },
+  sst: () => noise(1, .22, 7000, 0, 1),
+  miau: () => { tone(620, .32, 'sawtooth', .05, 0, 880); tone(880, .3, 'sawtooth', .05, .3, 520); },
+};
+
+/* ---------- găurile din știre se umplu pe măsură ce David termină paginile ---------- */
+function gaura(id, dupa = '.') {
+  const [q, a, pg] = G.gauri[id], n = PAG[pg];
+  if (!S.g[id]) return `<span class="nb"><button class="gap${id === 'ce' && !Object.keys(S.g).length ? ' pulse' : ''}" data-go="${n}" aria-label="${q} Pagina ${n}">${q}</button></span>`;
+  return `<span class="gap ok">${id === 'dece' ? `${a} (T = ${esc(S.g.dece)}, crede detectivul)` : a}</span>${dupa}`;
+}
+const cuPagini = t => t.replace(/\{pag:(\w+)\}/g, (_, k) => PAG[k]);
+const cuGauri = t => t.replace(/\{(\w+)\}/g, (_, id) => gaura(id));
+const umple = (id, v = 1) => { S.g[id] = v; salveaza(); };
+
+/* cuvintele cu cratimă („Scrie-le”, „T-uri”) nu se rup la capăt de rând */
+function leaga(n) {
+  if (n.nodeType === 3) {
+    if (!/\S-\S/.test(n.data) || n.parentElement?.closest('.nb,svg')) return;
+    const f = document.createDocumentFragment(); n.data.split(/(\S+-\S+)/).forEach((t, i) => { if (i % 2) { const s = document.createElement('span'); s.className = 'nb'; s.textContent = t; f.append(s); } else if (t) f.append(t); }); n.replaceWith(f);
+  } else if (n.nodeType === 1) [...n.childNodes].forEach(leaga);
+}
+new MutationObserver(m => m.forEach(x => x.addedNodes.forEach(leaga))).observe($('#loc'), { childList: true, subtree: true });
+
+/* ---------- răsfoitul ---------- */
+const IC = { lucru: '<path d="M3 13l1-3.500L11 2.500l2.500 2.500-7 7z"/>', bun: '<path d="M3 8.500l3.500 3.500L13 4.500"/>', lacat: '<path d="M3 7h10v7H3zM5 7V5a3 3 0 0 1 6 0v2"/>' };
+const semnul = k => k === 'tiparnita' ? (tiparit() ? 'bun' : ramase().length ? 'lacat' : 'lucru') : gata(k) ? 'bun' : 'lucru';
+const iconul = k => { const s = semnul(k); return `<svg class="s-${s}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[s]}</svg>`; };
+const FOAIE = `<main class="paper" id="foaie"><div class="mast" id="mast"><b>GAZETA MIȘȘIȘȘIPPI</b><span><i class="et" id="stare"></i><span id="pag"></span></span></div><div id="scene"></div></main>`;
+/* capul foii și butoanele de jos: se refac și când pagina se schimbă doar pe jumătate */
+function capul() {
+  if (S.ecran !== 'ziar' || !$('#foaie')) return;
+  const k = ORDINE[S.p], b = gata(k); $('#pag').textContent = 'Nr. 1 · pagina ' + S.p; $('#mast').hidden = S.p === 1;
+  $('#stare').textContent = eticheta(k); $('#stare').className = 'et ' + (b ? 'bun' : '');
+  $('#nav').innerHTML = `<button class="arr" data-n="${S.p - 1}" ${S.p === 1 ? 'disabled' : ''} aria-label="Pagina dinainte">←</button>${LISTA.map(([q, t], i) => `<button data-n="${i + 1}" class="${semnul(q)}" ${S.p === i + 1 ? 'aria-current="page"' : ''} aria-label="Pagina ${i + 1}: ${t}. ${semnul(q) === 'bun' ? G.bun : G.deTerminat}">${i + 1}${iconul(q)}</button>`).join('')}<button class="arr" data-n="${S.p + 1}" ${S.p === ULTIMA ? 'disabled' : ''} aria-label="Pagina următoare">→</button>`;
+  $$('#nav [data-n]').forEach(x => { x.onclick = () => mergi(+x.dataset.n); }); legaturi();
+}
+function deseneaza(dir) {
+  salveaza(); oprireVideo();
+  const L = $('#loc'), z = S.ecran === 'ziar'; $('#nav').hidden = !z;
+  if (!z) { L.innerHTML = ''; $('#nav').innerHTML = ''; ECRANE[S.ecran](L); }
+  else {
+    if (!$('#foaie')) { L.innerHTML = FOAIE; deget(); }
+    PAGINI[ORDINE[S.p]](); capul(); stampileaza();
+    if ($('#nav').scrollWidth > innerWidth) { const b = $('#nav [aria-current]'); $('#nav').scrollLeft = b.offsetLeft - innerWidth / 2 + 23; }
+  }
+  bara();
+  if (dir) { const F = $('#foaie'); if (F) { F.classList.remove('inainte', 'inapoi'); void F.offsetWidth; F.classList.add(dir > 0 ? 'inainte' : 'inapoi'); } SFX.pagina(); scrollTo(0, 0); }
+  adresa();
+}
+const legaturi = () => $$('#scene [data-go]').forEach(b => { b.onclick = () => mergi(+b.dataset.go); });
+function mergi(n) { if (n < 1 || n > ULTIMA || (n === S.p && S.ecran === 'ziar')) return; $('.taietura')?.remove(); const d = S.ecran === 'ziar' ? n - S.p : 1; S.p = n; S.ecran = 'ziar'; deseneaza(d); }
+const ecran = (e, p) => { S.ecran = e; if (p) S.p = p; deseneaza(e === 'ziar' ? 1 : 0); scrollTo(0, 0); };
+function deget() {
+  let x0, y0; const F = $('#foaie');
+  F.addEventListener('touchstart', e => { const t = e.touches[0]; x0 = e.touches.length > 1 || e.target.closest('.turn,.hold,.cam,.pz6,input') ? null : t.clientX; y0 = t.clientY; }, { passive: true });
+  F.addEventListener('touchend', e => { if (x0 == null) return; const t = e.changedTouches[0], dx = t.clientX - x0; if (Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(t.clientY - y0)) mergi(S.p + (dx < 0 ? 1 : -1)); }, { passive: true });
+}
+addEventListener('keydown', e => { if (S.ecran !== 'ziar' || e.target.closest?.('input,.wheel') || $('.taietura')) return; if (e.key === 'ArrowRight') mergi(S.p + 1); if (e.key === 'ArrowLeft') mergi(S.p - 1); });
+
+/* legături directe: #inceput, #celula, #stiri, #ciorna, #pagina-4, #final */
+const ADRESE = { acasa: 'acasa', poarta: 'inceput', celula: 'celula', raport: 'raport', dezvaluire: 'dezvaluire', video: 'stiri', ciorna: 'ciorna', final: 'final' };
+let taceAdresa = false;
+function adresa() { const h = ADRESE[S.ecran] || 'pagina-' + S.p; try { if (location.hash !== '#' + h) { taceAdresa = true; history.replaceState(null, '', '#' + h); setTimeout(() => { taceAdresa = false; }, 50); } } catch (e) {} }
+function dinAdresa() {
+  const h = location.hash.slice(1), m = h.match(/^pagina-(\d+)$/);
+  if (m && +m[1] >= 1 && +m[1] <= ULTIMA && (DEMO || S.cio)) { S.ecran = 'ziar'; S.p = +m[1]; return true; }
+  const e = DEMO && Object.keys(ADRESE).find(k => ADRESE[k] === h); if (!e) return false;
+  if (e === 'final') { totRezolvat(); S.g.unde = 1; S.tiparnita.pas = 'medalie'; } S.ecran = e; return true;
+}
+addEventListener('hashchange', () => { if (!taceAdresa && dinAdresa()) deseneaza(1); });
+
+/* ---------- pentru părinți: cinci secunde pe caseta „Prețul” de pe prima pagină, și în varianta lui David ---------- */
+function totRezolvat() {
+  S.poarta.deschis = 1; S.cel.scris = 1; S.cio = 1; Object.assign(S.g, { ce: 1, cine: 1, cand: 1, dece: S.g.dece || 'timp' });
+  S.ce = { ...S.ce, pas: 4, gasite: Object.keys(LUCRURI), puse: Object.keys(LUCRURI) }; S.anunturi = [1, 2, 3, 4]; S.cand = { ...S.cand, ord: [0, 1, 2, 3, 4], pas: 4 };
+  S.hot = G.comic.cadre.map((c, i) => c.hot ? i : -1).filter(i => i >= 0); S.stampile = [...DE_FACUT];
+}
+const deLaCapat = () => { const n = S.note; S = nou(); S.note = n; ecran(S.ecran); };
+function pentruParinti(el) {
+  let t; const gata = () => clearTimeout(t), T = G.parinti;
+  el.onpointerdown = () => { gata(); t = setTimeout(() => {
+    document.body.insertAdjacentHTML('beforeend', `<div class="parinti" role="dialog" aria-modal="true" aria-labelledby="ptt"><div><h2 id="ptt">${T.titlu}</h2><p>${T.raspunsuri}</p><ul>${S.ghiciri.length ? S.ghiciri.map(r => `<li>${esc(r.t)}</li>`).join('') : `<li>${T.niciunul}</li>`}</ul><p>${T.text}</p><div class="row"><button class="btn blue mica" id="pnu">${T.nu}</button><button class="btn blue mica" id="pte">${T.termina}</button><button class="btn mica" id="pda">${T.da}</button></div></div></div>`);
+    const D = $('.parinti'), inchide = () => D.remove(); $('#pnu').focus(); $('#pnu').onclick = inchide; $('#pda').onclick = () => { inchide(); deLaCapat(); };
+    $('#pte').onclick = () => { inchide(); totRezolvat(); ecran('ziar', PAG.tiparnita); };
+    D.onkeydown = e => { e.stopPropagation(); if (e.key === 'Escape') inchide(); };
+  }, 5000); };
+  el.onpointerup = el.onpointerleave = el.onpointercancel = gata; el.oncontextmenu = e => e.preventDefault();
+}
+
+/* ---------- bara de lucru și notele: numai în machetă ---------- */
+const BARA = [['Hârtiile', ['acasa'], () => ecran('acasa')],
+  ['Paznicul', ['poarta'], () => { S.poarta = nou().poarta; ecran('poarta'); }],
+  ['Celula', ['celula', 'raport', 'dezvaluire'], () => { S.cel = nou().cel; ecran('celula'); }],
+  ['Știrile', ['video', 'ciorna'], () => { S.cio = 0; ecran('video'); }],
+  ['Ziarul', ['ziar'], () => { S.cio = 1; ecran('ziar', 1); }],
+  ['Sfârșitul', ['final'], () => { totRezolvat(); S.g.unde = 0; S.tiparnita = nou().tiparnita; ecran('ziar', PAG.tiparnita); }]];
+function bara() {
+  const B = $('#bara'); if (!DEMO) { B.hidden = true; $('#note').hidden = true; return; }
+  B.innerHTML = `<b>Machetă</b>${BARA.map(([t, e], i) => `<button data-b="${i}" aria-pressed="${e.includes(S.ecran)}">${t}</button>`).join('')}<button class="dr" data-b="z">De la capăt</button><button data-b="n" aria-pressed="${S.note}">${S.note ? 'Ascunde notele' : 'Note'}</button>`;
+  $$('#bara [data-b]').forEach(b => { b.onclick = () => {
+    const k = b.dataset.b; SFX.clic();
+    if (k === 'n') { S.note = !S.note; salveaza(); bara(); if (S.note) $('#note').scrollIntoView({ block: 'nearest' }); return; }
+    if (k === 'z') deLaCapat(); else BARA[+k][2]();
+  }; });
+  const n = NOTE[S.ecran === 'ziar' ? ORDINE[S.p] : S.ecran], N = $('#note'); N.hidden = !S.note || !n;
+  if (n) N.innerHTML = `<dl>${Object.entries(n).map(([k, v]) => `<dt>${k}</dt><dd>${cuPagini(v)}</dd>`).join('')}</dl>`;
+}
+
+/* ghinda: din desenul ăsta se face iconul de pe iPad (atelier/site/construieste.js) */
+const GHINDA_SVG = `<svg viewBox="-150 -170 300 350" role="button" tabindex="0" aria-label="Ghinda. Ține apăsat și sforăie." id="gh"><defs><linearGradient id="gc" x2="1"><stop offset="0" stop-color="#e9b64c"/><stop offset=".45" stop-color="#ffe2a0"/><stop offset="1" stop-color="#a86f1c"/></linearGradient><linearGradient id="gk" x2="1"><stop offset="0" stop-color="#7b4f28"/><stop offset=".45" stop-color="#b98350"/><stop offset="1" stop-color="#4a2d14"/></linearGradient>
+  <clipPath id="g1"><path d="M-160 -180H4L-14 -70L12 -20L-12 40L10 90L0 190H-160Z"/></clipPath><clipPath id="g2"><path d="M160 -180H4L-14 -70L12 -20L-12 40L10 90L0 190H160Z"/></clipPath>
+  <g id="gg"><path d="M-84 -30C-92 66 -40 122 0 158C40 122 92 66 84 -30Z" fill="url(#gc)" stroke="#5e3d06" stroke-width="5"/><path d="M-104 -20C-110 -96 -52 -128 0 -128C52 -128 110 -96 104 -20Q0 18 -104 -20Z" fill="url(#gk)" stroke="#3a2412" stroke-width="5"/><path d="M-76 -46L-40 -116M-30 -30L2 -126M24 -28L46 -116M70 -38L84 -84M-98 -60Q0 -30 98 -60M-86 -92Q0 -66 86 -92" stroke="#3a2412" stroke-width="4" fill="none" opacity=".55"/><path d="M0 -128Q4 -150 24 -160" stroke="#3a2412" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M-52 10Q-54 60 -22 98" stroke="#fff6da" stroke-width="9" fill="none" stroke-linecap="round" opacity=".7"/></g></defs>
+  <g id="gt"><use href="#gg" class="intreg"/><g class="st1" clip-path="url(#g1)"><use href="#gg"/></g><g class="dr1" clip-path="url(#g2)"><use href="#gg"/></g><path id="cr" d="M4 -128L-14 -70L12 -20L-12 40L10 90L0 156" fill="none" stroke="#fff3b0" stroke-width="7" stroke-linejoin="round" pathLength="100" stroke-dasharray="0 100"/></g></svg>`;
+
+/* ---------- ce scrii de mână: cheia cu număr și gogoșile numărate ---------- */
+const cheita = n => `<svg class="cheita" viewBox="0 0 190 86" role="img" aria-label="O cheie desenată${n ? ', cu numărul ' + n : ''}"><g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><circle cx="44" cy="43" r="35"/><path d="M79 43H178M146 43V66M168 43V62"/></g>${n ? `<text x="44" y="60" text-anchor="middle" font-size="48" fill="currentColor">${n}</text>` : ''}</svg>`;
+const GOGO = '<svg class="gogo" viewBox="0 0 60 60" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><circle cx="30" cy="30" r="24"/><circle cx="30" cy="30" r="8"/><path d="M15 20l3 3M30 12v4M44 20l-3 3M14 38l4-1M45 39l-4-2M30 48v-4"/></g></svg>';
+
+/* ---------- ecranele ---------- */
+let oprireVideo = () => {};
+const zboaraZiarul = (L, dupa) => { L.insertAdjacentHTML('beforeend', '<div class="zboara"><div>GAZETA<br>MIȘȘIȘȘIPPI</div></div>'); SFX.pagina(); setTimeout(SFX.pagina, 300); const Z = $('.zboara'); setTimeout(() => { if (Z.isConnected) dupa(); }, putinaMiscare ? 700 : 1700); };
+const ECRANE = {
+  /* numai în machetă: foile scrise de mână, care vin înaintea jocului */
+  acasa(L) {
+    const H = G.hartii, s = H.scrisoare, p = t => `<p>${t}</p>`;
+    L.innerHTML = `<div class="ecran"><h1>${H.titlu}</h1><p class="mic" style="margin:0 0 14px">Foile le scrii tu, de mână. David nu vede ecranul ăsta: la el, jocul începe la poarta închisorii.</p><div class="hartii">
+      <div><span class="unde">1. Cutia poștală</span><div class="hart">${s.slice(0, 4).map(p).join('')}<div class="qr">codul QR<br>cu filmul</div>${p(s[5])}<div class="josh"><span>${s[6]}</span><span class="chz">${cheita(G.poarta.cheie)}<small>${H.cheia}</small></span></div></div></div>
+      <div><span class="unde">2. Foaia din brad, pe față</span><div class="hart f2">${p(H.fata[0])}${p(H.fata[1])}${p(H.fata[2])}<p class="cod">${incurca(G.poarta.parola, G.poarta.cheie)}</p>${p(H.fata[3])}</div></div>
+      <div><span class="unde">Aceeași foaie, pe spate</span><div class="hart f3"><p class="tt3">${H.spate[0]}</p><ol>${H.spate[1].map(t => `<li>${t}</li>`).join('')}</ol><p class="cod">${incurca(G.tiparnita.parola, G.tiparnita.cheie)}</p><p class="chz2">${cheita()} = ${GOGO.repeat(G.tiparnita.cheie)}</p>${p(H.spate[2])}<p style="text-align:right">${H.spate[3]}</p></div></div></div>
+      <div class="row" style="justify-content:center;margin-top:16px"><button class="btn" id="m">Ia iPad-ul: poarta închisorii</button></div></div>`;
+    $('#m').onclick = () => { SFX.clic(); S.poarta = nou().poarta; ecran('poarta'); };
+  },
+  /* știrile: vin după raport; o atingere pe ecran trece mai departe */
+  video(L) {
+    L.innerHTML = `<div class="ecran"><div class="tv"><button class="ec" id="ec" aria-label="Mai departe"></button><div class="sub" id="sb" aria-live="polite"></div><div class="bare">${G.video.map(() => '<i><u></u></i>').join('')}</div><div class="row" style="justify-content:center"><button class="btn blue" id="iar" hidden>Încă o dată</button><button class="btn" id="m">${S.cio ? 'Înapoi la ziar' : 'Mai departe'}</button></div></div></div>`;
+    let t, i = 0; const SUN = [() => { SFX.sforait(); setTimeout(SFX.clic, 900); setTimeout(SFX.puf, 1000); }, SFX.gong, SFX.puf, SFX.pagina, () => { setTimeout(SFX.buf, 5200); setTimeout(SFX.sforait, 5500); setTimeout(SFX.clic, 7000); }];
+    const gataTot = () => S.cio ? ecran('ziar', 1) : ecran('ciorna');
+    const joaca = () => {
+      clearTimeout(t); const v = G.video[i], u = $$('.bare i'); if (!u.length) return;
+      if (!v) { u[u.length - 1].className = 'f'; $('#ec img').classList.add('stins'); $('#sb').textContent = 'Zzzzz...'; $('#iar').hidden = false; $('#m').classList.add('pulse2'); return; }
+      $('#ec').innerHTML = img(`v-${i + 1}.jpg`, v.cadru, 'mis-tv'); $('#sb').textContent = v.replica; SUN[i]();
+      u.forEach((e, j) => { e.className = j < i ? 'f' : ''; }); const q = u[i].firstChild; q.style.transitionDuration = v.sec + 's'; void q.offsetWidth; u[i].className = 'a';
+      t = setTimeout(() => { i++; joaca(); }, v.sec * 1000);
+    };
+    const urm = () => { if (i >= G.video.length) gataTot(); else { i++; SFX.clic(); joaca(); } };
+    oprireVideo = () => { clearTimeout(t); oprireVideo = () => {}; };
+    $('#ec').onclick = urm; $('#m').onclick = () => S.cio ? gataTot() : urm(); $('#iar').onclick = () => { i = 0; $('#iar').hidden = true; $('#m').classList.remove('pulse2'); joaca(); };
+    joaca();
+  },
+  /* ziarul e o ciornă: aici află David ce are de făcut */
+  ciorna(L) {
+    const T = G.ciorna, et = { lucru: `<i class="et">${G.deTerminat}</i>.`, bun: `<i class="et bun">${G.bun}</i>.` };
+    L.innerHTML = `<div class="ecran cior-e"><h1>${T.titlu}</h1><div class="cior">${img('ciorna.jpg', 'Redacția. Paginile ziarului stau la uscat pe o sfoară. Tenneșșee arată spre ele, Archer stă cu aparatul la gât, iar David 2 se uită cu lupa.')}<b class="tu">${T.tu}</b></div>
+      <div class="ciotx">${T.text.map(t => `<p>${t.replace(/\{(\w+)\}/g, (_, k) => et[k])}</p>`).join('')}</div><div class="row ciob"><p class="mic">${T.legenda}</p><button class="btn pulse2" id="m">${T.buton}</button></div></div>`;
+    SFX.pagina(); $('#m').onclick = e => { e.currentTarget.disabled = true; S.cio = 1; salveaza(); SFX.bravo(); zboaraZiarul(L, () => ecran('ziar', 1)); };
+  },
+  /* finalul: se stinge lumina */
+  final(L) {
+    const T = G.final;
+    L.innerHTML = `<div class="ecran"><div class="subnoapte" id="ft"><h1>${T.titlu}</h1><p class="povf">${T.text}</p><p class="et-i">${T.snur}</p></div><div class="noapte" id="no">${img('final-lumina.jpg', 'Redacția, seara. Tenneșșee doarme cu capul pe perna primită de la Moș Crăciun.')}<button class="snur" id="sn" aria-label="${T.snur}"><i></i></button></div></div>`;
+    const N = $('#no'), sn = $('#sn'), F = $('#ft'); let y0 = null, vazut = 0, gataS = false, t0;
+    const zice = t => { F.innerHTML = '<p class="et-i"></p>'; schimba(F.firstChild, t); };
+    const stinge = () => {
+      if (gataS) return; gataS = true; SFX.clic(); sn.remove();
+      N.innerHTML = img('final-noapte.jpg', 'Aceeași cameră, pe întuneric') + '<div class="bez" id="bz"></div>'; zice(T.lanterna); N.style.setProperty('--x', '50%'); N.style.setProperty('--y', '78%'); t0 = setTimeout(() => { if (!vazut) { SFX.tictac(8); zice(T.aude); } }, 9000);
+      const misca = e => { const b = N.getBoundingClientRect(), x = (e.clientX - b.x) / b.width, y = (e.clientY - b.y) / b.height; N.style.setProperty('--x', x * 100 + '%'); N.style.setProperty('--y', y * 100 + '%'); if (!vazut && Math.hypot((x - .593) * 1.6, y - .3) < .16) prins(); };
+      N.onpointerdown = N.onpointermove = misca;
+    };
+    const prins = () => {
+      vazut = 1; clearTimeout(t0); $('#bz').classList.add('prins'); SFX.sst(); SFX.tictac(5); N.insertAdjacentHTML('beforeend', `<div class="sst">${T.sst}</div>`); F.innerHTML = '';
+      setTimeout(() => { if (!N.isConnected) return; $('.sst').remove(); N.querySelector('img').src = 'imagini/final-gol.jpg'; SFX.puf(); }, 2400);
+      setTimeout(() => { if (!N.isConnected) return; $('#bz').className = 'bez tot'; N.onpointermove = N.onpointerdown = null; N.insertAdjacentHTML('beforeend', `<div class="gen"><b>${T.gata}</b><p>${T.numar2}</p><div class="row" style="justify-content:center;margin-top:14px"><button class="btn" id="zi">${T.inapoi}</button></div></div>`); SFX.gong(); $('#zi').onclick = () => ecran('ziar', 1); }, 4600);
+    };
+    sn.onpointerdown = e => { y0 = e.clientY; try { sn.setPointerCapture(e.pointerId); } catch (x) {} }; sn.onpointermove = e => { if (y0 != null && e.clientY - y0 > 22) stinge(); }; sn.onpointerup = () => { y0 = null; }; sn.onclick = stinge;
+  },
+};

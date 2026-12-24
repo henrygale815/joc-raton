@@ -1,0 +1,24 @@
+{
+ "name": "Gazeta Mișșișșippi",
+ "short_name": "Gazeta",
+ "lang": "ro",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#14202c",
+ "theme_color": "#14202c",
+ "icons": [
+  {
+   "src": "icoana-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icoana-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}
