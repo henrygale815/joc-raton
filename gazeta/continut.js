@@ -110,16 +110,16 @@ const G = {
   /* replica e exact ce se aude; dacă o schimbi, se înregistrează din nou (atelier/voce).
      scena: [cuvântul la care se schimbă, poza lui Tenneșșee, ce apare pe ecranul de pe perete, titlul de jos]. Pozele: 1 buimac, 2 arată cu degetul, 3 bănuitor, 4 cu semnul, 5a obosit, 5 adormit. */
   video: [
-    { sec: 7, replica: 'Nu dormeam! Ascultam biroul. Ce e hârtia asta? Aha! Raportul domnului detectiv!',
+    { sec: 11.4, replica: 'Nu dormeam! Ascultam biroul, cu urechea lipită de el, ca să aud mai bine! Ce e hârtia asta? Aha! Raportul domnului detectiv!',
       scena: [['Nu', '1', 'gazeta', 'TENNEȘȘEE · redactor-șef · treaz'], ['Aha!', '2']] },
-    { sec: 9, replica: 'Bună seara! Sunt Tenneșșee și sunt foarte, foarte treaz. Întrerupem somnul pentru o știre: Mișșișșippi a evadat! Pe geam!',
+    { sec: 11.8, replica: 'Bună seara! Sunt Tenneșșee și sunt foarte, foarte treaz. Întrerupem somnul pentru o știre: Mișșișșippi a evadat! Pe geam!',
       scena: [['Bună', '5a'], ['Întrerupem', '2', '', 'ULTIMĂ ORĂ'], ['Mișșișșippi', '2', 'afis'], ['Pe', '2', 'geam']] },
-    { sec: 8, replica: 'În celulă erau doi ratoni mici, unul peste altul. Domnul detectiv a numărat bine. Paznicul, nu.',
-      scena: [['În', '3', 'palton', 'MISTER ÎN CELULĂ'], ['doi', '3', 'ratoni'], ['Paznicul,', '3', 'paznic']] },
-    { sec: 8, replica: 'Domnule detectiv, mai am nevoie de tine! Azi-noapte, un hoț a fost și aici, la ziar.',
-      scena: [['Domnule', '4', 'gazeta', 'SE CAUTĂ DETECTIV'], ['Azi-noapte,', '2', 'jefuit', 'JEFUIT ÎN SOMN']] },
-    { sec: 8, replica: 'Iar ziarul nu e gata. Am scris la el toată noaptea, cu ochii închiși. Mă ajuți să-l termin... zzz...',
-      scena: [['Iar', '3', 'ciorna', 'ZIARUL NU E GATA'], ['Am', '5a', '', 'TENNEȘȘEE · redactor-șef · treaz'], ['zzz...', '5', '', 'TENNEȘȘEE · redactor-șef · <s>treaz</s>']] },
+    { sec: 9.8, replica: 'Și în celulă cine era? Doi ratoni mici, unul peste altul, în paltonul lui! Domnul detectiv i-a numărat bine. Paznicul, nu.',
+      scena: [['Și', '3', 'palton', 'MISTER ÎN CELULĂ'], ['Doi', '3', 'ratoni'], ['Paznicul,', '3', 'paznic']] },
+    { sec: 11.0, replica: 'Dar unde a fugit? Azi-noapte a fost filmat chiar lângă bradul domnului detectiv! Și tot azi-noapte, un hoț a intrat la noi, la ziar. Să fie tot el?',
+      scena: [['Dar', '3', 'geam'], ['Azi-noapte', '2', 'camera', 'VĂZUT LÂNGĂ BRAD'], ['Și', '2', 'jefuit', 'JEFUIT ÎN SOMN'], ['Să', '3']] },
+    { sec: 13.6, replica: 'Trebuie să scriu despre asta, dar ziarul nu e gata! Am lucrat la el toată noaptea, cu ochii închiși. Domnule detectiv, mă ajuți să-l termin? Să-l ter... zzz...',
+      scena: [['Trebuie', '2', 'ciorna', 'ZIARUL NU E GATA'], ['Am', '5a', '', 'TENNEȘȘEE · redactor-șef · treaz'], ['Domnule', '4', 'gazeta', 'SE CAUTĂ DETECTIV'], ['Să-l', '5a', '', 'TENNEȘȘEE · redactor-șef · treaz'], ['zzz...', '5', '', 'TENNEȘȘEE · redactor-șef · <s>treaz</s>']] },
   ],
 
   /* ---------- CIORNA: aici află David ce are de făcut ---------- */
@@ -174,9 +174,9 @@ const G = {
       'Archer zice că mai sunt și alte cuvinte cu T. I-am cerut un exemplu. A zis „miau”.',
       'Până aflăm mai multe, am ascuns ghindele cele noi. Sunt în papucul stâng. Să nu spuneți nimănui.'],
     semn: ['Aceeași ghindă e desenată și în celula lui Mișșișșippi, pe calendar.', 'Detectivul a văzut aceeași ghindă în celula lui Mișșișșippi, pe calendar.'],
-    citire: '<b>Un cititor întreabă cum se citește.</b> Am înregistrat. Ține apăsat ca să auzi:', tine: 'Ține apăsat pe Î', scris: ['Operațiunea', 'TÎ'],
+    citire: '<b>Un cititor întreabă cum se citește.</b> Am înregistrat. Ține apăsat ca să auzi:', tine: 'Ține apăsat pe T', scris: ['Operațiunea', 'TÎ'],
     /* [a ridicat degetul prea repede, a ținut destul] */
-    dupa: ['<b>Mai mult!</b> Nu lua degetul de pe tasta Î.', '<b>Tenneșșee a adormit pe tasta Î.</b> Încă o dată?'] },
+    dupa: ['<b>Mai mult!</b> Nu lua degetul de pe T.', '<b>Tenneșșee a adormit cu degetul pe T.</b> Încă o dată?'] },
 
   /* mica publicitate: patru perechi care se caută una pe alta și un anunț rămas singur. Fiecare anunț are altă voce și altă formă.
      [cheia, perechea, felul cartonașului, textul]; coloanele: întâi trei pe stânga, apoi trei la mijloc, apoi trei pe dreapta */
@@ -241,9 +241,9 @@ const G = {
     ] },
 
   /* marele concurs: singurul răspuns pe care nu-l știe nimeni */
-  concurs: { titlu: 'Concurs: ce înseamnă T?', text: '<b>DE CE</b> a furat hoțul haine de Moș și un ceas stricat? Pentru Operațiunea T. Dar ce înseamnă T? Până acum am primit aceste răspunsuri:', raspunsuri: ['Tort! (Mișși) Tort cu frișcă! (Șșippi)', 'Tunel. (Cârtița de la parter)', 'Trompetă. (Veverița Zoe, care are deja una)', 'Tenneșșee. Evident. (Tenneșșee)'], mis: 'Scrie ce crezi tu că înseamnă T, apoi închide răspunsul în cutie. Poate încerca toată familia.', camp: 'Operațiunea T înseamnă', buton: 'Închide în cutie',
+  concurs: { titlu: 'Concurs: ce înseamnă T?', text: '<b>DE CE</b> a furat hoțul haine de Moș și un ceas stricat? Pentru Operațiunea T. Dar ce înseamnă T? Până acum am primit aceste răspunsuri:', raspunsuri: ['Tort! (Mișși) Tort cu frișcă! (Șșippi)', 'Tunel. (Cârtița de la parter)', 'Trompetă. (Veverița Zoe, care are deja una)', 'Tenneșșee. Evident. (Tenneșșee)'], mis: 'Scrie ce crezi tu că înseamnă T, apoi aruncă biletul în cutie, ca într-o pușculiță. Poate încerca toată familia.', camp: 'Operațiunea T înseamnă', buton: 'Aruncă în cutie',
     sub: 'Răspunsul adevărat vine cândva, în viitor. Cele mai bune ghiciri apar în numărul 2.',
-    inchis: 'Cutia s-a închis', inchis2: 'Se deschide', cand: 'CÂNDVA', inchis3: 'în viitor. Tenneșșee a întrebat când exact. Cutia n-a răspuns.', alta: 'Mai am o idee', gata: 'Răspunsul tău e în cutie. Dacă mai ai o idee, o poți pune și pe ea.' },
+    inchis: 'Biletul e în cutie', inchis2: 'Cutia se deschide', cand: 'CÂNDVA', inchis3: 'în viitor. Tenneșșee a întrebat când exact. Cutia n-a răspuns.', alta: 'Mai am o idee', gata: 'Mulțumesc! Dacă mai ai o idee, o poți arunca și pe ea.' },
 
   /* ---------- ULTIMA PAGINĂ: parola, titlul, tiparul, ziarul gata, legitimația ---------- */
   tiparnita: { parola: 'GOGOAȘĂ', cheie: 8,

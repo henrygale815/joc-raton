@@ -68,6 +68,8 @@ function noise(d, vol, f0, delay = 0, urca) {
   g.gain.exponentialRampToValueAtTime(.001, t + d);
   s.connect(f).connect(g).connect(a.destination); s.start(t);
 }
+/* T-ul de la pagina 4: 151 de miimi de secundă, 22050 de valori pe secundă, câte un octet fiecare */
+const T_ROSTIT = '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';
 const SFX = {
   clic: () => noise(.03, .25, 4000),
   clanc: () => { noise(.12, .6, 1800); tone(180, .35, 'square', .12); tone(1240, .5, 'triangle', .12, .03); },
@@ -88,6 +90,18 @@ const SFX = {
   /* o foaie: apasă tiparnița, foaia iese, apoi cade pe teanc */
   apasa: d => { noise(.09, .45, 900, d); tone(128, .13, 'square', .08, d + .08); tone(84, .16, 'sine', .22, d + .02); noise(.18, .15, 3600, d + .16); }, cade: d => { noise(.07, .3, 1500, d); noise(.12, .22, 420, d + .02); },
   sst: () => noise(1, .22, 7000, 0, 1),
+  /* „T” și apoi „îîî”: întâi un T rostit cu adevărat, cu începutul vocalei lui (T_ROSTIT, o bucățică de sunet), care se topește în voce. Întoarce vocea, ca pagina 4 s-o oprească. */
+  tiii: a => {
+    const t = a.currentTime + .03, q = atob(T_ROSTIT), B = a.createBuffer(1, q.length, 22050), x = B.getChannelData(0), z = a.createBufferSource(), p = a.createGain();
+    for (let i = 0; i < q.length; i++) x[i] = (q.charCodeAt(i) << 24 >> 24) / 128;
+    z.buffer = B; p.gain.value = .5; z.connect(p).connect(a.destination); z.start(t);
+    const o = a.createOscillator(), f = a.createBiquadFilter(), g = a.createGain(), u = t + B.duration - .075;
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(205, u); o.frequency.linearRampToValueAtTime(190, u + .12); o.frequency.linearRampToValueAtTime(70, u + 9);
+    f.type = 'lowpass'; f.frequency.setValueAtTime(1500, u); f.frequency.exponentialRampToValueAtTime(700, u + .09); g.gain.setValueAtTime(0, u); g.gain.linearRampToValueAtTime(.15, u + .02); g.gain.linearRampToValueAtTime(.12, u + .12);
+    o.connect(f).connect(g).connect(a.destination); o.start(u); return o;
+  },
+  /* biletul care intră prin fantă și cade pe fundul cutiei */
+  fanta: () => { noise(.26, .2, 3400, 0, 1); noise(.09, .5, 520, .34); tone(150, .16, 'sine', .4, .34, 95); },
   fuga: () => { for (let i = 0; i < 11; i++) { noise(.05, .26, 1100, i * .13); tone(i % 2 ? 170 : 140, .05, 'triangle', .16, i * .13); } },
   clopot: () => [0, .9].forEach(d => { tone(1318, 1.6, 'sine', .035, d); tone(2637, 1, 'sine', .014, d); }),
   miau: () => { tone(620, .32, 'sawtooth', .05, 0, 880); tone(880, .3, 'sawtooth', .05, .3, 520); },
@@ -235,22 +249,20 @@ const ECRANE = {
   },
   /* știrile: vin după raport. Decorul e unul singur și nu se schimbă: Tenneșșee e pe un strat (POZE), iar pe perete e un ecran (G.stiri.ecran).
      La ce cuvânt se schimbă ceva scrie în G.video, la „scena”. Vocea e în voce.js; gura e un petic mic pus peste poză, iar cuvintele se aprind pe măsură ce se aud.
-     O atingere trece la replica următoare. În demo, PROBA (proba-voci.js) pune sus butoane cu vocile din care alegi. */
+     O atingere trece la replica următoare. */
   video(L) {
-    const P = DEMO && typeof PROBA !== 'undefined' ? PROBA : null, al = P && (P.voci[S.proba] || P.voci[S.proba = P.intai]), GLAS = al || (typeof VOCE !== 'undefined' ? VOCE : {});
-    const V = al ? P.video.map((v, j) => ({ ...v, replica: al['r' + (j + 1)] || v.replica })) : G.video, banda = G.stiri.banda.map(t => `<i>${t}</i>`).join('');
+    const GLAS = typeof VOCE !== 'undefined' ? VOCE : {}, V = G.video, banda = G.stiri.banda.map(t => `<i>${t}</i>`).join('');
     /* poza: [stânga, sus, lățimea], în % din ecran; apoi peticul cu gura, la fel, și 1 dacă pe petic gura e deschisă */
     const POZE = { 1: [[29.438, 18.333, 39.625], [43.568, 51.944, 5.104, 0]], 2: [[29.438, 18.333, 39.625], [43.203, 49.861, 5.729, 0]], 3: [[29.375, 19.111, 39.75], [44.453, 50.231, 6.849, 1]],
       4: [[29.438, 18.333, 58.375], [42.188, 50.231, 7.76, 1]], '5a': [[29.5, 18.556, 29.188], [44.036, 52.593, 4.479, 1]], 5: [[32.062, 32.111, 41.75]] };
     const loc = ([s, t, w]) => `left:${s}%;top:${t}%;width:${w}%`, E = G.stiri.ecran;
-    L.innerHTML = `<div class="ecran"><div class="tv">${P ? `<div class="st-proba"><b>${P.titlu}</b>${Object.entries(P.voci).map(([n, v]) => `<button data-v="${n}" class="${v === al ? 'on' : ''}"><i>${n}</i>${v.nume}</button>`).join('')}<small>${P.nota}</small></div>` : ''}
-      <button class="ec" id="ec" aria-label="Mai departe"><span class="tele" id="tele"><span class="cadru stins" id="cd">${img('st-fond.jpg', 'Studioul de știri al Gazetei. Tenneșșee stă la birou, iar pe perete e un ecran.')}
+    L.innerHTML = `<div class="ecran"><div class="tv"><button class="ec" id="ec" aria-label="Mai departe"><span class="tele" id="tele"><span class="cadru stins" id="cd">${img('st-fond.jpg', 'Studioul de știri al Gazetei. Tenneșșee stă la birou, iar pe perete e un ecran.')}
       <span class="st-ec" aria-hidden="true">${Object.entries(E).map(([k, h]) => `<span class="st-${k}" data-e="${k}">${h}</span>`).join('')}</span>
       ${Object.entries(POZE).map(([k, [l, g]]) => `<span class="st-ps" data-p="${k}">${k === '4' ? '<i class="st-umbra"></i>' : ''}<img src="imagini/st-${k}.webp" alt="" style="${loc(l)}">${g ? `<img class="gura" src="imagini/v-gura-${parseInt(k)}.webp" alt="" style="${loc(g)}">` : ''}${k === '4' ? `<b class="st-semn">${G.stiri.semn}</b>` : ''}</span>`).join('')}
       <img class="st-lb" id="lb" src="imagini/st-laba.webp" alt="" style="${loc([0, 53.444, 24.375])}"></span><span class="st-tt" id="tt"></span></span><b class="direct">${G.stiri.direct}</b><span class="crawl" aria-hidden="true"><span>${banda}${banda}</span></span></button>
       <div class="sub" id="sb" aria-live="polite"></div><div class="st-bara"><u id="br"></u></div><div class="row" style="justify-content:center"><button class="btn blue" id="iar" hidden>Încă o dată</button><button class="btn" id="m">${S.cio ? 'Înapoi la ziar' : 'Mai departe'}</button></div></div></div>`;
     let i = 0, pas = 0, T = [], acum = {}; const peste = (s, f) => T.push(setTimeout(f, s * 1000)), stop = () => { cancelAnimationFrame(pas); T.forEach(clearTimeout); T = []; taceVocea(); };
-    const clip = j => GLAS['v' + (j + 1)], cheie = j => (al ? 'p' + S.proba : '') + 'v' + (j + 1), gura = d => { const g = POZE[acum.p]?.[1]; if (g) $('.st-ps.on .gura').classList.toggle('on', !!d === !!g[3]); };
+    const clip = j => GLAS['v' + (j + 1)], cheie = j => 'v' + (j + 1), gura = d => { const g = POZE[acum.p]?.[1]; if (g) $('.st-ps.on .gura').classList.toggle('on', !!d === !!g[3]); };
     /* pune poza, ce se vede pe ecranul de pe perete și titlul de jos; ce nu e dat rămâne cum era */
     const pune = ([, p, e, t]) => {
       if (p && p !== acum.p) { const v = $('.st-ps.on'); $$('.st-ps.iese').forEach(x => x.classList.remove('iese')); if (v) { v.classList.replace('on', 'iese'); setTimeout(() => v.classList.remove('iese'), 170); } acum.p = p; $(`.st-ps[data-p="${p}"]`).classList.add('on'); gura(0); if (p === '4') SFX.pagina(); }
@@ -285,7 +297,6 @@ const ECRANE = {
     oprireVideo = () => { stop(); oprireVideo = () => {}; };
     V.forEach((_, j) => { const c = clip(j); if (c) desface(cheie(j), c.s).catch(() => { delete CLIPURI[cheie(j)]; }); });
     $('#ec').onclick = urm; $('#m').onclick = () => S.cio ? gataTot() : urm(); $('#iar').onclick = () => { stop(); ecran('video'); };
-    $$('.st-proba button').forEach(b => { b.onclick = () => { S.proba = b.dataset.v; SFX.clic(); ecran('video'); }; });
     joaca();
   },
   /* ziarul e o ciornă: aici află David ce are de făcut */

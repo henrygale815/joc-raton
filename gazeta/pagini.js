@@ -49,20 +49,22 @@ const PAGINI = {
   operatiunea() {
     const P = G.operatiunea;
     $('#scene').innerHTML = `<div class="capt"><div><h1>${P.titlu}</h1><p>${P.sub}</p></div>${img('tennessee.jpg', 'Tenneșșee')}</div><div class="op"><div><div class="tnote"><button class="tt" aria-label="Biletul cu semnul T"><b>OPERAȚIUNEA T</b>${SEMNT}</button><i>${P.bilet}</i></div><p class="legenda" style="text-align:center">${P.legenda}</p>
-      <p class="cit">${P.citire}</p><button class="btn asc hold" id="asc"><b class="tasta" aria-hidden="true">Î</b><span>${P.tine}</span></button><div class="tii">${P.scris[0]}<b id="tii">${P.scris[1]}</b></div></div>
+      <p class="cit">${P.citire}</p><button class="btn asc hold" id="asc"><b class="tasta" aria-hidden="true">T</b><span>${P.tine}</span></button><div class="tii">${P.scris[0]}<b id="tii">${P.scris[1]}</b></div></div>
       <div class="opt">${P.text.map(t => `<p>${t.replace('{semn}', P.semn[S.semnT ? 1 : 0])}</p>`).join('')}</div></div>`;
     $('.tt').onclick = () => SFX.tictac(3);
-    /* Î-ul se aude și se lungește pe foaie cât ține David degetul pe buton; când îl ridică, Tenneșșee sforăie */
+    /* sunetul începe cu un T scurt și tare; Î-ul de după el se aude și se lungește pe foaie cât ține David degetul pe buton. Când îl ridică, Tenneșșee sforăie. Merge și cu tasta T. */
     const b = $('#asc'), t = $('#tii'); let iv = 0, o = null, n = 0;
     const sus = () => { if (!iv) return; clearInterval(iv); iv = 0; b.classList.remove('merge'); if (o) { try { o.stop(); } catch (e) {} o = null; }
       t.textContent = P.scris[1] + 'Î'.repeat(n) + '... zzz'; schimba($('.cit'), P.dupa[n > 25 ? 1 : 0]); n > 25 ? SFX.sforait() : SFX.clic(); };
     const jos = e => {
       if (iv) return; e.preventDefault(); n = 0; t.textContent = P.scris[1]; b.classList.add('merge'); const a = ac();
-      if (a) { const g = a.createGain(), f = a.createBiquadFilter(); o = a.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(190, a.currentTime); o.frequency.linearRampToValueAtTime(70, a.currentTime + 9); f.type = 'lowpass'; f.frequency.value = 700; g.gain.value = .12; o.connect(f).connect(g).connect(a.destination); o.start(); }
+      if (a) o = SFX.tiii(a);
       iv = setInterval(() => { n++; if (!t.isConnected) { sus(); return; } t.textContent += 'Î'; if (n >= 110) sus(); }, 65);
     };
     b.onpointerdown = jos; b.onpointerup = b.onpointercancel = b.onpointerleave = sus; b.oncontextmenu = e => e.preventDefault();
     b.onkeydown = e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) jos(e); }; b.onkeyup = b.onblur = sus;
+    const tasta = e => { if (!b.isConnected) { removeEventListener('keydown', tasta); removeEventListener('keyup', tasta); } else if (e.key === 't' || e.key === 'T') { if (e.type === 'keyup') sus(); else if (!e.repeat && !e.metaKey && !e.ctrlKey) jos(e); } };
+    addEventListener('keydown', tasta); addEventListener('keyup', tasta);
   },
 
   /* ===== 5. Mica publicitate: anunțuri care se caută unul pe altul; ce s-a întâmplat după apare ca o tăietură de ziar ===== */
@@ -356,14 +358,22 @@ async function trimite() {
   sePleaca = false;
 }
 addEventListener('online', trimite);
+/* cutia are o fantă, ca o pușculiță, și arată mereu la fel. Ce scrie David apare pe biletul de deasupra ei; la buton, biletul cade prin fantă. */
 function cutia(inchisa, acum) {
-  const P = G.concurs, C = `<div class="cutie ${inchisa ? 'inchisa' : ''} ${acum ? 'acum' : ''}">${img('p9-cutia-deschisa.webp', 'O cutie de lemn cu semnul T, plină cu bilete', 'ds')}${img('p9-cutia-inchisa.webp', 'Cutia, închisă și sigilată', 'is')}${acum ? `<span class="fanta"><span class="bilet-c"><small>${P.camp}</small>${esc(S.ghiciri[S.ghiciri.length - 1]?.t || '')}</span></span>` : ''}</div>`;
+  const P = G.concurs, t0 = acum ? S.ghiciri[S.ghiciri.length - 1]?.t || '' : S.cap, mare = t => t.length < 14 ? '' : t.length < 45 ? 'mediu' : 'lung';
+  const C = `<div class="cutie ${acum ? 'acum' : ''}">${img('p9-cutia.webp', 'O cutie de lemn cu semnul T. Are deasupra o fantă, ca o pușculiță.')}${inchisa && !acum ? '' : `<span class="fanta"><span class="bilet-c ${mare(t0)}"><small>${P.camp}</small><b id="bc">${esc(t0)}</b></span></span>`}</div>`;
   $('#scene').innerHTML = inchisa ? `${cap(P.titlu, P.gata)}<div class="play con ${acum ? 'abia' : ''}"><div><h1>${P.inchis}</h1><p>${P.inchis2}</p><div class="zile">${P.cand}</div><p>${P.inchis3}</p><button class="btn blue" id="alt">${P.alta}</button></div>${C}</div>`
     : `${cap(P.titlu, P.mis)}<div class="play con"><div><p>${P.text}</p><ul class="rasp">${P.raspunsuri.map(t => `<li>${t}</li>`).join('')}</ul><form class="cap" id="cap"><label>${P.camp}<input id="t" autocomplete="off" maxlength="120" required></label><button class="btn">${P.buton}</button></form><p class="mic" style="margin-top:12px">${P.sub}</p></div>${C}</div>`;
   legaturi();
-  if (inchisa) { if (acum) { const c = $('.cutie'), r = c.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight - 70) c.scrollIntoView({ block: 'center', behavior: putinaMiscare ? 'auto' : 'smooth' }); SFX.pagina(); setTimeout(SFX.puf, 2150); setTimeout(() => { SFX.clanc(); SFX.tictac(5); }, 2500); } $('#alt').onclick = () => { SFX.clic(); cutia(false); }; return; }
-  const c = $('#t'); c.value = S.cap; c.oninput = () => { S.cap = c.value; salveaza(); };
-  $('#cap').onsubmit = e => { e.preventDefault(); const t = S.cap.trim(); if (!t) return; c.blur(); S.ghiciri.push({ t, cand: new Date().toISOString() }); umple('dece', t); S.cap = ''; salveaza(); trimite(); cutia(true, true); setTimeout(stampileaza, 3400); };
+  if (inchisa) {
+    if (acum) {
+      const c = $('.cutie'), r = c.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight - 70) c.scrollIntoView({ block: 'center', behavior: putinaMiscare ? 'auto' : 'smooth' });
+      SFX.pagina(); setTimeout(SFX.fanta, 1750); setTimeout(() => $('.cutie.acum .fanta')?.remove(), 2350);
+    }
+    $('#alt').onclick = () => { SFX.clic(); cutia(false); }; return;
+  }
+  const c = $('#t'); c.value = S.cap; c.oninput = () => { S.cap = c.value; $('#bc').textContent = c.value; $('.bilet-c').className = 'bilet-c ' + mare(c.value); salveaza(); };
+  $('#cap').onsubmit = e => { e.preventDefault(); const t = S.cap.trim(); if (!t) return; c.blur(); S.ghiciri.push({ t, cand: new Date().toISOString() }); umple('dece', t); S.cap = ''; salveaza(); trimite(); cutia(true, true); setTimeout(stampileaza, 2900); };
 }
 
 /* ---------- pornirea ---------- */
