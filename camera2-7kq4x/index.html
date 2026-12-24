@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Camera 2</title>
+<!-- Filmarea (film.bin) este criptată cu AES-GCM. Cheia nu e în depozit: vine numai din codul QR, după semnul # din adresă,
+     iar browserul nu o trimite niciodată la server. -->
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0b0e0c;color:#d8e6da;font-family:ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+main{position:fixed;inset:0;display:grid;place-items:center;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;opacity:0;transition:opacity .25s}
+.joaca video,.gata video{opacity:1}
+#ecran{position:relative;z-index:1;width:min(88vw,520px);text-align:center;display:flex;flex-direction:column;align-items:center;gap:3.2vh}
+.joaca #ecran{display:none}
+.gata #ecran{align-self:end;padding-bottom:6vh}
+.gata .doar-la-inceput{display:none}
+h1{margin:0;font-size:clamp(30px,8vw,54px);letter-spacing:.08em;font-weight:700}
+h1 i{display:inline-block;width:.42em;height:.42em;border-radius:50%;background:#e33;margin-right:.35em;vertical-align:.08em;animation:clipeste 1.2s steps(2,jump-none) infinite}
+@keyframes clipeste{from{opacity:1}to{opacity:.15}}
+p{margin:0;font-size:clamp(17px,4.4vw,24px);line-height:1.45}
+button{font:inherit;font-weight:700;font-size:clamp(20px,5.2vw,28px);color:#0b0e0c;background:#d8e6da;border:0;border-radius:18px;min-height:76px;padding:18px 34px;cursor:pointer;display:flex;align-items:center;gap:.6em}
+button svg{width:1em;height:1em;fill:currentColor;flex:none}
+button:active{transform:translateY(3px)}
+button:focus-visible{outline:4px solid #7fd39a;outline-offset:4px}
+#bara{width:min(70vw,360px);height:12px;border-radius:6px;background:#26302a;overflow:hidden}
+#bara i{display:block;height:100%;width:0;background:#7fd39a}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){h1 i{animation:none}}
+</style>
+</head>
+<body>
+<main id="m">
+  <video id="v" playsinline preload="auto"></video>
+  <div id="ecran">
+    <h1 class="doar-la-inceput"><i></i>CAMERA 2</h1>
+    <p class="doar-la-inceput" id="t">25 decembrie, ora 03:07<br>S-a mișcat ceva lângă brad.</p>
+    <div id="bara" class="doar-la-inceput"><i></i></div>
+    <button id="b" type="button" hidden><svg viewBox="0 0 24 24"><path d="M5 2 22 12 5 22Z"/></svg><span>Vezi filmarea</span></button>
+  </div>
+</main>
+<script>
+const $ = i => document.getElementById(i), m = $('m'), v = $('v'), b = $('b'), t = $('t'), bara = $('bara');
+const spune = s => { t.textContent = s; bara.hidden = true; };
+let film;
+async function deschide() {
+  const cheie = decodeURIComponent(location.hash.slice(1)).trim();
+  if (!cheie) return spune('Filmarea e secretă. Se deschide numai cu codul QR.');
+  let r;
+  try {
+    r = await fetch('film.bin');
+    if (!r.ok) throw 0;
+    const tot = +r.headers.get('content-length') || 0, bucati = []; let n = 0;
+    if (r.body && r.body.getReader) {
+      for (const c = r.body.getReader(); ;) { const { done, value } = await c.read(); if (done) break; bucati.push(value); n += value.length; if (tot) bara.firstElementChild.style.width = Math.min(100, n / tot * 100) + '%'; }
+      r = new Uint8Array(await new Blob(bucati).arrayBuffer());
+    } else r = new Uint8Array(await r.arrayBuffer());
+  } catch (e) {
+    spune('Camera nu răspunde. Verifică internetul și mai încearcă.');
+    b.lastElementChild.textContent = 'Mai încearcă'; b.hidden = false; b.onclick = () => location.reload();
+    return;
+  }
+  try {
+    const k = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', new TextEncoder().encode(cheie)), 'AES-GCM', false, ['decrypt']);
+    film = new Blob([await crypto.subtle.decrypt({ name: 'AES-GCM', iv: r.subarray(0, 12) }, k, r.subarray(12))], { type: 'video/mp4' });
+  } catch (e) { return spune('Codul nu e întreg. Mai scanează o dată.'); }
+  v.src = URL.createObjectURL(film);
+  // dacă un browser mai vechi nu redă adresa blob:, încercăm încă o dată cu data:
+  v.onerror = () => { v.onerror = null; const f = new FileReader(); f.onload = () => { v.src = f.result; }; f.readAsDataURL(film); };
+  bara.hidden = true; b.hidden = false; b.onclick = porneste;
+}
+function porneste() { m.className = 'joaca'; v.currentTime = 0; v.play().catch(() => { m.className = ''; }); }
+v.onended = () => { m.className = 'gata'; b.lastElementChild.textContent = 'Încă o dată'; };
+v.onclick = () => { if (m.className === 'joaca') v.paused ? v.play() : v.pause(); };
+addEventListener('hashchange', () => location.reload());
+deschide();
+</script>
+</body>
+</html>
