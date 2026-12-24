@@ -24,7 +24,7 @@ const G = {
   },
 
   /* ---------- ROATA CIFRULUI: aceeași la poarta închisorii și la tiparniță ---------- */
-  roata: { cheia: 'CHEIA',
+  roata: {
     pas2: 'Caută pe <b class="maro">cercul maro</b> prima literă din parola de pe foaie și atinge-o. Litera adevărată e lipită de ea, pe <b class="alb">cercul alb</b>. Sare singură în căsuță.',
     pas3: 'Vrei să schimbi o literă? Atinge căsuța ei, apoi alta de pe cercul maro. Când sunt pline toate, apasă butonul.',
     plin: 'Căsuțele sunt pline. Atinge-o pe cea pe care vrei s-o schimbi.', schimb: 'Alege altă literă pentru căsuța galbenă.',
@@ -52,20 +52,20 @@ const G = {
     ],
     gadila: ['Gâdilă paltonul', [['jos', 'Hihihi!'], ['sus', 'Eu n-am râs.'], ['jos', 'Nici eu!']], 'Paltonul a râs. Paltoanele nu râd.'],
     glume: { usa: 'Ușa era deschisă tot timpul. Nu s-a uitat nimeni la ea.', ciorap: 'Un ciorap gol. Moșul încă se gândește dacă Mișșișșippi merită un cadou.', ghirlanda: 'Frumoasă, dar nu e un indiciu. E doar Crăciunul.', pat: 'Pat bun. Din punct de vedere profesional, îl recomand.' },
-    /* de departe, ✓ și ? sunt desenate chiar pe indicii; de aproape, întrebarea stă sus */
-    stadiu: 'Ai găsit {n} din 6 indicii. Unde vezi <i class="sb">✓</i> ai terminat. Unde vezi <i class="sq">?</i> mai caută!', stadiuTot: 'Ai găsit toate cele 6 indicii! Acum scrie raportul.',
+    /* de departe, ✓ e desenat chiar pe indicii, iar ? apare numai dacă apasă „Întreabă-l pe Tenneșșee”; de aproape, întrebarea stă sus */
+    stadiu: 'Ai găsit {n} din 6 indicii. Unde vezi <i class="sb">✓</i> ai terminat. Dacă te blochezi, întreabă-mă!', unde: 'Unde vezi <i class="sq">?</i> mai caută.', stadiuTot: 'Ai găsit toate cele 6 indicii! Acum scrie raportul.',
     intrebare: 'Ce indiciu găsim aici?', gasitSus: '<i class="sb">✓</i> Indiciu găsit!', semnGasit: '<i class="sb">✓</i> Ai găsit un semn!',
     gasit: 'S-a deschis un rând din raport.', inapoi: 'Înapoi în celulă', raport: 'Raportul', ziar: 'Înapoi la ziar', sef: 'Întreabă-l pe Tenneșșee',
     /* „Întreabă-l pe Tenneșșee”: câte un sfat pentru fiecare indiciu negăsit */
     sfaturi: { geam: 'Uită-te la geam. E foarte aerisit.', urme: 'Mai uită-te o dată pe geam, la urme. Zăpada ține minte tot. Eu nu.', tort: 'Uită-te la tort. Mi-e foame.', scris: 'Eu îmi țin secretele sub pernă. Și biscuiții.', afis: 'Compară-l cu afișul. Eu i-am numărat cozile de două ori.', paznic: 'Trezește paznicul. Cu blândețe. Știu cum e.', gadila: 'Mi se pare mie sau paltonul respiră? Gâdilă-l.', toate: 'Ai tot ce trebuie. Scrie raportul. Eu pun virgulele.' },
 
     /* geamul: pervazul și urmele se văd împreună, de la început */
-    geam: { cum: 'Atinge ce ți se pare ciudat: pe pervaz și în zăpadă.', gratie1: 'O gratie tăiată. Drept și cu răbdare.', gratie2: 'Încă una tăiată.', praf: 'Praf de fier. E pe partea noastră a geamului.',
-      gata: 'Gratiile au fost tăiate din celulă: praful de fier e înăuntru.', maiUrme: 'Acum urmele din zăpadă. Atinge-le.', maiPervaz: 'Mai e ceva pe pervaz. Atinge gratiile și praful.', tot: 'Știm pe unde a ieșit și cine a venit. Bravo, detective!' },
-    urme: { intreb: 'Urmele astea vin sau pleacă? Uită-te la degete.', vin: 'Vin spre geam', pleaca: 'Pleacă în pădure', gresit: 'Degetele arată încotro a mers. Mai uită-te o dată.', bine: ['Labe mici. Cineva mic a venit.', 'Tot labe mici. A mai venit unul.', 'Labe mari! Cineva a plecat, și încă în fugă.'], mai: 'Mai sunt urme. Atinge-le și pe celelalte.',
+    geam: { cum: 'Atinge ce ți se pare ciudat: pe pervaz și în zăpadă.', gratie1: 'O gratie tăiată. Drept și cu răbdare.', gratie2: 'Încă una tăiată.', praf: 'Praf de fier. E pe partea noastră a geamului.', bucata: 'O bucată de gratie, uitată pe pervaz. Cineva s-a grăbit.',
+      gata: 'Gratiile au fost tăiate din celulă: praful de fier e înăuntru.', maiUrme: 'Acum urmele din zăpadă. Atinge-le pe toate, una câte una. Merge și cu degetul tras peste ele.', maiPervaz: 'Mai e ceva pe pervaz. Atinge gratiile și praful.', tot: 'Știm pe unde a ieșit și cine a venit. Bravo, detective!' },
+    urme: { cum: 'Urme! Atinge-le pe toate, una câte una. Merge și cu degetul tras peste ele.', numar: 'Urme atinse: {n} din {tot}', intreb: 'Urmele astea vin sau pleacă? Uită-te la degete.', vin: 'Vin spre geam', pleaca: 'Pleacă în pădure', gresit: 'Degetele arată încotro a mers. Mai uită-te o dată.', bine: ['Labe mici. Cineva mic a venit.', 'Tot labe mici. A mai venit unul.', 'Labe mari! Cineva a plecat, și încă în fugă.'], mai: 'Mai sunt urme. Atinge-le și pe celelalte, tot una câte una.',
       socoteala: 'Era unul. Au intrat doi. A ieșit unul. Câți sunt acum în celulă?', nu1: 'Așa a numărat și paznicul. Mai socotește: 1 și cu 2, fără 1.', nu3: 'Unul a plecat. Urmele mari.', gata: 'Doi! Dar eu văd numai unul.' },
     tort: { cum: 'Tortul are înăuntru o gaură lungă. Ce a stat acolo? Trage un lucru în tort.', nu: { lingura: 'Lingura nu intră. Săraca, a ajuns până la tort și n-a gustat nimic.', periuta: 'O periuță de dinți în tort? Practic: mănânci și te speli deodată. Dar nu e ea.', morcov: 'Cu morcov ar fi tort de morcovi. Iepurii ar fi scris deja la ziar.', pieptan: 'Tortul nu are păr. Am verificat. Cu limba. De două ori.' }, nume: { lingura: 'lingura', periuta: 'periuța', morcov: 'morcovul', pieptan: 'pieptănul', pila: 'pila' }, gata: 'O pilă! Cine pune o pilă în tort? Un bucătar foarte prost. Sau unul foarte deștept.' },
-    scris: { titlu: 'Rețetă de tort', randuri: [['3 ouă', 'Ouă!'], ['2 căni de făină', 'Făină!'], ['1 pilă', 'Pilă!'], ['NU mesteca pila!', 'Nu mesteca!'], ['Venim la miezul nopții.', 'Miezul nopții!'], ['Semnat: nu spunem cine', 'Nu spunem!']], cum: 'O scrisoare, sub pernă. Citește rândurile și atinge ce nu se pune într-un tort.', nu: ['Ouăle sunt la locul lor.', 'Făina e bună.', '', '', 'Asta nu se mănâncă. Dar ține minte ora.', 'Nu spun cine. Dar au scris cu două culori.'], gata: 'O pilă! Și uite cum e scrisă: unul spune, celălalt repetă. Știi pe cineva care vorbește așa?' },
+    scris: { titlu: 'Rețetă de tort', randuri: [['3 ouă', 'Ouă!'], ['2 căni de făină', 'Făină!'], ['1 pilă', 'Pilă!'], ['NU mesteca pila!', 'Nu mesteca!'], ['Venim la miezul nopții.', 'Miezul nopții!'], ['Semnat: nu spunem cine', 'Nu spunem!']], cum: 'O scrisoare, sub pernă. Un lucru din ea nu se pune niciodată într-un tort. Atinge cele două rânduri despre el.', una: 'O pilă?! În tort? Mai e un rând despre ea.', nu: ['Ouăle sunt la locul lor.', 'Făina e bună.', '', '', 'Asta nu se mănâncă. Dar ține minte ora.', 'Nu spun cine. Dar au scris cu două culori.'], gata: 'O pilă! Și uite cum e scrisă: unul spune, celălalt repetă. Știi pe cineva care vorbește așa?' },
     afis: { titlu: 'CĂUTAT', nume: 'MIȘȘIȘȘIPPI', fapte: [['palarie', 'Pălărie: cu pană verde'], ['cozi', 'Cozi: una'], ['nas', 'Nasuri: unul'], ['sosete', 'Șosete: niciodată']], cum: 'Citește afișul. Apoi atinge pe cel din celulă tot ce nu se potrivește.',
       spun: { palarie: [['sus', 'Vezi? E pălăria mea!'], ['jos', 'Pălăria mea!']], cozi: [['sus', 'Una e de rezervă.'], ['jos', 'Ba e a mea!']], nas: [['sus', 'E un nasture.'], ['jos', 'Un nasture! Cu mustăți!']], sosete: [['sus', 'Mi-e frig la un picior.'], ['jos', 'Mie la celălalt!']] }, palarie: 'Pălăria se potrivește.', gogoasa: 'Are o gogoașă la spate. Crede că nu se vede.', gata: 'Trei greșeli. Ăsta nu e Mișșișșippi! Atunci unde e Mișșișșippi?' },
     paznic: { cum: 'Paznicul doarme. Atinge-l încet.', trezire: ['Hm?', 'Încă o clipă...', 'Ce? Cine? NU DORMEAM!'], intrebari: [['Cine e în celulă?', 'Am numărat prizonierii: unu. Exact câți trebuie.'], ['Cine a adus tortul?', 'Nepoții prizonierului. Doi, foarte mici și foarte politicoși. Unul vorbea, celălalt repeta.'], ['Ai controlat tortul?', 'Sigur! Am mâncat o felie. Era tort.']], treaz: 'Paznicul dormea! Asta intră în raport. Acum întreabă-l tot ce vrei.', gata: 'Zice că nu dormea. Îl cred. Și eu spun la fel.' },
@@ -118,7 +118,7 @@ const G = {
   ciorna: { titlu: 'Ziarul nu e gata!',
     text: ['Paginile stau pe sfoară, la uscat. Dar unele sunt numai ciorne: au găuri, poze amestecate sau întrebări fără răspuns. Pe ele scrie {lucru}',
       'Când rezolvi o pagină, ea primește ștampila {bun} Când sunt toate gata, pornim tiparnița!'],
-    tu: 'David', legenda: 'În poză e David 2, cu lupa. David 1 ține iPad-ul.', buton: 'Te ajut!' },
+    nume: ['Tenneșșee', 'Archer', 'David'], legenda: 'În poză e David 2, cu lupa. David 1 ține iPad-ul.', buton: 'Te ajut!' },
 
   /* ---------- PAGINILE ----------
      {pag:cheia} se transformă în numărul paginii. */
@@ -166,7 +166,9 @@ const G = {
       'Archer zice că mai sunt și alte cuvinte cu T. I-am cerut un exemplu. A zis „miau”.',
       'Până aflăm mai multe, am ascuns ghindele cele noi. Sunt în papucul stâng. Să nu spuneți nimănui.'],
     semn: ['Aceeași ghindă e desenată și în celula lui Mișșișșippi, pe calendar.', 'Detectivul a văzut aceeași ghindă în celula lui Mișșișșippi, pe calendar.'],
-    citire: '<b>Un cititor întreabă cum se citește.</b> Am înregistrat. Apasă ca să auzi:', asculta: 'Ascultă', scris: ['Operațiunea', 'TÎ'], dupa: 'Ascultă încă o dată' },
+    citire: '<b>Un cititor întreabă cum se citește.</b> Am înregistrat. Ține apăsat ca să auzi:', tine: 'Ține apăsat pe Î', scris: ['Operațiunea', 'TÎ'],
+    /* [a ridicat degetul prea repede, a ținut destul] */
+    dupa: ['<b>Mai mult!</b> Nu lua degetul de pe tasta Î.', '<b>Tenneșșee a adormit pe tasta Î.</b> Încă o dată?'] },
 
   /* mica publicitate: patru perechi care se caută una pe alta și un anunț rămas singur. Fiecare anunț are altă voce și altă formă.
      [cheia, perechea, felul cartonașului, textul]; coloanele: întâi trei pe stânga, apoi trei la mijloc, apoi trei pe dreapta */
@@ -192,7 +194,7 @@ const G = {
     ramasTitlu: 'Un anunț a rămas singur!', ramas: 'Cineva caută haine de Moș, cu loc pentru coadă, și plătește în gogoși. Nu i-a răspuns nimeni. Poate de aceea le-a furat. Bănuiești cine l-a dat?' },
 
   jurnal: { titlu: 'Jurnalul din noaptea de Ajun', mis: 'Tenneșșee a stat de pază și a scris tot ce s-a întâmplat. Citește cu atenție, îți folosește la pagina {pag:cand}.', secret: 'STRICT SECRET. NU CITIȚI. (Dacă citiți, măcar nu spuneți.)',
-    randuri: ['<b>24 decembrie, seara.</b> Toți pârșii dorm iarna. Nemții ne spun chiar Siebenschläfer, adică „cel care doarme șapte”. Șapte luni! Savanții zic că sunt opt sau nouă. Eu, în noaptea asta: zero.',
+    randuri: ['<b>24 decembrie, seara.</b> Toți pârșii dorm iarna. Germanii ne spun chiar Siebenschläfer, adică „cel care doarme șapte”. Șapte luni! Savanții zic că sunt opt sau nouă. Eu, în noaptea asta: zero.',
       'Vreau să-l văd pe Moș Crăciun cu ochii mei!',
       'Am aprins o lumânare nouă. Cât arde ea, nu dorm nici eu.',
       'Beau ceai, ca să nu adorm. Ceștile goale le pun la geam, la rând.',
@@ -247,15 +249,18 @@ const G = {
     alege: 'Alege titlul cel mare', alege2: 'Tenneșșee a propus „TENNEȘȘEE N-A DORMIT”. Archer a închis ochii. Mai bine alegi tu.', titluri: ['MOȘ CRĂCIUN E NEVINOVAT!', 'HOȚUL AVEA COADĂ CU DUNGI!', 'DETECTIVUL DAVID ȘTIE TOT!'],
     gataTipar: 'Totul e gata!', gataTipar2: 'Zece pagini, un titlu și un motan adormit pe tiparniță. Mai trebuie doar să apeși.', tipar: 'Pornește tiparnița!', porneste: 'Tiparnița pornește...' },
 
-  editie: { data: ['Ziar terminat', '25 decembrie 2026', 'Prețul: gratis, de bucurie'], sub: 'Pădurea are un detectiv.', stampila: 'CAZ REZOLVAT', legenda: 'Detectivul, fotografiat de Archer. În poză e David 2. David 1 era ocupat cu ancheta.',
+  editie: { data: ['Ziar terminat', '25 decembrie 2026', 'Prețul: gratis, de bucurie'], sub: 'Pădurea are un detectiv.', stampila: 'CAZ REZOLVAT', legenda: 'Detectivul, fotografiat de Archer. În poză e David 2. David 1 era ocupat cu ancheta.', legenda2: 'Detectivul, cu pălăria cea nouă. Archer a trebuit să facă poza încă o dată. În poză e tot David 2.',
     gauri: 'Hoțul a luat {ce} Se numește {cine} A venit {cand} A făcut asta {dece} Parola tiparniței a ascuns-o {unde}',
     plans: 'Cazul a fost rezolvat de detectivul David. Martorii spun că Tenneșșee a plâns. „E de la ceapă”, a declarat el. În redacție nu există ceapă.',
     cititor: '<b>De la cititori.</b> Un cititor cu coada în dungi ne roagă să scriem că evadarea a fost elegantă. Nu scriem.',
     pozaZilei: '<b>Poza zilei. Ora 00:08.</b> Moș Crăciun trece prin fața lunii. Tenneșșee se uita în partea cealaltă. Foto: Archer.',
     voce: '<b>Ziarul e gata!</b> Redacția recomandă să fie citit cu voce tare, în picioare, în fața familiei. Aplauzele sunt obligatorii.', departe: 'Primește legitimația', medalia: 'Vezi legitimația', evadarea: 'Mișșișșippi a evadat! Pagina {pag:evadare}' },
 
-  medalia: { titlu: 'Membru de onoare al redacției', text: 'Tenneșșee s-a urcat pe șase cărți, ca să-ți pună la gât legitimația. Ghinda de pe ea nu se mănâncă. A verificat.', t: '„Dacă Operațiunea T a venit la tine în brad, atunci începi și tu cu T! Te cheamă Tavid. Sau Tavit? Tîîîîîîîîîîîîî!”',
-    legitimatie: ['GAZETA MIȘȘIȘȘIPPI', 'LEGITIMAȚIE Nr. 001', ['Tavid', 'Tavit', 'David'], 'Detectivul Gazetei', 'o ghindă pe caz (mare)', 'până se află ce e Operațiunea\u00a0T'], stinge: 'Stinge lumina în redacție', inapoi: 'Înapoi la ziarul tipărit' },
+  medalia: { titlu: 'Detectiv oficial al redacției',
+    /* premiul: în tot ziarul David 2 poartă pălăria de absolvent; aici o primește pe cea de detectiv și o păstrează */
+    premiu: { cutia: 'Ești angajat! Un detectiv oficial primește și un premiu. Atinge cutia!', palaria: 'O pălărie de detectiv! Trage-o pe capul lui David 2.', aproape: 'Încă puțin. Pălăria merge pe capul lui David 2, în poză.', gata: 'Îți stă perfect! Nu clipi, Archer face poza pentru legitimație. Acum orice hoț vede de departe că vine detectivul. Hmm. Oare asta e bine?' },
+    text: 'Tenneșșee s-a urcat pe șase cărți, ca să-ți pună la gât legitimația. Ghinda de pe ea nu se mănâncă. A verificat.', t: '„Dacă Operațiunea T a venit la tine în brad, atunci începi și tu cu T! Te cheamă Tavid. Sau Tavit? Tîîîîîîîîîîîîî!”',
+    legitimatie: ['GAZETA MIȘȘIȘȘIPPI', 'LEGITIMAȚIE Nr. 001', ['Tavid', 'Tavit', 'David'], 'detectiv oficial al redacției', 'o ghindă pe caz (mare)', 'până se află ce e Operațiunea\u00a0T'], stinge: 'Stinge lumina în redacție', inapoi: 'Înapoi la ziarul tipărit' },
 
   /* fiecare gaură din știre: [întrebarea, răspunsul, pagina la care se află] */
   gauri: { ce: ['CE?', 'haine de Moș și un ceas stricat', 'ce'], cine: ['CINE?', 'MIȘȘIȘȘIPPI', 'ce'], cand: ['CÂND?', 'după Moș Crăciun', 'cand'], dece: ['DE CE?', 'pentru Operațiunea T', 'concurs'], unde: ['UNDE?', 'în bradul detectivului', 'tiparnita'] },

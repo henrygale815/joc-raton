@@ -49,20 +49,20 @@ const PAGINI = {
   operatiunea() {
     const P = G.operatiunea;
     $('#scene').innerHTML = `<div class="capt"><div><h1>${P.titlu}</h1><p>${P.sub}</p></div>${img('tennessee.jpg', 'Tenneșșee')}</div><div class="op"><div><div class="tnote"><button class="tt" aria-label="Biletul cu semnul T"><b>OPERAȚIUNEA T</b>${SEMNT}</button><i>${P.bilet}</i></div><p class="legenda" style="text-align:center">${P.legenda}</p>
-      <p class="cit">${P.citire}</p><button class="btn asc" id="asc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.500L20 12L6 20.500Z" fill="currentColor"/></svg><span>${P.asculta}</span></button><div class="tii">${P.scris[0]}<b id="tii">${P.scris[1]}</b></div></div>
+      <p class="cit">${P.citire}</p><button class="btn asc hold" id="asc"><b class="tasta" aria-hidden="true">Î</b><span>${P.tine}</span></button><div class="tii">${P.scris[0]}<b id="tii">${P.scris[1]}</b></div></div>
       <div class="opt">${P.text.map(t => `<p>${t.replace('{semn}', P.semn[S.semnT ? 1 : 0])}</p>`).join('')}</div></div>`;
     $('.tt').onclick = () => SFX.tictac(3);
-    /* înregistrarea: Î-ul se lungește pe foaie cât se aude (secundele 2-5), apoi Tenneșșee adoarme pe el și sforăie */
-    const b = $('#asc'), t = $('#tii'), intre = (s, a, z) => Math.max(0, Math.min(1, (s - a) / (z - a)));
-    if (typeof VOCE !== 'undefined') desface('ti').catch(() => { delete CLIPURI.ti; });
-    b.onclick = () => {
-      if (b.disabled) return; b.disabled = true; b.classList.add('merge'); t.textContent = P.scris[1];
-      rosteste('ti', () => { const t0 = performance.now(), iv = setInterval(() => {
-        const s = (performance.now() - t0) / 1000; if (!t.isConnected) { clearInterval(iv); return; }
-        t.textContent = P.scris[1] + 'Î'.repeat(58 * intre(s, 2.1, 5)) + (s > 5.2 ? '... ' + 'z'.repeat(1 + 11 * intre(s, 5.2, 6.6)) : '');
-        if (s > 6.9) { clearInterval(iv); b.disabled = false; b.classList.remove('merge'); b.lastElementChild.textContent = P.dupa; }
-      }, 60); });
+    /* Î-ul se aude și se lungește pe foaie cât ține David degetul pe buton; când îl ridică, Tenneșșee sforăie */
+    const b = $('#asc'), t = $('#tii'); let iv = 0, o = null, n = 0;
+    const sus = () => { if (!iv) return; clearInterval(iv); iv = 0; b.classList.remove('merge'); if (o) { try { o.stop(); } catch (e) {} o = null; }
+      t.textContent = P.scris[1] + 'Î'.repeat(n) + '... zzz'; schimba($('.cit'), P.dupa[n > 25 ? 1 : 0]); n > 25 ? SFX.sforait() : SFX.clic(); };
+    const jos = e => {
+      if (iv) return; e.preventDefault(); n = 0; t.textContent = P.scris[1]; b.classList.add('merge'); const a = ac();
+      if (a) { const g = a.createGain(), f = a.createBiquadFilter(); o = a.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(190, a.currentTime); o.frequency.linearRampToValueAtTime(70, a.currentTime + 9); f.type = 'lowpass'; f.frequency.value = 700; g.gain.value = .12; o.connect(f).connect(g).connect(a.destination); o.start(); }
+      iv = setInterval(() => { n++; if (!t.isConnected) { sus(); return; } t.textContent += 'Î'; if (n >= 110) sus(); }, 65);
     };
+    b.onpointerdown = jos; b.onpointerup = b.onpointercancel = b.onpointerleave = sus; b.oncontextmenu = e => e.preventDefault();
+    b.onkeydown = e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) jos(e); }; b.onkeyup = b.onblur = sus;
   },
 
   /* ===== 5. Mica publicitate: anunțuri care se caută unul pe altul; ce s-a întâmplat după apare ca o tăietură de ziar ===== */
@@ -237,7 +237,7 @@ function cine() {
 }
 
 /* ---------- ultima pagină: tiparnița ---------- */
-const masina = (c, f = 'tiparnita.jpg', foaie = '') => `<div class="masina poz ${c}">${img(f, 'Tiparnița. Archer doarme deasupra.')}${img('tiparnita-roata.png', '', 'rt')}${foaie ? `<div class="coala">${foaie}</div>` : ''}</div>`;
+const masina = (c, f = 'tiparnita.jpg', foaie = '') => `<div class="masina poz ${c}">${img(f, 'Tiparnița. Archer doarme deasupra.')}${img('tiparnita-roata.png', '', 'rt')}${foaie}</div>`;
 const pasulT = p => { S.tiparnita.pas = p; deseneaza(); scrollTo(0, 0); };
 const TIPAR = {
   /* întâi trebuie terminate toate paginile; apoi David își amintește unde a văzut foaia */
@@ -274,17 +274,63 @@ const TIPAR = {
     $('#scene').innerHTML = `<div class="play"><div>${masina('', 'tiparnita-deschisa.jpg')}</div><div><h1>${P.gataTipar}</h1><p>${P.gataTipar2}</p><p class="ales-t">„${P.titluri[Math.max(0, S.tiparnita.titlu)]}”</p><button class="btn mare pulse2" id="m">${P.tipar}</button></div></div>`;
     $('#m').onclick = () => { SFX.clanc(); pasulT('tipar'); };
   },
+  /* foile ies printate de sub sul și zboară pe cele două teancuri; a patra îl învelește pe Archer, care doarme; ultima vine spre noi, învârtindu-se, și devine prima pagină */
   tipar() {
-    const P = G.tiparnita;
-    $('#scene').innerHTML = `<div class="tipar1"><h1>${P.porneste}</h1>${masina('merge', 'tiparnita-deschisa.jpg', P.titluri[Math.max(0, S.tiparnita.titlu)])}</div>`; SFX.tipar(); setTimeout(() => { if ($('.merge')) SFX.tipar(); }, 3900);
-    setTimeout(() => { if (S.tiparnita.pas !== 'tipar') return; S.tiparnita.pas = 'editie'; salveaza(); if (S.p === PAG.tiparnita && S.ecran === 'ziar') zboaraZiarul($('#loc'), () => { $('.zboara')?.remove(); SFX.bravo(); S.p = 1; deseneaza(1); }); }, putinaMiscare ? 1200 : 6200);
+    const P = G.tiparnita, titlu = P.titluri[Math.max(0, S.tiparnita.titlu)], LOC = [[86, 87, -6], [14, 87, 5], [87, 86, 5], 'archer', [13, 86, -5], [86, 85, -2], [14.5, 85, 7], [87.5, 84, 7]], RITM = .56, INCEPE = .7;
+    const zf = (c, s) => `<div class="zf ${c}" style="${s}"><b>GAZETA MIȘȘIȘȘIPPI</b><i>${titlu}</i><div>${img('david2-portret.jpg')}<span></span>${img('poza-zilei.jpg')}</div></div>`;
+    const foi = LOC.map((l, i) => l === 'archer' ? zf('pe-archer', `--d:${INCEPE + i * RITM}s;z-index:9`) : zf('', `--d:${INCEPE + i * RITM}s;--x:${l[0]}cqw;--y:${l[1] * .7936}cqw;--r:${l[2]}deg;z-index:${i + 1}`)).join('');
+    $('#scene').innerHTML = `<div class="tipar1"><h1>${P.porneste}</h1>${masina('merge', 'tiparnita-deschisa.jpg', `${img('tiparnita-placa.webp', '', 'placa')}<div class="foi">${foi}${zf('spre-noi', `--d:${INCEPE + LOC.length * RITM}s;z-index:20`)}</div>`)}</div>`;
+    if (!putinaMiscare) for (let i = 0; i <= LOC.length; i++) { SFX.apasa(INCEPE + i * RITM); if (i < LOC.length) SFX.cade(INCEPE + i * RITM + 1.34); }
+    setTimeout(() => {
+      if (S.tiparnita.pas !== 'tipar') return; S.tiparnita.pas = 'editie'; salveaza(); if (S.p !== PAG.tiparnita || S.ecran !== 'ziar') return;
+      S.p = 1; deseneaza(); scrollTo(0, 0); const F = $('#foaie'); F.classList.add('soseste'); SFX.pagina(); setTimeout(SFX.pagina, 260); setTimeout(() => { SFX.bravo(); F.classList.remove('soseste'); }, 1150);
+    }, putinaMiscare ? 1200 : (INCEPE + LOC.length * RITM + 1.15) * 1000);
   },
   editie() { TIPAR.medalie(); },
-  /* răsplata: legitimația */
+  /* răsplata: legitimația și pălăria de detectiv. S.palarie: 0 = cutia e închisă, 1 = pălăria a ieșit din cutie, 2 = e pe capul lui David 2 */
   medalie() {
-    const M = G.medalia, L = M.legitimatie, n = L[2];
-    $('#scene').innerHTML = `<h1 style="text-align:center">${M.titlu}</h1><div class="play med"><figure class="poz">${img('legitimatia.jpg', 'Tenneșșee, urcat pe cărți, îi pune lui David 2 legitimația la gât. Archer face poza.')}</figure><div><p>${M.text}</p><p>${M.t}</p><div class="leg">${img('david2-portret.jpg', 'David 2')}<div><b class="n">${L[0]}<br>${L[1]}</b>Nume: <s>${n[0]}</s> <s>${n[1]}</s> <u>${n[2]}</u><br>Grad: ${L[3]}<br>Plata: ${L[4]}<br>Valabilă ${L[5]}</div></div><div class="row" style="margin-top:16px"><button class="btn pulse2" id="fin">${M.stinge}</button><button class="hint" id="ie">${M.inapoi}</button></div></div></div>`;
-    $('#fin').onclick = () => ecran('final'); $('#ie').onclick = () => mergi(1);
+    const M = G.medalia, R = M.premiu, L = M.legitimatie, n = L[2], gata = () => S.palarie === 2;
+    $('#scene').innerHTML = `${cap(M.titlu, gata() ? R.gata : S.palarie ? R.palaria : R.cutia)}<div class="play med"><figure class="poz pal ${gata() ? 'pusa' : ''}" id="cap2">${img('legitimatia.jpg', 'Tenneșșee, urcat pe cărți, îi pune lui David 2 legitimația la gât. Archer face poza.')}${img('legitimatia-detectiv.jpg', '', 'noua')}</figure><div id="prem"></div></div>`;
+    const P = $('#prem');
+    /* legitimația apare abia când pălăria e pe cap: Archer face poza pentru ea */
+    const sfarsit = acum => {
+      P.innerHTML = `<p>${M.t}</p><div class="leg ${acum ? 'apare' : ''}">${img('david2-detectiv.jpg', 'David 2, cu pălăria de detectiv')}<div><b class="n">${L[0]}<br>${L[1]}</b>Nume: <s>${n[0]}</s> <s>${n[1]}</s> <u>${n[2]}</u><br>Angajat ca: ${L[3]}<br>Plata: ${L[4]}<br>Valabilă ${L[5]}</div></div><div class="row"><button class="btn pulse2" id="fin">${M.stinge}</button><button class="hint" id="ie">${M.inapoi}</button></div>`;
+      $('#fin').onclick = () => ecran('final'); $('#ie').onclick = () => mergi(1);
+    };
+    const blit = () => { const f = $('#cap2'); f.classList.remove('blit'); void f.offsetWidth; f.classList.add('blit'); SFX.declic(); };
+    /* pălăria zboară pe cap, apoi poza se schimbă sub ea */
+    const pune = b => {
+      const f = $('#cap2').getBoundingClientRect(), r = b.getBoundingClientRect(), k = f.width * .16 / r.width;
+      const dx = f.x + f.width * .4935 - r.x - r.width / 2 + b._x, dy = f.y + f.height * .354 - r.y - r.height / 2 + b._y;
+      b.disabled = true; b.onpointerdown = b.onclick = null; b.classList.remove('iese'); b.classList.add('zbor'); b.style.transform = `translate(${dx}px,${dy}px) scale(${k}) rotate(4deg)`; SFX.pagina();
+      setTimeout(() => {
+        if (!b.isConnected) return;
+        S.palarie = 2; salveaza(); SFX.bravo(); $('#cap2').classList.add('pusa'); b.classList.add('dusa'); misiuneaNoua(R.gata);
+        setTimeout(() => { if (P.isConnected) { blit(); sfarsit(true); } }, putinaMiscare ? 500 : 1500);
+      }, putinaMiscare ? 60 : 640);
+    };
+    /* scoasă din cutie, pălăria se trage cu degetul pe cap; merge și cu o atingere */
+    const afara = iese => {
+      P.innerHTML = `<p>${M.text}</p><div class="cutie2 desc">${img('cutie-deschisa.webp', 'Cutia deschisă')}<button class="palr ${iese ? 'iese' : ''}" id="palr" aria-label="Pălăria de detectiv">${img('palarie-detectiv.webp')}</button></div>`;
+      const b = $('#palr'), deLa = performance.now(); let x0 = null, y0 = 0, m = 0; b._x = b._y = 0;
+      b.onpointerdown = e => {
+        if (performance.now() - deLa < 400) return;
+        e.preventDefault(); x0 = e.clientX; y0 = e.clientY; m = 0; try { b.setPointerCapture(e.pointerId); } catch (x) {} b.classList.remove('iese'); b.classList.add('trag'); SFX.clic();
+      };
+      b.onpointermove = e => { if (x0 === null) return; b._x = e.clientX - x0; b._y = e.clientY - y0; m = Math.max(m, Math.hypot(b._x, b._y)); b.style.transform = `translate(${b._x}px,${b._y}px)`; };
+      b.onpointerup = b.onpointercancel = () => {
+        if (x0 === null) return;
+        x0 = null; b.classList.remove('trag');
+        const f = $('#cap2').getBoundingClientRect(), r = b.getBoundingClientRect(), cx = (r.x + r.width / 2 - f.x) / f.width, cy = (r.y + r.height / 2 - f.y) / f.height;
+        if (m < 9 || (cx > .28 && cx < .7 && cy > -.1 && cy < .68)) { pune(b); return; }
+        b._x = b._y = 0; b.classList.add('zbor'); b.style.transform = ''; setTimeout(() => b.classList.remove('zbor'), 660); SFX.gresit(); misiuneaNoua(R.aproape);
+      };
+      b.onclick = e => { if (e.detail === 0) pune(b); };   // de la tastatură
+    };
+    if (gata()) sfarsit(); else if (S.palarie) afara(false); else {
+      P.innerHTML = `<p>${M.text}</p><div class="cutie2"><button class="cut pulse2" id="cut" aria-label="Cutia cu premiul">${img('cutie-inchisa.webp', 'O cutie rotundă, legată cu panglică verde')}</button></div>`;
+      $('#cut').onclick = () => { S.palarie = 1; salveaza(); SFX.clinc(); SFX.pagina(); afara(true); misiuneaNoua(R.palaria); };
+    }
   },
 };
 const zice9 = t => { const m = $('.cifru .masina'); if (m) scutura(m); };
@@ -293,7 +339,7 @@ const zice9 = t => { const m = $('.cifru .masina'); if (m) scutura(m); };
 function editia() {
   const E = G.editie, t = G.tiparnita.titluri[Math.max(0, S.tiparnita.titlu)];
   $('#scene').innerHTML = `<div class="ed"><div class="cap1"><b class="t">GAZETA MIȘȘIȘȘIPPI</b></div><div class="data">${E.data.map((x, i) => `<span${i === 2 ? ' id="pret" class="hold"' : ''}>${x}</span>`).join('')}</div><h1>${t}</h1><p class="sub">${E.sub}</p>
-    <div class="trei"><div><div class="portret">${img('david2-portret.jpg', 'David 2, detectivul Gazetei, cu lupa')}<span class="stampila">${E.stampila}</span></div><p class="legenda">${E.legenda}</p></div><div><p>${cuGauri(E.gauri)}</p><p>${E.plans}</p><p>${E.cititor}</p></div><div><figure class="poz">${img('poza-zilei.jpg', 'Sania lui Moș Crăciun trece prin fața lunii. Tenneșșee se uită cu binoclul în partea cealaltă.')}</figure><p class="legenda">${E.pozaZilei}</p><button class="vezi" data-go="${PAG.evadare}">→ ${cuPagini(E.evadarea)}</button></div></div>
+    <div class="trei"><div><div class="portret">${img(S.palarie === 2 ? 'david2-detectiv.jpg' : 'david2-portret.jpg', 'David 2, detectivul Gazetei, cu lupa')}<span class="stampila">${E.stampila}</span></div><p class="legenda">${S.palarie === 2 ? E.legenda2 : E.legenda}</p></div><div><p>${cuGauri(E.gauri)}</p><p>${E.plans}</p><p>${E.cititor}</p></div><div><figure class="poz">${img('poza-zilei.jpg', 'Sania lui Moș Crăciun trece prin fața lunii. Tenneșșee se uită cu binoclul în partea cealaltă.')}</figure><p class="legenda">${E.pozaZilei}</p><button class="vezi" data-go="${PAG.evadare}">→ ${cuPagini(E.evadarea)}</button></div></div>
     <div class="jos"><p>${E.voce}</p><button class="btn ${S.tiparnita.pas === 'editie' ? 'pulse2' : ''}" id="m">${S.tiparnita.pas === 'editie' ? E.departe : E.medalia}</button></div></div>`;
   /* titlul lung se micșorează cât să încapă pe un rând; măsurăm din nou după ce se încarcă literele */
   const h = $('.ed h1'), incape = () => { if (!h.isConnected) return; h.style.removeProperty('--k'); const k = h.parentElement.offsetWidth / (h.scrollWidth + 1); if (k < 1) h.style.setProperty('--k', k); };
@@ -311,13 +357,13 @@ async function trimite() {
 }
 addEventListener('online', trimite);
 function cutia(inchisa, acum) {
-  const P = G.concurs, C = `<div class="cutie ${inchisa ? 'inchisa' : ''} ${acum ? 'acum' : ''}">${img('p9-cutia-deschisa.webp', 'O cutie de lemn cu semnul T, plină cu bilete', 'ds')}${img('p9-cutia-inchisa.webp', 'Cutia, închisă și sigilată', 'is')}${acum ? `<span class="bilet-c">${esc(S.ghiciri[S.ghiciri.length - 1]?.t || '')}</span>` : ''}</div>`;
-  $('#scene').innerHTML = inchisa ? `${cap(P.titlu, P.gata)}<div class="play con"><div><h1>${P.inchis}</h1><p>${P.inchis2}</p><div class="zile">${P.cand}</div><p>${P.inchis3}</p><button class="btn blue" id="alt">${P.alta}</button></div>${C}</div>`
+  const P = G.concurs, C = `<div class="cutie ${inchisa ? 'inchisa' : ''} ${acum ? 'acum' : ''}">${img('p9-cutia-deschisa.webp', 'O cutie de lemn cu semnul T, plină cu bilete', 'ds')}${img('p9-cutia-inchisa.webp', 'Cutia, închisă și sigilată', 'is')}${acum ? `<span class="fanta"><span class="bilet-c"><small>${P.camp}</small>${esc(S.ghiciri[S.ghiciri.length - 1]?.t || '')}</span></span>` : ''}</div>`;
+  $('#scene').innerHTML = inchisa ? `${cap(P.titlu, P.gata)}<div class="play con ${acum ? 'abia' : ''}"><div><h1>${P.inchis}</h1><p>${P.inchis2}</p><div class="zile">${P.cand}</div><p>${P.inchis3}</p><button class="btn blue" id="alt">${P.alta}</button></div>${C}</div>`
     : `${cap(P.titlu, P.mis)}<div class="play con"><div><p>${P.text}</p><ul class="rasp">${P.raspunsuri.map(t => `<li>${t}</li>`).join('')}</ul><form class="cap" id="cap"><label>${P.camp}<input id="t" autocomplete="off" maxlength="120" required></label><button class="btn">${P.buton}</button></form><p class="mic" style="margin-top:12px">${P.sub}</p></div>${C}</div>`;
   legaturi();
-  if (inchisa) { if (acum) { setTimeout(SFX.pagina, 500); setTimeout(() => { SFX.clanc(); SFX.tictac(5); }, 1500); } $('#alt').onclick = () => { SFX.clic(); cutia(false); }; return; }
+  if (inchisa) { if (acum) { const c = $('.cutie'), r = c.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight - 70) c.scrollIntoView({ block: 'center', behavior: putinaMiscare ? 'auto' : 'smooth' }); SFX.pagina(); setTimeout(SFX.puf, 2150); setTimeout(() => { SFX.clanc(); SFX.tictac(5); }, 2500); } $('#alt').onclick = () => { SFX.clic(); cutia(false); }; return; }
   const c = $('#t'); c.value = S.cap; c.oninput = () => { S.cap = c.value; salveaza(); };
-  $('#cap').onsubmit = e => { e.preventDefault(); const t = S.cap.trim(); if (!t) return; c.blur(); S.ghiciri.push({ t, cand: new Date().toISOString() }); umple('dece', t); S.cap = ''; salveaza(); trimite(); cutia(true, true); setTimeout(stampileaza, 1900); };
+  $('#cap').onsubmit = e => { e.preventDefault(); const t = S.cap.trim(); if (!t) return; c.blur(); S.ghiciri.push({ t, cand: new Date().toISOString() }); umple('dece', t); S.cap = ''; salveaza(); trimite(); cutia(true, true); setTimeout(stampileaza, 3400); };
 }
 
 /* ---------- pornirea ---------- */

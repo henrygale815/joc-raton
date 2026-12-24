@@ -15,7 +15,7 @@ function roataSvg() {
   return `<svg class="wheel turn" id="w" viewBox="-305 -305 610 610" role="group" aria-label="Roata cifrului" tabindex="0"><defs><radialGradient id="umbraN"><stop offset=".6" stop-color="#2b1808" stop-opacity=".5"/><stop offset="1" stop-color="#2b1808" stop-opacity="0"/></radialGradient></defs>
     ${poza('roata-maro.webp', 303.2)}${linii(230, 285, 'rgba(255,240,205,.28)')}<path id="hot" fill="#ffd34d"/><g class="lmaro">${litere(257, 34, '#fff4d6')}</g>
     <g id="mic">${poza('roata-alb.webp', 226.9)}${linii(161, 210, '#d3c096')}</g><path id="cald" fill="#ffd34d"/><g id="mic2">${litere(186, 34, '#2b2118')}</g>
-    <circle r="96" cy="5" fill="url(#umbraN)"/>${poza('roata-nod.webp', 78.1)}<g class="nod"><text y="-26" font-size="19">${G.roata.cheia}</text><text y="38" font-size="66" id="nr">0</text></g></svg>`;
+    <circle r="96" cy="5" fill="url(#umbraN)"/>${poza('roata-nod.webp', 78.1)}<g class="nod"><text y="31" font-size="82" id="nr">0</text></g></svg>`;
 }
 
 /* o: { s: starea, parola, cheie, titlu, poza, pas1, buton, nu, indicii, reusit, gresit } */
@@ -26,7 +26,7 @@ function cifru(L, o) {
   const plin = () => Array.from({ length: N }, (_, i) => s.cod[i]).every(Boolean);
   const tinta = () => { if (ales != null) return ales; const i = Array.from({ length: N }, (_, j) => s.cod[j]).findIndex(c => !c); return i < 0 ? null : i; };
   L.innerHTML = `<div class="cifru"><h1>${o.titlu}</h1><ol class="pasi-r"><li>${o.pas1}</li><li>${T.pas2}</li><li>${T.pas3}</li></ol>
-    <div class="cf-st">${o.poza}<div class="casute" id="cs"></div><div class="msg" id="cm" aria-live="polite"></div><div class="row"><button class="btn" id="cok">${o.buton}</button><button class="hint" id="cst">${T.sterge}</button><button class="hint" id="cti">${G.indiciu}</button></div>${DEMO ? `<button class="btn demo mica" id="cde">Machetă: completează ${incurca(o.parola, o.cheie)}, cheia ${o.cheie}</button>` : ''}</div>
+    <div class="cf-st">${o.poza}<div class="casute" id="cs"></div><div class="msg" id="cm" aria-live="polite"></div><div class="row"><button class="btn" id="cok">${o.buton}</button><button class="hint" id="cst">${T.sterge}</button><button class="hint" id="cti">${G.indiciu}</button></div>${DEMO ? `<button class="btn demo mica" id="cde">Machetă: pe biletul primit era scris ${incurca(o.parola, o.cheie)}, cheia ${o.cheie}</button>` : ''}</div>
     <div class="cf-dr"><button class="sag st" aria-label="${T.stanga}">←</button>${roataSvg()}<button class="sag dr" aria-label="${T.dreapta}">→</button></div></div>`;
   const w = $('#w'), pasii = $$('.pasi-r li');
   const arataPasul = () => { const p = plin() ? 2 : s.cod.some(Boolean) || Math.round(s.rot) % NL ? 1 : 0; pasii.forEach((e, i) => e.classList.toggle('acum', i === p)); };

@@ -14,7 +14,7 @@ const CHEIE = 'gazeta-nr1-d';
 const nou = () => ({ ecran: DEMO ? 'acasa' : 'poarta', p: 1, g: {}, semnT: 0, cio: 0, stampile: [],
   poarta: { rot: 0, cod: [], gres: 0, tip: 0, deschis: 0 }, cel: { ind: {}, rap: {}, tip: '', scris: 0, iar: 0, intrat: 0 },
   ce: { pas: 1, gasite: [], puse: [], nu: [], tip: 0, x: 38, y: 68 }, anunturi: [], cand: { ord: [3, 4, 0, 1, 2], pas: 1, tip: 0, rau: 0 }, hot: [],
-  tiparnita: { pas: 'cere', rot: 0, cod: [], gres: 0, tip: 0, titlu: -1 }, cap: '', ghiciri: [], note: false });
+  tiparnita: { pas: 'cere', rot: 0, cod: [], gres: 0, tip: 0, titlu: -1 }, palarie: 0, cap: '', ghiciri: [], note: false });
 let S = nou();
 const salveaza = () => { try { localStorage.setItem(CHEIE, JSON.stringify(S)); } catch (e) {} };
 const reia = () => { try { return JSON.parse(localStorage.getItem(CHEIE)); } catch (e) { return null; } };
@@ -33,7 +33,7 @@ const eticheta = k => tiparit() ? G.tiparit : gata(k) ? G.bun : G.deTerminat;
 /* misiunea unei pagini stă mereu sus, deasupra locului în care se lucrează: capul lui Tenneșșee, eticheta și instrucțiunea */
 const misiune = (t, k = ORDINE[S.p], c = '') => {
   const b = gata(k), n = Math.min(ULTIMA, PAG[k] + 1);
-  return `<div class="mis ${b ? 'bun' : ''} ${c}" id="mis">${img('tennessee-cap.webp', 'Tenneșșee')}<div><b class="et ${b ? 'bun' : ''}">${eticheta(k)}</b><p id="mist" aria-live="polite">${cuPagini(t)}</p></div>${b ? `<button class="btn mica" data-go="${n}">${G.urm.replace('{n}', n)}</button>` : ''}</div>`;
+  return `<div class="mis ${b ? 'bun' : ''} ${c}" id="mis">${img('tennessee-cap.webp', 'Tenneșșee')}<div><b class="et ${b ? 'bun' : ''}">${eticheta(k)}</b><p id="mist" aria-live="polite">${cuPagini(t)}</p></div>${b && n !== S.p ? `<button class="btn mica" data-go="${n}">${G.urm.replace('{n}', n)}</button>` : ''}</div>`;
 };
 /* un text care se schimbă clipește o dată și rămâne scris cu cerneală proaspătă */
 const schimba = (el, t) => { if (!el) return; el.innerHTML = t; el.classList.remove('nou-t'); void el.offsetWidth; if (t) el.classList.add('nou-t'); };
@@ -81,9 +81,12 @@ const SFX = {
   tictac: n => { for (let i = 0; i < (n || 6); i++) tone(i % 2 ? 1500 : 2300, .035, 'square', .06, i * .42); },
   gong: () => { tone(392, 1.1, 'sine', .2); tone(784, .8, 'sine', .08); }, puf: () => noise(.2, .4, 900),
   clinc: () => { tone(2093, .5, 'sine', .14); tone(3136, .35, 'sine', .06, .03); },
+  declic: () => { noise(.03, .5, 3200); noise(.05, .4, 1500, .07); tone(2600, .5, 'sine', .03, .1, 4200); },
   tuse: () => { noise(.12, .5, 700); noise(.16, .5, 500, .22); },
   buf: () => { noise(.3, .7, 260); tone(64, .3, 'sine', .5); },
   tipar: () => { for (let i = 0; i < 9; i++) { noise(.09, .4, 900, i * .42); tone(130, .12, 'square', .08, i * .42 + .1); noise(.14, .14, 3600, i * .42 + .2); } },
+  /* o foaie: apasă tiparnița, foaia iese, apoi cade pe teanc */
+  apasa: d => { noise(.09, .45, 900, d); tone(128, .13, 'square', .08, d + .08); tone(84, .16, 'sine', .22, d + .02); noise(.18, .15, 3600, d + .16); }, cade: d => { noise(.07, .3, 1500, d); noise(.12, .22, 420, d + .02); },
   sst: () => noise(1, .22, 7000, 0, 1),
   fuga: () => { for (let i = 0; i < 11; i++) { noise(.05, .26, 1100, i * .13); tone(i % 2 ? 170 : 140, .05, 'triangle', .16, i * .13); } },
   clopot: () => [0, .9].forEach(d => { tone(1318, 1.6, 'sine', .035, d); tone(2637, 1, 'sine', .014, d); }),
@@ -267,7 +270,7 @@ const ECRANE = {
   /* ziarul e o ciornă: aici află David ce are de făcut */
   ciorna(L) {
     const T = G.ciorna, et = { lucru: `<i class="et">${G.deTerminat}</i>.`, bun: `<i class="et bun">${G.bun}</i>.` };
-    L.innerHTML = `<div class="ecran cior-e"><h1>${T.titlu}</h1><div class="cior">${img('ciorna.jpg', 'Redacția. Paginile ziarului stau la uscat pe o sfoară. Tenneșșee arată spre ele, Archer stă cu aparatul la gât, iar David 2 se uită cu lupa.')}<b class="tu">${T.tu}</b></div>
+    L.innerHTML = `<div class="ecran cior-e"><h1>${T.titlu}</h1><div class="cior">${img('ciorna.jpg', 'Redacția. Paginile ziarului stau la uscat pe o sfoară. Tenneșșee arată spre ele, Archer stă cu aparatul la gât, iar David 2 se uită cu lupa.')}${T.nume.map((n, i) => `<b class="tu tu-${i}">${n}</b>`).join('')}</div>
       <div class="ciotx">${T.text.map(t => `<p>${t.replace(/\{(\w+)\}/g, (_, k) => et[k])}</p>`).join('')}</div><div class="row ciob"><p class="mic">${T.legenda}</p><button class="btn pulse2" id="m">${T.buton}</button></div></div>`;
     SFX.pagina(); $('#m').onclick = e => { e.currentTarget.disabled = true; S.cio = 1; salveaza(); SFX.bravo(); zboaraZiarul(L, () => ecran('ziar', 1)); };
   },
