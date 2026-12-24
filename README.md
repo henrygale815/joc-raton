@@ -78,6 +78,9 @@ Scrisoarea se scrie de mână. `hartie-labute.pdf` e o foaie albă A4 cu urme de
 - `voucher.pdf`: 3 vouchere de 180×85 mm pe o foaie A4 (nr. 001–003), ca un bilet cu cotor. Premiul se scrie de mână pe liniile de la „ÎȚI DĂ DREPTUL LA:”, plus „Valabil până la” și semnătura. P.S.: „Pot să vin și eu? — M.” Împăturit în două are 90×85 mm, pentru lock box.
 - Se regenerează cu `node acte/genereaza.js`.
 
+## Camera 2 (`camera2-7kq4x/`)
+Pagina la care duce codul QR de Crăciun: un buton mare care pornește o filmare scurtă cu Mișșișșippi. Filmarea (`film.bin`) e criptată cu AES-GCM. Cheia nu e în depozit: vine numai din codul QR, după `#` în adresă, iar browserul nu o trimite la server. Fără cod, pagina spune doar că filmarea e secretă.
+
 ## Gazeta Mișșișșippi (`gazeta/`)
 Continuarea jocului, pe un an: un ziar secret pe iPad, cu câte un număr pe 7 ale fiecărei luni, până la ediția specială din 7 noiembrie 2027. Redactor-șef e Tenneșșee, iar David e corespondent special. Adresa: https://henrygale815.github.io/joc-raton/gazeta/ (pe iPad: Partajează → „Adaugă pe ecranul principal”; iconița e fața lui Tenneșșee).
 - **Chioșcul** (pagina de start): numerele apărute, fiecare închis cu o parolă care vine în plicul scris de mână; Carnetul detectivului (codurile, ghindele, gradul); Tabla anchetei (indiciile adunate).
