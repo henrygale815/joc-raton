@@ -77,3 +77,6 @@ Scrisoarea se scrie de mână. `hartie-labute.pdf` e o foaie albă A4 cu urme de
 - `diploma.pdf`: Diploma de detectiv junior, A4 orizontal, cu sigiliu, loc pentru dată și semnătură și un P.S. de la M.
 - `voucher.pdf`: 3 vouchere de 180×85 mm pe o foaie A4 (nr. 001–003), ca un bilet cu cotor. Premiul se scrie de mână pe liniile de la „ÎȚI DĂ DREPTUL LA:”, plus „Valabil până la” și semnătura. P.S.: „Pot să vin și eu? — M.” Împăturit în două are 90×85 mm, pentru lock box.
 - Se regenerează cu `node acte/genereaza.js`.
+
+## Camera 2 (`camera2-7kq4x/`)
+Pagina la care duce codul QR de Crăciun: un buton mare care pornește o filmare scurtă cu Mișșișșippi. Filmarea (`film.bin`) e criptată cu AES-GCM. Cheia nu e în depozit: vine numai din codul QR, după `#` în adresă, iar browserul nu o trimite la server. Fără cod, pagina spune doar că filmarea e secretă.
