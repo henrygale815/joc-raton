@@ -81,14 +81,22 @@ const PAGINI = {
     const C = $$('.an'), poze = n => A.filter(a => a[1] === n).map(a => img(`p4-${a[0]}.png`)).join('');
     /* tăietura: o foaie mare peste anunțuri, cu povestea de după */
     const taietura = (n, dupa) => {
-      $('.taietura')?.remove(); document.body.insertAdjacentHTML('beforeend', `<div class="taietura t${n}" role="dialog" aria-modal="true"><div><i class="et ${n ? 'bun' : ''}">${n ? P.dupa : P.ramasTitlu}</i><div class="tp">${poze(n)}</div>${n === 2 ? `<div class="iglu-g" id="igl"><b>${P.iglu.intreb}</b>${P.iglu.variante.map(([t], i) => `<button data-u="${i}">${t}${i < 2 ? '?' : '??'}</button>`).join('')}<i id="igm" aria-live="polite"></i></div>` : ''}<p>${n ? P.impreuna[n].replace('{iglu}', `<span class="iglu-c" id="igc"></span>`) : P.ramas}</p><button class="btn" id="tin">${P.inchide}</button></div></div>`);
-      const D = $('.taietura'), inchide = () => { D.remove(); SFX.pagina(); dupa?.(); }; $('#tin').onclick = inchide; $('#tin').focus(); D.onclick = e => { if (e.target === D) inchide(); }; D.onkeydown = e => { if (e.key === 'Escape') inchide(); };
-      /* cum se scrie: greșelile rămân tăiate, varianta bună intră în text */
-      const B = $$('#igl [data-u]'), bun = () => { $('#igl').classList.add('gata'); B[1].textContent = P.iglu.variante[1][0]; B[1].classList.add('da'); $('#igc').textContent = P.iglu.variante[1][0]; $('#igc').classList.add('pus'); $('#igm').textContent = P.iglu.variante[1][1]; };
-      if (B.length && S.iglu) bun(); else B.forEach((b, i) => { b.onclick = () => {
-        if (S.iglu || b.classList.contains('nu')) return; if (i === 1) { S.iglu = 1; salveaza(); SFX.bravo(); bun(); return; }
-        SFX.gresit(); b.classList.add('nu'); scutura(b); schimba($('#igm'), P.iglu.variante[i][1]);
-      }; });
+      $('.taietura')?.remove(); document.body.insertAdjacentHTML('beforeend', `<div class="taietura t${n}" role="dialog" aria-modal="true"><div><i class="et ${n ? 'bun' : ''}">${n ? P.dupa : P.ramasTitlu}</i><div class="tp">${poze(n)}</div><p>${n ? P.impreuna[n].replace('{iglu}', '<span class="cor" id="cor"></span>').replace('{variante}', '</p><div class="cor-v" id="corv"></div><p>') : P.ramas}</p><button class="btn" id="tin">${P.inchide}</button></div></div>`);
+      const D = $('.taietura'), inchide = () => { D.remove(); SFX.pagina(); dupa?.(); }; $('#tin').onclick = inchide; D.tabIndex = -1; D.focus(); D.onclick = e => { if (e.target === D) inchide(); }; D.onkeydown = e => { if (e.key === 'Escape') inchide(); };
+      /* „iglul” e tăiat în text, iar redacția a scris de mână patru variante; cele greșite se taie și ele, cea bună intră în text */
+      const I = P.iglu, maz = '<svg viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path class="maz" vector-effect="non-scaling-stroke" d="M1 18L22 8L17 23L42 7L37 24L62 6L58 24L82 7L79 21L99 11"/></svg>';
+      const corecteaza = () => {
+        const C = $('#cor'), V = $('#corv'); if (!C) return;
+        C.innerHTML = `<button class="taiat" id="tai" aria-label="${I.gresit}, tăiat">${I.gresit}${maz}</button>${S.iglu ? `<b class="bun-c">${I.bun}</b>` : ''}`;
+        V.innerHTML = (S.iglu ? '' : I.variante.map(([t], i) => `<button data-u="${i}">${t}${t.length > 8 ? '??' : '?'}</button>`).join('')) + `<i id="igm" aria-live="polite">${S.iglu ? I.da : ''}</i>`;
+        $('#tai').onclick = () => { if (S.iglu) return; SFX.clic(); schimba($('#igm'), I.scurt); };
+        $$('[data-u]', V).forEach(b => { b.onclick = () => {
+          if (b.classList.contains('nu')) return; const [t, z] = I.variante[+b.dataset.u];
+          if (t === I.bun) { S.iglu = 1; salveaza(); SFX.bravo(); corecteaza(); return; }
+          SFX.gresit(); b.classList.add('nu'); b.insertAdjacentHTML('beforeend', maz); scutura(b); schimba($('#igm'), z);
+        }; });
+      };
+      corecteaza();
     };
     const singur = () => { if (S.p !== PAG.anunturi || S.ecran !== 'ziar') return; SFX.stampila(); $('.an.singur')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); setTimeout(() => { if (S.p === PAG.anunturi && S.ecran === 'ziar') taietura(0, stampileaza); }, 1500); };
     C.forEach((b, i) => { b.onclick = () => {
@@ -267,12 +275,12 @@ const TIPAR = {
   /* parola e pe hârtie, pe spatele paginii 2 */
   foaia() {
     const P = G.tiparnita, H = G.hartii.spate;
-    $('#scene').innerHTML = `${cap(P.ai, P.ai2)}<div class="foaia-10"><div class="hart f3 intors"><p class="tt3">${H[0]}</p><ol>${H[1].map((t, i) => `<li class="${i === 3 ? 'aici' : 'sters'}">${i === 3 ? t : '~ ~ ~ ~ ~ ~'}</li>`).join('')}</ol><p class="cod">? ? ? ? ? ? ?</p></div><button class="btn pulse2" id="m">${P.aiButon}</button></div>`;
+    $('#scene').innerHTML = `${cap(P.ai, P.ai2)}<div class="foaia-10">${biletul(H, true)}<button class="btn pulse2" id="m">${P.aiButon}</button></div>`;
     $('#m').onclick = () => { SFX.pagina(); pasulT('roata'); };
   },
   roata() {
     const P = G.tiparnita;
-    cifru($('#scene'), { s: S.tiparnita, parola: P.parola, cheie: P.cheie, titlu: P.titluR, poza: masina(''), sfat: P.sfat, buton: P.buton, indicii: P.indicii, gresit: () => { SFX.tuse(); zice9(P.nu); }, reusit: () => { setTimeout(() => { if (S.p === PAG.tiparnita && S.ecran === 'ziar') pasulT('deschis'); }, 700); } });
+    cifru($('#scene'), { s: S.tiparnita, parola: P.parola, cheie: P.cheie, titlu: P.titluR, poza: masina(''), sfat: P.sfat, buton: P.buton, indicii: P.indicii, intai: P.intai, gresit: () => { SFX.tuse(); scutura($('.cifru .masina')); }, reusit: () => { setTimeout(() => { if (S.p === PAG.tiparnita && S.ecran === 'ziar') pasulT('deschis'); }, 700); } });
   },
   deschis() {
     const P = G.tiparnita; SFX.bravo();
@@ -348,7 +356,6 @@ const TIPAR = {
     }
   },
 };
-const zice9 = t => { const m = $('.cifru .masina'); if (m) scutura(m); };
 
 /* ziarul terminat: din clipa în care e tipărit, el e prima pagină */
 function editia() {

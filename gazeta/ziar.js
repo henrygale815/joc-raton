@@ -14,7 +14,7 @@ const CHEIE = 'gazeta-nr1-d';
 const nou = () => ({ ecran: DEMO ? 'acasa' : 'poarta', p: 1, g: {}, semnT: 0, cio: 0, stampile: [], citite: [], terminat: 0, din: '', iglu: 0,
   poarta: { rot: 0, cod: [], gres: 0, tip: 0, deschis: 0 }, cel: { ind: {}, rap: {}, tip: '', scris: 0, iar: 0, intrat: 0, intr: [], pazn: [], gad: [] },
   ce: { pas: 1, gasite: [], puse: [], nu: [], tip: 0, luna: 0, x: 53.5, y: 24 }, anunturi: [], cand: { ord: [3, 4, 0, 1, 2], pas: 1, tip: 0, rau: 0 }, hot: [],
-  tiparnita: { pas: 'cere', rot: 0, cod: [], gres: 0, tip: 0, titlu: -1 }, palarie: 0, cap: '', ghiciri: [], note: false });
+  tiparnita: { pas: 'cere', cheieOk: 0, rot: 0, cod: [], gres: 0, tip: 0, titlu: -1 }, palarie: 0, cap: '', ghiciri: [], note: false });
 let S = nou();
 const salveaza = () => { try { localStorage.setItem(CHEIE, JSON.stringify(S)); } catch (e) {} };
 const reia = () => { try { return JSON.parse(localStorage.getItem(CHEIE)); } catch (e) { return null; } };
@@ -258,6 +258,12 @@ const GHINDA_SVG = `<svg viewBox="-150 -170 300 350" role="button" tabindex="0" 
 /* ---------- ce scrii de mână: cheia cu număr ---------- */
 const cheita = n => `<svg class="cheita" viewBox="0 0 190 86" role="img" aria-label="O cheie desenată, cu numărul ${n}"><g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><circle cx="44" cy="43" r="35"/><path d="M79 43H178M146 43V66M168 43V62"/></g><text x="44" y="${n > 9 ? 58 : 60}" text-anchor="middle" font-size="${n > 9 ? 42 : 48}" fill="currentColor">${n}</text></svg>`;
 
+/* biletul ratonului: întreg în machetă, cu literele șterse în joc (parola și cheia sunt numai pe foaia adevărată). În semnătură, R-urile au virgulițele rămase de la Ș */
+const biletul = (B, sters) => {
+  const cod = (t, k) => sters ? [...t].map(() => '?').join(' ') : [...t].map((c, i) => { const n = incurca(c, k); return c === 'Ș' && n === 'R' ? '<span class="virg">R</span>' : n; }).join('');
+  return `<div class="hart f3 bil-r ${sters ? 'intors' : ''}"><p class="tt3">${B.titlu}</p><p>${B.catre}</p><p class="${sters ? 'sters' : ''}">${B.lista.map(t => `<span class="nb">${sters ? '~ ~ ~ ~' : t}</span>`).join(' &nbsp; ')}</p><p>${B.parola}</p><p class="cod">${cod(G.tiparnita.parola, G.tiparnita.cheie)}</p><p>${B.cheie}</p><p class="cod">${cod(B.numar, B.mutat)}</p>${sters ? '' : `<p>${B.jos}</p>`}<p class="semn-r">${cod(B.semnat, B.mutat)}</p></div>`;
+};
+
 /* ---------- meniul: de oriunde, înapoi la orice a trecut deja ---------- */
 const butonMeniu = (c = '') => S.terminat ? `<button class="meniul la-cuprins ${c}">← ${G.meniu.cuprins}</button>` : `<button class="meniul ${c}" aria-label="${G.meniu.buton}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>`;
 const laMeniu = () => { SFX.pagina(); if (S.ecran !== 'meniu') S.din = S.ecran; ecran('meniu'); };
@@ -277,7 +283,7 @@ const ECRANE = {
     L.innerHTML = `<div class="ecran"><h1>${H.titlu}</h1><p class="mic" style="margin:0 0 14px">Foile le scrii tu, de mână. David nu vede ecranul ăsta: la el, jocul începe la poarta închisorii.</p><div class="hartii">
       <div><span class="unde">1. Cutia poștală</span><div class="hart">${s.slice(0, 4).map(p).join('')}<div class="qr">codul QR<br>cu filmul</div>${p(s[5])}<div class="josh"><span>${s[6]}</span><span class="chz">${cheita(G.poarta.cheie)}<small>${H.cheia}</small></span></div></div></div>
       <div><span class="unde">2. Foaia din brad, pe față</span><div class="hart f2">${p(H.fata[0])}${p(H.fata[1])}${p(H.fata[2])}<p class="cod">${incurca(G.poarta.parola, G.poarta.cheie)}</p>${p(H.fata[3])}</div></div>
-      <div><span class="unde">Aceeași foaie, pe spate</span><div class="hart f3"><p class="tt3">${H.spate[0]}</p><ol>${H.spate[1].map(t => `<li>${t}</li>`).join('')}</ol><p class="cod">${incurca(G.tiparnita.parola, G.tiparnita.cheie)}</p><p class="chz2">${cheita(G.tiparnita.cheie)}</p>${p(H.spate[2])}<p style="text-align:right">${H.spate[3]}</p></div></div></div>
+      <div><span class="unde">Aceeași foaie, pe spate</span>${biletul(H.spate)}</div></div>
       <div class="row" style="justify-content:center;margin-top:16px"><button class="btn" id="m">Ia iPad-ul: poarta închisorii</button></div></div>`;
     $('#m').onclick = () => { SFX.clic(); S.poarta = nou().poarta; ecran('poarta'); };
   },
@@ -381,7 +387,7 @@ const ECRANE = {
     /* lanterna; dacă nu-l găsește, ratonul mai zgârie o dată */
     const aprinde = () => {
       SFX.declic(); $('#bz').classList.remove('stinsa'); zice(T.lanterna); const iar = () => { t0 = setTimeout(() => { if (vazut || !N.isConnected) return; SFX.gheare(); setTimeout(() => { if (!vazut && N.isConnected) SFX.chicot(.3); }, 3600); iar(); }, 12000); }; iar();
-      const misca = e => { const b = N.getBoundingClientRect(), x = (e.clientX - b.x) / b.width, y = (e.clientY - b.y) / b.height; N.style.setProperty('--x', x * 100 + '%'); N.style.setProperty('--y', y * 100 + '%'); if (!vazut && Math.hypot((x - .593) * 1.6, y - .3) < .16) prins(); };
+      const misca = e => { const b = N.getBoundingClientRect(), x = (e.clientX - b.x) / b.width, y = (e.clientY - b.y) / b.height; N.style.setProperty('--x', x * 100 + '%'); N.style.setProperty('--y', y * 100 + '%'); if (!vazut && Math.hypot((x - .593) * 1.6, y - .3) < .16) prins();  else if (e.type === 'pointerdown' && !vazut && Math.abs(x - .524) < .075 && y > .5 && y < .86) { SFX.clic(); zice(T.archer); } };
       N.onpointerdown = N.onpointermove = misca;
     };
     /* prins în lumină: „Șșșș!”, își scoate căciula, se lasă sub pervaz, fuge prin fața geamului, apoi rămâne numai ninsoarea */

@@ -22,23 +22,22 @@ const G = {
       '(QR-ul)', 'Tenneșșee, redactor-șef (treaz)', 'Pagina 1 din 2'],
     cheia: 'Păstrează cheia, îți trebuie!',
     fata: ['Pagina 2 din 2', 'Domnule detectiv, mergi repede la închisoare! Cineva a tăiat gratiile de la celula lui Mișșișșippi, dar paznicul jură că ratonul e tot înăuntru.', 'Paznicul te lasă să intri numai dacă știi parola:', 'Am încurcat literele, ca să n-o citească hoții. Le descurci cu roata de pe iPad. Cheia e pe pagina 1.'],
-    spate: ['OPERAȚIUNEA T', ['Tort ✓', 'Haine de Moș ✓', 'Ceas ✓', 'Parolă nouă la tiparniță ✓'], 'Ascund foaia aici. În brad n-o caută nimeni!', 'M.'],
+    /* biletul ratonului, scris pe spatele paginii 2. Semnătura și cheia sunt mutate cu două litere înapoi (mutat); parola e încurcată cu cheia (G.tiparnita) */
+    spate: { titlu: 'OPERAȚIUNEA T', catre: 'Dragi Mișși și Șșippi,', lista: ['Tort ✓', 'Haine de Moș ✓', 'Ceas ✓'], parola: 'Am schimbat parola de la tiparniță! Acum e:', cheie: 'Cheia ei e:', numar: 'DOUĂZECI', jos: 'Las biletul aici. În brad nu-l caută nimeni!', semnat: 'MIȘȘIȘȘIPPI', mutat: -2 },
   },
 
   /* ---------- ROATA CIFRULUI: aceeași la poarta închisorii și la tiparniță ---------- */
   roata: {
-    /* ce spune Tenneșșee sus, pe rând: întâi unde e cheia (la poartă și la tiparniță, „sfat”), apoi asta */
-    pas2: 'Acum apasă, pe <b class="maro">cercul maro</b>, literele parolei din scrisoare. Pe rând.',
-    pas3: 'Vrei să corectezi? Apasă pe litera greșită, apoi pe cea bună.',
-    plin: 'Căsuțele sunt pline. Vrei să corectezi? Apasă întâi pe litera greșită.', schimb: 'Acum apasă litera bună, pe cercul maro.',
-    cheieRea: 'Hm. Nu se poate citi nimic. Uită-te la mijlocul roții: e cheia cea bună?', litereRele: 'Cheia e bună! Dar o literă s-a încurcat. Compară literele mici cu cele din scrisoare.', alb: 'Literele din scrisoare sunt pe cercul maro. Caută-le acolo.', goale: 'Mai sunt căsuțe goale. Le umpli atingând litere pe cercul maro.', sterge: 'Șterge tot', stanga: 'O literă la stânga', dreapta: 'O literă la dreapta' },
+    /* Tenneșșee spune tot timpul unde e cheia („sfat”, la poartă și la tiparniță). Observațiile astea apar numai când face David ceva, și pleacă la următoarea mișcare */
+    plin: 'Căsuțele sunt pline. Dacă ai greșit o literă, atinge-o întâi pe ea.', schimb: 'Ce literă vine în locul ei?',
+    cheieRea: 'Hm. Nu se poate citi nimic. Oare asta e cheia?', litereRele: 'Cheia e bună! Dar o literă s-a încurcat. Compară literele mici cu cele de pe foaie.', alb: 'Acelea sunt literele adevărate. Cele încurcate, de pe foaie, sunt pe marginea roții.', goale: 'Parola nu e întreagă! Literele ei sunt pe marginea roții.', sterge: 'Șterge o literă', stanga: 'O literă la stânga', dreapta: 'O literă la dreapta' },
 
   /* ---------- PRIMUL ECRAN: paznicul cere parola ---------- */
   poarta: { titlu: 'Închisoarea din pădure', parola: 'NU DORM', cheie: 23,
     somn: 'Zzz... Stai! Parola? Zzz...',
     sfat: 'Am încurcat literele parolei, ca să n-o citească hoții. Roata le descurcă, dar numai cu o cheie. E pe <b>prima pagină a scrisorii</b> pe care ți-am trimis-o.',
     buton: 'Spune-i parola', nu: ['Zzz... Nu asta... Zzz...', 'Zzz... Mai încearcă... Zzz...'],
-    indicii: ['Cheia e jos, pe pagina 1 a scrisorii. Ce număr scrie pe ea? Învârte roata până îl vezi la mijloc.', 'La mijlocul roții trebuie să scrie 23.', 'Prima literă din parolă e G. Lipită de ea, pe cercul alb, e N.'],
+    indicii: ['Pe cheia din scrisoare scrie un număr. Unde mai vezi un număr aici?', 'La mijlocul roții trebuie să scrie 23.', 'Prima literă din parolă e G. Lipită de ea, pe cercul alb, trebuie să fie N.'],
     sare: 'NICI EU! Nici eu nu dorm!', treci: 'Parola e bună. Poftiți, domnule detectiv! Vă duc la celulă.', maiDeparte: 'Mai departe', intra: 'Intră în închisoare' },
 
   celula: {
@@ -181,16 +180,16 @@ const G = {
     titlu2: 'La ce i-au folosit hoțului?', mis2: 'Atinge lucrurile, unul câte unul, ca să îmbraci hoțul cu ele. Ce costum iese?',
     lucruri: [['patura', 'pătura roșie', 'Pătura se face haină.'], ['caciula', 'căciula roșie', 'Căciula merge pe cap.'], ['vata', 'vata de urechi', 'Vata se face barbă!'], ['curea', 'cureaua', 'Cureaua strânge haina.'], ['sac', 'sacul de ghinde', 'Sacul merge în spate.'], ['clopotel', 'clopoțelul de la ușă', 'Clinc! Clopoțelul, în mână.'], ['ceas', 'ceasul', 'Ceasul? Nu se potrivește nicăieri. Moșul n-are ceas.']],
     gata2: 'E îmbrăcat ca Moș Crăciun! Dar oare cine e?', buton2: 'Ghicește cine e',
-    titlu3: 'CINE e în costum?', mis3: 'Ai o dovadă la tine! Pe spatele paginii 2 a scrisorii, hoțul a semnat cu o literă. Uită-te la ea, apoi atinge hoțul.',
-    suspecti: [['copii', 'Mișși și Șșippi', 'Și Mișși începe cu M! Dar ei erau la închisoare, unul peste altul. I-ai prins chiar tu!'], ['tenn', 'Tenneșșee', '„Eu?! Să-mi fur singur ghindele? Și eu semnez cu T, nu cu M!”'], ['el', 'Mișșișșippi', ''], ['mos', 'Moș Crăciun', 'Și el începe cu M! Dar Moșul are hainele lui. N-are nevoie de pătura nimănui.']],
-    final: '„MIȘȘIȘȘIPPI!”, strigă Tenneșșee. „Și e îmbrăcat în pătura MEA!”', dovada: 'Dovada o aveai deja: pe spatele paginii 2 a scrisorii, ratonul a bifat singur „Haine de Moș” și „Ceas”. Apoi a și semnat: „M.”',
+    titlu3: 'CINE e în costum?', mis3: 'Ai o dovadă la tine! Pe spatele paginii 2 a scrisorii e biletul hoțului. L-a semnat, dar și-a încurcat literele. <b>Al cui nume are tot atâtea litere?</b>',
+    suspecti: [['copii', 'Mișși și Șșippi', 'Biletul e scris pentru ei, nu de ei. Și erau la închisoare, unul peste altul. I-ai prins chiar tu!'], ['tenn', 'Tenneșșee', '„Eu?! Să-mi fur singur ghindele? Și numele meu are numai nouă litere! Le-am numărat de două ori.”'], ['el', 'Mișșișșippi', ''], ['mos', 'Moș Crăciun', 'Moș Crăciun semnează cu două cuvinte, iar în bilet e unul singur. Și are hainele lui, n-are nevoie de pătura nimănui.']],
+    final: '„MIȘȘIȘȘIPPI!”, strigă Tenneșșee. „Și e îmbrăcat în pătura MEA!”', dovada: 'Dovada o aveai deja: semnătura de pe bilet are unsprezece litere, exact ca MIȘȘIȘȘIPPI. Și tot acolo, ratonul a bifat singur „Haine de Moș” și „Ceas”.',
     ceas: '<b>La ce îi trebuie un ceas stricat?</b> Nu știe nimeni. Dar pe spatele lui era lipită parola tiparniței! Fără ea nu putem tipări ziarul.', 
     indicii: ['Uită-te pe raft, sub raft și deasupra ușii.', 'De pe fotoliu lipsește ceva roșu și cald. De pe jos, ceva plin cu ghinde.'] },
 
   operatiunea: { titlu: 'Ce este Operațiunea T?', mis: 'O anchetă de Tenneșșee, redactor-șef. Citește ce a descoperit, apoi pune-i ștampila.', gata: 'Bună de tipar! Dar ce înseamnă T nu știm nici acum.', bilet: 'Important: nu pierd biletul ăsta!', legenda: 'Biletul de pe nasul lui Tenneșșee',
     /* {semn} = [n-a găsit semnul de pe calendarul din celulă, l-a găsit] */
     text: ['Azi-dimineață m-am trezit cu un bilet lipit pe nas. Adică nu m-am trezit, fiindcă nu dormeam. Pe el scria <b>Operațiunea T</b>. Am vrut să mă gândesc la asta ronțăind o ghindă, dar sacul meu cu ghinde nu mai era!',
-      'Sub litere era desenată o ghindă care stă în picioare. {semn} Iar detectivul David a găsit în brad, pe spatele scrisorii mele, o listă cu Operațiunea T. Toate duc la același raton.',
+      'Sub litere era desenată o ghindă care stă în picioare. {semn} Iar detectivul David a găsit în brad, pe spatele scrisorii mele, încă un bilet despre Operațiunea T. Toate duc la același raton.',
       'Așa că am înțeles tot. Mișșișșippi pregătește Operațiunea T de mult, încă din închisoare. Un sac cu ghinde mi-a luat deja. Acum le vrea pe toate! Iar T vine, desigur, de la Tenneșșee. Operațiunea e despre mine.',
       'Archer zice că mai sunt și alte cuvinte cu T. I-am cerut un exemplu. A zis „miau”.',
       'Până aflăm mai multe, am ascuns ghindele cele noi. Sunt în papucul stâng. Să nu spuneți nimănui.'],
@@ -216,11 +215,12 @@ const G = {
     dupa: 'Ce s-a întâmplat după', inchide: 'Mai departe', gata: 'Toate perechile s-au găsit. Atinge un anunț ca să citești ce s-a întâmplat după.',
     impreuna: {
       1: 'Dragă ziarule, Trombi e acasă și miroase a flori și zice că a fost pe Lună, unde totul se învârte și plouă de jos în sus, și eu îl cred. Ina',
-      2: '<b>Contract semnat.</b> Broasca se mută în martie, exact când {iglu} devine piscină. Până atunci doarme, dar și-a trimis înainte cele trei valize. În prima sunt umbrele, în a doua ochelari de înot, iar a treia orăcăie. Pinguinul doarme cu perna pe cap.',
+      2: '<b>Contract semnat.</b> Broasca se mută în martie, exact când {iglu} devine piscină.{variante}Până atunci doarme, dar și-a trimis înainte cele trei valize. În prima sunt umbrele, în a doua ochelari de înot, iar a treia orăcăie. Pinguinul doarme cu perna pe cap.',
       3: '<b>Suntem în direct de la prima lecție!</b> E a treia zi, stimați ascultători, și iată-i, ajung la gard! Iepurele plânge de fericire! Țestoasa îi spune că până la gard a fost doar încălzirea!',
       4: 'A plecat pe mătură, cu spatele-nainte, și-a salutat doi brazi, ca un om cuminte.<br>E la Pol acum, la ger, și-i este bine, iar o vrăjitoare ronțăie ce i se cuvine.' },
-    /* gluma scrisă de mână, sus pe tăietura cu igluul: David alege cum se scrie. [varianta, ce zice Tenneșșee]; a doua e cea bună și intră în text */
-    iglu: { intreb: 'Cum se scrie corect?', variante: [['iglul', 'Prea scurt! Aici nu încape nici broasca, darmite valizele.'], ['igluul', 'Da! Cu doi de u: unul pentru pinguin, unul pentru broască.'], ['igluuuuul', 'Prea lung! Ăsta e un bloc de igluuri. Are și lift.']] },
+    /* corectura din povestea broaștei: cuvântul tăiat, ce se spune când e atins, variantele scrise de mână [varianta, ce zice Tenneșșee], cea bună și ce zice atunci */
+    iglu: { gresit: 'iglul', scurt: 'Prea scurt! Aici nu încape nici broasca, darmite valizele.', bun: 'igluul', da: 'Da! Cu doi de u: unul pentru pinguin, unul pentru broască.',
+      variante: [['igloul', 'Cu o? O, nu!'], ['iglooul', 'Ăsta e igluul unui englez. Broasca noastră nu știe engleză.'], ['igluul', ''], ['igluuuuul', 'Prea lung! Ăsta e un bloc de igluuri. Are și lift.']] },
     nu: ['Ăștia doi nu s-ar înțelege.', 'Hm. Ar ieși o poveste foarte scurtă.', 'Nu se caută unul pe altul. Mai citește o dată.'],
     ramasTitlu: 'Un anunț a rămas singur!', ramas: 'Cineva caută haine de Moș, cu loc pentru coadă, și plătește în gogoși. Nu i-a răspuns nimeni. Poate de aceea le-a furat. Bănuiești cine l-a dat?' },
 
@@ -269,13 +269,17 @@ const G = {
     inchis: 'Biletul e în cutie', inchis2: 'Cutia se deschide', cand: 'CÂNDVA', inchis3: 'în viitor. Tenneșșee a întrebat când exact. Cutia n-a răspuns.', alta: 'Mai am o idee', gata: 'Mulțumesc! Dacă mai ai o idee, o poți arunca și pe ea.' },
 
   /* ---------- ULTIMA PAGINĂ: parola, titlul, tiparul, ziarul gata, legitimația ---------- */
-  tiparnita: { parola: 'GOGOAȘĂ', cheie: 8,
+  tiparnita: { parola: 'GOGOAȘĂ', cheie: 20,
     titlu: 'Tiparnița', ceE: 'Asta e mașina care tipărește ziarul. Pornește numai când toate paginile sunt bune de tipar.', raman: ['Mai e o pagină de terminat:', 'Mai sunt {n} pagini de terminat:'],
     titlu2: 'Toate paginile sunt bune de tipar!', text: 'Putem tipări ziarul! Numai că tiparnița cere o parolă. Parola era lipită pe spatele ceasului, iar ceasul l-a furat Mișșișșippi. Și mai rău: ratonul a schimbat-o!',
     mis: 'Mișșișșippi uită tot, așa că își scrie parolele pe hârtii. <b>UNDE</b> a ascuns-o pe cea nouă? Tu l-ai văzut!', unde: [['Sub pernă', 'Sub pernă țin eu biscuiții. Am verificat. Nu mai sunt nici biscuiții.'], ['În bradul meu', ''], ['Într-un tort', 'În tort era pila. O pilă și o parolă nu încap împreună.']],
-    ai: 'Da! Și o ai deja!', ai2: 'E pe pagina 2 a scrisorii, cea găsită în brad. Întoarce foaia pe spate. Ce scrie sub lista ratonului?', aiButon: 'Am găsit parola',
-    titluR: 'Parola tiparniței', sfat: 'Ratonul m-a copiat! A încurcat și el literele, dar cu <b>altă cheie</b>. A desenat-o pe <b>spatele paginii 2 a scrisorii</b>, sub lista lui.', buton: 'Încearcă parola', nu: 'Tiparnița a tușit. Nu asta e parola.',
-    indicii: ['Parola și cheia sunt pe spatele paginii 2 a scrisorii, sub lista ratonului.', 'Pe cheia ratonului scrie 8. La mijlocul roții trebuie să scrie tot 8.', 'Prima literă e N. Lipită de ea, pe cercul alb, e G.'],
+    ai: 'Da! Și o ai deja!', ai2: 'E pe pagina 2 a scrisorii, cea găsită în brad. Întoarce foaia pe spate. Acolo e biletul ratonului.', aiButon: 'Am găsit biletul',
+    titluR: 'Parola tiparniței', sfat: 'Cheia se potrivește! Acum descurcă <b>parola din bilet</b>, ca la poarta închisorii.', buton: 'Încearcă!',
+    indicii: ['Parola are șapte litere. În bilet, e deasupra cheii.', 'Prima literă e X. Lipită de ea, pe cercul alb, e G.'],
+    /* întâi cheia: e un număr scris cu litere, mutate la fel ca semnătura */
+    intai: { titlu: 'Cheia tiparniței', sfat: 'Ratonul a pus altă parolă, cu altă cheie. Cheia e un <b>număr</b>. L-a scris în biletul de pe <b>spatele paginii 2 a scrisorii</b>, dar i-a încurcat literele, ca la semnătură!', buton: 'Încearcă!',
+      litere: 'Întâi cheia! Fără ea, căsuțele nu se deschid.', nu: ['Tiparnița a tușit. Nu asta e cheia.', 'Tiparnița a strănutat. Nici asta nu e.', 'Tiparnița s-a uitat urât. Mai încearcă.'],
+      indicii: ['Uită-te bine la semnătură. Cine își pune virgulițe la litere când se semnează?', 'Scrie numele lui sub semnătură, literă sub literă. Cu câte locuri s-a mutat fiecare?', 'Cu două! K e de fapt M, iar G e I. Pe marginea roții, literele stau la rând. Numără acolo.', 'Cheia începe cu D, O, U. Ce număr poate fi?'] },
     gogoasa: 'CLANC! S-a descuiat!', gogoasa2: '„GOGOAȘĂ?!”, strigă Tenneșșee și sare în papuci. „Cine își pune o gogoașă la parolă? Parola mea era mult mai bună. Era PAROLĂ.”', gogoasa3: 'Știrea despre hoț nu mai are nicio gaură. Mai lipsește doar titlul cel mare.', departe: 'Alege titlul',
     alege: 'Alege titlul cel mare', alege2: 'Tenneșșee a propus „TENNEȘȘEE N-A DORMIT”. Archer a închis ochii. Mai bine alegi tu.', titluri: ['MOȘ CRĂCIUN E NEVINOVAT!', 'HOȚUL AVEA COADĂ CU DUNGI!', 'DETECTIVUL DAVID ȘTIE TOT!'],
     gataTipar: 'Totul e gata!', gataTipar2: 'Zece pagini, un titlu și un motan adormit pe tiparniță. Mai trebuie doar să apeși.', tipar: 'Pornește tiparnița!', porneste: 'Tiparnița pornește...' },
@@ -301,7 +305,7 @@ const G = {
 
   /* ---------- FINALUL ---------- */
   final: { titlu: 'Noapte bună, redacție!', text: 'Tenneșșee și-a deschis și al doilea cadou de la Moș Crăciun. E o pernă. „La anul stau treaz sigur”, a declarat el. „O încerc doar un minut.”', snur: 'Trage de șnurul roșu și stinge lumina.',
-    aude: 'Ssst! Se aude ceva...', lanterna: 'Degetul tău e lanterna. Plimb-o prin cameră. Cine zgârie?', sst: 'ȘȘȘȘȘ!', gata: 'SFÂRȘIT', numar2: 'Ne vedem în numărul următor!', numar2b: 'Dacă nu adoarme Tenneșșee.', inapoi: 'Aprinde lumina la loc' },
+    aude: 'Ssst! Se aude ceva...', archer: 'Nu, nu Archer zgârie. Archer este un motan foarte cuminte.', lanterna: 'Degetul tău e lanterna. Plimb-o prin cameră. Cine zgârie?', sst: 'ȘȘȘȘȘ!', gata: 'SFÂRȘIT', numar2: 'Ne vedem în numărul următor!', numar2b: 'Dacă nu adoarme Tenneșșee.', inapoi: 'Aprinde lumina la loc' },
 
   /* ---------- MENIUL: de aici se recitește, se revede și se joacă din nou orice. După final, el e ultimul ecran. ---------- */
   meniu: { buton: 'Meniu', cuprins: 'Înapoi la cuprins', titlu: 'Unde mergem?', sub: 'Poți să te întorci oriunde ai mai fost.', titluFinal: 'Numărul 1 s-a terminat!', subFinal: 'Ne vedem în numărul următor. Până atunci, redacția rămâne deschisă: intră oriunde vrei.', inapoi: 'Înapoi unde eram',
