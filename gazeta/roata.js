@@ -18,16 +18,26 @@ function roataSvg() {
     <circle r="96" cy="5" fill="url(#umbraN)"/>${poza('roata-nod.webp', 78.1)}<g class="nod"><text y="31" font-size="82" id="nr">0</text></g></svg>`;
 }
 
-/* lacătul tiparniței: un capac de lemn peste toată roata și, pe el, un lacăt roșu cu două cifre. Amândouă în aceeași ramă cu roata, de 610 x 610. */
-const CAPAC = `<svg class="cap-l" viewBox="-305 -305 610 610" aria-hidden="true"><defs><clipPath id="cpc"><circle r="286"/></clipPath><radialGradient id="cpl" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#1a0d04" stop-opacity=".5"/></radialGradient></defs>
-  <circle r="304.500" fill="#8b6a2c"/><circle r="299" fill="#c9a24c"/><circle r="288" fill="#5a3a1c"/><g clip-path="url(#cpc)">${['#8a5a2e', '#7d4f27', '#94633a', '#845529', '#8f5e33', '#7a4c25', '#8a5a2e', '#7d4f27'].map((c, i) => `<rect x="${i * 80 - 320}" y="-290" width="78" height="580" fill="${c}"/><path d="M${i * 80 - 300} -290q9 150 -3 290t5 290M${i * 80 - 268} -290q-10 170 4 300t-6 280" fill="none" stroke="#5a3718" stroke-opacity=".45" stroke-width="2.500"/>`).join('')}
-  ${[-165, 125].map(y => `<rect x="-300" y="${y}" width="600" height="40" fill="#4c4f52"/><rect x="-300" y="${y}" width="600" height="7" fill="#75797c"/>${[-205, -70, 70, 205].map(x => `<circle cx="${x}" cy="${y + 20}" r="8" fill="#a5a9ab"/>`).join('')}`).join('')}</g><circle r="287" fill="url(#cpl)"/></svg>`;
-const LACATUL = `<svg viewBox="-305 -305 610 610" aria-hidden="true"><g class="toarta"><path d="M-66 -40V-92A66 66 0 0 1 66 -92V-40" fill="none" stroke="#2b2118" stroke-width="42"/><path d="M-66 -30V-92A66 66 0 0 1 66 -92V-30" fill="none" stroke="#8f9599" stroke-width="29"/><path d="M-73 -40V-92A73 73 0 0 1 -20 -160" fill="none" stroke="#d5dadd" stroke-width="7" stroke-linecap="round"/></g>
-  <rect x="-124" y="-48" width="248" height="212" rx="40" fill="#c5332a" stroke="#2b2118" stroke-width="7"/><path d="M-104 -10Q-100 -32 -70 -34H70" fill="none" stroke="#ee8177" stroke-width="9" stroke-linecap="round"/><path d="M-104 126Q-94 148 -66 149H66Q96 148 104 126" fill="none" stroke="#8e1d17" stroke-width="9" stroke-linecap="round"/>
-  ${[-48, 48].map((x, i) => `<g transform="translate(${x} 58)"><clipPath id="cif${i}"><rect x="-37" y="-43" width="74" height="86" rx="9"/></clipPath><rect x="-40" y="-46" width="80" height="92" rx="12" fill="#fffaf0" stroke="#2b2118" stroke-width="6"/><path d="M-37 -30H37M-37 30H37" stroke="#d9cdb0" stroke-width="3"/><g clip-path="url(#cif${i})"><text class="cifra" data-n="${i}" y="27" text-anchor="middle" font-size="76" fill="#2b2118"></text></g><path class="sg" d="M-19 -58L0 -80L19 -58ZM-19 58L0 80L19 58Z" fill="#ffd34d" stroke="#2b2118" stroke-width="5" stroke-linejoin="round"/></g>`).join('')}</svg>`;
+/* lacătul tiparniței, văzut de aproape: un cerc cât roata, în rama ei de 610 x 610. Pe sertar rămâne veriga; toarta și corpul sunt bucăți separate, ca să se poată deschide și cădea. Cifrele stau în cele două ferestre pictate goale. */
+const LACATUL = (() => {
+  const poza = (n, x, y, w, h) => `<image href="imagini/${n}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
+  const cifra = (x, i) => `<g transform="translate(${x} 45)"><clipPath id="cif${i}"><rect x="-32" y="-62" width="64" height="124" rx="10"/></clipPath><g clip-path="url(#cif${i})"><text class="cifra" data-n="${i}" y="31" text-anchor="middle" font-size="88" fill="#2b2118"></text></g><path class="sg" d="M-23 -80L0 -106L23 -80ZM-23 82L0 108L23 82Z" fill="#ffd34d" stroke="#2b2118" stroke-width="6" stroke-linejoin="round"/></g>`;
+  return `<svg viewBox="-305 -305 610 610" aria-hidden="true"><clipPath id="lup"><circle r="288"/></clipPath><g clip-path="url(#lup)">${poza('lacat-fond.jpg', -305, -305, 610, 610)}
+    <g class="lac"><g class="toarta">${poza('lacat-toarta.webp', -95.97, -241.56, 181.78, 148.84)}</g>${poza('lacat-corp.webp', -154.13, -122.81, 302.56, 334.28)}${cifra(-50, 0)}${cifra(40.3, 1)}</g>${poza('lacat-veriga.webp', -30.09, -292.39, 45.14, 124.44)}</g>
+    <circle r="296" fill="none" stroke="#8b6a2c" stroke-width="18"/><circle r="296.5" fill="none" stroke="#d9b45c" stroke-width="11"/><circle r="288" fill="none" stroke="#2b2118" stroke-width="4"/></svg>`;
+})();
+/* razele de lupă: de la lacătul mic, din poză, la cercul mare. Locurile se iau din stil, fiindcă pagina se poate întoarce chiar atunci */
+function razele() {
+  const R = $('.cf-sc'), m = $('.lmic'), L = $('#lct'), v = $('#raz'); if (!R || !m || !L || !v) return;
+  const loc = e => { const w = e.offsetWidth, h = e.offsetHeight; let x = w / 2, y = h / 2; for (; e && e !== R; e = e.offsetParent) { const t = new DOMMatrix(getComputedStyle(e).transform); x += e.offsetLeft + t.m41 + e.clientLeft; y += e.offsetTop + t.m42 + e.clientTop; } return [x, y, w, h]; };
+  const [x1, y1, w, h] = loc(m), [x2, y2, D] = loc(L), r1 = Math.max(w, h) * .68, r2 = D / 2 * .985, d = Math.hypot(x2 - x1, y2 - y1); if (d <= r2 - r1) return;
+  const a = Math.atan2(y2 - y1, x2 - x1), f = Math.acos((r1 - r2) / d), p = (x, y, r, u) => `${(x + r * Math.cos(u)).toFixed(1)} ${(y + r * Math.sin(u)).toFixed(1)}`;
+  v.setAttribute('viewBox', `0 0 ${R.clientWidth} ${R.clientHeight}`);
+  v.innerHTML = `<clipPath id="afara"><path clip-rule="evenodd" d="M0 0H${R.clientWidth}V${R.clientHeight}H0ZM${x1 - r1} ${y1}a${r1} ${r1} 0 1 0 ${2 * r1} 0a${r1} ${r1} 0 1 0 ${-2 * r1} 0Z"/></clipPath><path clip-path="url(#afara)" d="M${p(x1, y1, r1, a + f)}L${p(x2, y2, r2, a + f)}L${p(x2, y2, r2, a - f)}L${p(x1, y1, r1, a - f)}Z" fill="#fff6dc" fill-opacity=".42"/><path d="M${p(x1, y1, r1, a + f)}L${p(x2, y2, r2, a + f)}M${p(x1, y1, r1, a - f)}L${p(x2, y2, r2, a - f)}" fill="none" stroke="#2b2118" stroke-width="2.5"/><circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="${r1.toFixed(1)}" fill="none" stroke="#2b2118" stroke-width="7"/><circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="${r1.toFixed(1)}" fill="none" stroke="#d9b45c" stroke-width="4"/>`;
+}
 
 /* o: { s: starea, parola, cheie, titlu, poza, sfat, buton, indicii, reusit, gresit }
-   o.lacat: { titlu, sfat, buton, indicii, nu, ... }: roata stă întâi sub un capac încuiat. Lacătul se deschide cu aceeași cheie; dedesubt, roata e deja pe ea și nu se mai învârte. o.deschis: ce se mai schimbă atunci.
+   o.lacat: { titlu, sfat, buton, indicii, nu, ... }: în locul roții se vede întâi, de aproape, lacătul din poză. Se deschide cu aceeași cheie; apoi apare roata, deja pe ea, și nu se mai învârte.
    o.scurt: [cuvântul, ce face]: un cod care sare peste tot */
 function cifru(L, o) {
   const T = G.roata, s = o.s, P = [...o.parola], loc = P.map((c, i) => AL.includes(c) ? i : -1).filter(i => i >= 0), N = loc.length;
@@ -40,7 +50,7 @@ function cifru(L, o) {
   const eScurt = () => { const c = s.cod.filter(Boolean); return !!o.scurt && [c, c.map(adev)].some(l => l.join('') === o.scurt[0]); };
   const tinta = () => { if (ales != null) return ales; const i = Array.from({ length: N }, (_, j) => s.cod[j]).findIndex(c => !c); return i < 0 ? null : i; };
   L.innerHTML = `<div class="cifru ${incuiat() ? 'incuiat' : ''}" style="--n:${N}"><div class="cap-p"><h1 id="cft">${acum().titlu}</h1><div class="mis rm" id="mis">${img('tennessee-cap.webp', 'Tenneșșee')}<div><p id="mist" aria-live="polite">${acum().sfat}</p></div><button class="hint" id="cti">${G.indiciu}</button></div></div>
-    <div class="cf-sc"><div class="cf-fund">${o.poza}</div><div class="cf-dr"><button class="sag st" aria-label="${T.stanga}">←</button>${roataSvg()}<button class="sag dr" aria-label="${T.dreapta}">→</button>${incuiat() ? `<div class="lacat-t" id="lct">${CAPAC}<div class="lac">${LACATUL}${[0, 1].flatMap(i => [1, -1].map(d => `<button data-l="${i}" data-d="${d}" aria-label="${i ? o.lacat.unitati : o.lacat.zeci}, ${d > 0 ? o.lacat.sus : o.lacat.josc}"></button>`)).join('')}</div><button class="btn" id="lcd">${o.lacat.buton}</button></div>` : ''}</div>
+    <div class="cf-sc"><div class="cf-fund">${o.poza}</div>${incuiat() ? '<svg class="raz" id="raz" aria-hidden="true"></svg>' : ''}<div class="cf-dr"><button class="sag st" aria-label="${T.stanga}">←</button>${roataSvg()}<button class="sag dr" aria-label="${T.dreapta}">→</button>${incuiat() ? `<div class="lacat-t" id="lct">${LACATUL}${[0, 1].flatMap(i => [1, -1].map(d => `<button data-l="${i}" data-d="${d}" aria-label="${i ? o.lacat.unitati : o.lacat.zeci}, ${d > 0 ? o.lacat.sus : o.lacat.josc}"></button>`)).join('')}<button class="btn" id="lcd">${o.lacat.buton}</button></div>` : ''}</div>
     <div class="cf-jos"><div class="casute" id="cs"></div><div class="row"><button class="${L.closest('.paper') ? 'btn' : 'b-ina'}" id="cok">${o.buton}</button><button class="sterge" id="cst" aria-label="${T.sterge}"><svg viewBox="0 0 46 32" aria-hidden="true"><path d="M15 2H41Q44 2 44 5V27Q44 30 41 30H15L2 16Z" fill="#fffaf0" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M22 10L34 22M34 10L22 22" stroke="currentColor" stroke-width="3.500" stroke-linecap="round"/></svg></button></div></div>${DEMO ? '<button class="btn demo mica" id="cde"></button>' : ''}</div></div>`;
   const w = $('#w');
   /* sus vorbește Tenneșșee. De obicei spune unde e cheia; o observație sau un indiciu îi ia locul numai până la următoarea mișcare */
@@ -89,13 +99,13 @@ function cifru(L, o) {
   /* lacătul: fiecare cifră urcă sau coboară cu una; se deschide numai din buton, ca să nu-l nimerească din greșeală */
   const cifrele = (i, d) => $$('#lct .cifra').forEach((e, k) => { e.textContent = s.cifre[k]; if (k === i) { e.classList.remove('urca', 'coboara'); void e.getBoundingClientRect(); e.classList.add(d > 0 ? 'urca' : 'coboara'); } });
   if (incuiat()) {
-    const C = $('#lct'); cifrele(); if (o.deschis) new Image().src = 'imagini/tiparnita-libera.jpg';
+    const C = $('#lct'); cifrele(); razele(); $('.cf-sc img').addEventListener('load', razele); const ob = new ResizeObserver(() => C.isConnected ? razele() : ob.disconnect()); ob.observe($('.cf-sc')); new Image().src = 'imagini/tiparnita-sertar.webp';
     $$('#lct [data-l]').forEach(b => { b.onclick = () => { const i = +b.dataset.l, d = +b.dataset.d; s.cifre[i] = (s.cifre[i] + d + 10) % 10; salveaza(); SFX.clic(); linisteste(); cifrele(i, d); }; });
     $('#lcd').onclick = () => {
       if (s.cifre[0] * 10 + s.cifre[1] !== o.cheie) { const l = C.querySelector('.lac'); l.classList.remove('shake'); void l.offsetWidth; l.classList.add('shake'); SFX.gresit(); s.gres++; o.gresit?.(s.gres); spune(o.lacat.nu[(s.gres - 1) % o.lacat.nu.length]); salveaza(); return; }
-      /* toarta sare, lacătul cade, capacul alunecă; dedesubt, roata stă deja pe cheie */
-      s.cheieOk = 1; s.gres = s.tip = 0; s.cod = []; salveaza(); SFX.clanc(); C.classList.add('deschis'); setTimeout(SFX.buf, 900); setTimeout(SFX.clinc, 1150);
-      setTimeout(() => { if (!C.isConnected) return; o.deschis?.(); $('.cifru').classList.replace('incuiat', 'descuiat'); $('#cft').textContent = o.titlu; umpleCasute(); spune(o.sfat, true); }, 700); setTimeout(() => C.remove(), 1900);
+      /* toarta sare, lacătul cade (și cel mic, din poză), apoi în cercul lui apare roata, care stă deja pe cheie */
+      s.cheieOk = 1; s.gres = s.tip = 0; s.cod = []; salveaza(); SFX.clanc(); C.classList.add('deschis'); $('.cf-sc').classList.add('fara-lacat'); setTimeout(SFX.buf, 1050); setTimeout(SFX.clinc, 1500);
+      setTimeout(() => { if (!C.isConnected) return; $('.cifru').classList.replace('incuiat', 'descuiat'); $('#cft').textContent = o.titlu; umpleCasute(); spune(o.sfat, true); }, 1500); setTimeout(() => { C.remove(); $('#raz')?.remove(); }, 2300);
     };
   }
   $('#cok').onclick = () => {

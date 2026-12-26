@@ -279,10 +279,10 @@ const GHINDA_SVG = `<svg viewBox="-150 -170 300 350" role="button" tabindex="0" 
 /* ---------- ce scrii de mână: cheia cu număr ---------- */
 const cheita = n => `<svg class="cheita" viewBox="0 0 190 86" role="img" aria-label="O cheie desenată, cu numărul ${n}"><g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><circle cx="44" cy="43" r="35"/><path d="M79 43H178M146 43V66M168 43V62"/></g><text x="44" y="${n > 9 ? 58 : 60}" text-anchor="middle" font-size="${n > 9 ? 42 : 48}" fill="currentColor">${n}</text></svg>`;
 
-/* biletul ratonului: întreg în machetă, cu literele șterse în joc (parola și cheia sunt numai pe foaia adevărată). În semnătură, R-urile au virgulițele rămase de la Ș */
-const biletul = (B, sters) => {
-  const cod = (t, k) => sters ? [...t].map(() => '?').join(' ') : [...t].map((c, i) => { const n = incurca(c, k); return c === 'Ș' && n === 'R' ? '<span class="virg">R</span>' : n; }).join('');
-  return `<div class="hart f3 bil-r ${sters ? 'intors' : ''}"><p class="tt3">${B.titlu}</p><p>${B.catre}</p><p class="${sters ? 'sters' : ''}">${B.lista.map(t => `<span class="nb">${sters ? '~ ~ ~ ~' : t}</span>`).join(' &nbsp; ')}</p><p>${B.parola}</p><p class="cod">${cod(G.tiparnita.parola, G.tiparnita.cheie)}</p><p>${B.cheie}</p><p class="cod">${cod(B.numar, B.mutat)}</p>${sters ? '' : `<p>${B.jos}</p>`}<p class="semn-r">${cod(B.semnat, B.mutat)}</p></div>`;
+/* biletul ratonului, numai în machetă, la foile de scris de mână: în joc nu apare. În semnătură, R-urile au virgulițele rămase de la Ș */
+const biletul = B => {
+  const cod = (t, k) => [...t].map((c, i) => { const n = incurca(c, k); return c === 'Ș' && n === 'R' ? '<span class="virg">R</span>' : n; }).join('');
+  return `<div class="hart f3 bil-r"><p class="tt3">${B.titlu}</p><p>${B.catre}</p><p>${B.lista.map(t => `<span class="nb">${t}</span>`).join(' &nbsp; ')}</p><p>${B.parola}</p><p class="cod">${cod(G.tiparnita.parola, G.tiparnita.cheie)}</p><p>${B.cheie}</p><p class="cod">${cod(B.numar, B.mutat)}</p><p>${B.jos}</p><p class="semn-r">${cod(B.semnat, B.mutat)}</p></div>`;
 };
 
 /* ---------- meniul: de oriunde, înapoi la orice a trecut deja ---------- */
