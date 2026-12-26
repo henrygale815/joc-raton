@@ -38,7 +38,9 @@ const G = {
     sfat: 'Am încurcat literele parolei, ca să n-o citească hoții. Roata le descurcă, dar numai cu o cheie. E pe <b>prima pagină a scrisorii</b> pe care ți-am trimis-o.',
     buton: 'Spune-i parola', nu: ['Zzz... Nu asta... Zzz...', 'Zzz... Mai încearcă... Zzz...'],
     indicii: ['Pe cheia din scrisoare scrie un număr. Unde mai vezi un număr aici?', 'La mijlocul roții trebuie să scrie 23.', 'Prima literă din parolă e G. Lipită de ea, pe cercul alb, trebuie să fie N.'],
-    sare: 'NICI EU! Nici eu nu dorm!', treci: 'Parola e bună. Poftiți, domnule detectiv! Vă duc la celulă.', maiDeparte: 'Mai departe', intra: 'Intră în închisoare' },
+    sare: 'NICI EU! Nici eu nu dorm!', treci: 'Parola e bună. Poftiți, domnule detectiv! Vă duc la celulă.', treciIar: 'Parola e bună. Poftiți oricând, domnule detectiv!', maiDeparte: 'Mai departe', intra: 'Intră în închisoare',
+    /* codul din bilețelul de la cuprins: cine îl scrie aici ajunge direct la cuprinsul de la sfârșit, cu totul descuiat */
+    scurt: 'PUFU', pufu: 'Zzz... PUFU? Treci, treci... Zzz...', laCuprins: 'Mergi la cuprins' },
 
   celula: {
     alt: 'Celula lui Mișșișșippi: o fereastră cu gratii tăiate, un pat, un calendar, un afiș, un tort pe masă și un paznic care doarme lângă ușă.',
@@ -274,11 +276,11 @@ const G = {
     titlu2: 'Toate paginile sunt bune de tipar!', text: 'Putem tipări ziarul! Numai că tiparnița cere o parolă. Parola era lipită pe spatele ceasului, iar ceasul l-a furat Mișșișșippi. Și mai rău: ratonul a schimbat-o!',
     mis: 'Mișșișșippi uită tot, așa că își scrie parolele pe hârtii. <b>UNDE</b> a ascuns-o pe cea nouă? Tu l-ai văzut!', unde: [['Sub pernă', 'Sub pernă țin eu biscuiții. Am verificat. Nu mai sunt nici biscuiții.'], ['În bradul meu', ''], ['Într-un tort', 'În tort era pila. O pilă și o parolă nu încap împreună.']],
     ai: 'Da! Și o ai deja!', ai2: 'E pe pagina 2 a scrisorii, cea găsită în brad. Întoarce foaia pe spate. Acolo e biletul ratonului.', aiButon: 'Am găsit biletul',
-    titluR: 'Parola tiparniței', sfat: 'Cheia se potrivește! Acum descurcă <b>parola din bilet</b>, ca la poarta închisorii.', buton: 'Încearcă!',
+    titluR: 'Parola tiparniței', sfat: 'S-a deschis! Roata stă pe <b>20</b>, cheia ta. Acum descurcă <b>parola din bilet</b>, ca la poarta închisorii.', buton: 'Încearcă!',
     indicii: ['Parola are șapte litere. În bilet, e deasupra cheii.', 'Prima literă e X. Lipită de ea, pe cercul alb, e G.'],
-    /* întâi cheia: e un număr scris cu litere, mutate la fel ca semnătura */
-    intai: { titlu: 'Cheia tiparniței', sfat: 'Ratonul a pus altă parolă, cu altă cheie. Cheia e un <b>număr</b>. L-a scris în biletul de pe <b>spatele paginii 2 a scrisorii</b>, dar i-a încurcat literele, ca la semnătură!', buton: 'Încearcă!',
-      litere: 'Întâi cheia! Fără ea, căsuțele nu se deschid.', nu: ['Tiparnița a tușit. Nu asta e cheia.', 'Tiparnița a strănutat. Nici asta nu e.', 'Tiparnița s-a uitat urât. Mai încearcă.'],
+    /* întâi lacătul de peste roată: se deschide cu cheia, un număr scris cu litere, mutate la fel ca semnătura */
+    lacat: { titlu: 'Lacătul tiparniței', sfat: 'Ratonul a încuiat roata! Lacătul se deschide cu <b>cheia din bilet</b>. Cheia e un <b>număr</b>, dar i-a încurcat literele, ca la semnătură.', buton: 'Deschide',
+      zeci: 'Prima cifră', unitati: 'A doua cifră', sus: 'în sus', josc: 'în jos', nu: ['Tiparnița a tușit. Nu asta e cheia.', 'Tiparnița a strănutat. Nici asta nu e.', 'Tiparnița s-a uitat urât. Mai încearcă.'],
       indicii: ['Uită-te bine la semnătură. Cine își pune virgulițe la litere când se semnează?', 'Scrie numele lui sub semnătură, literă sub literă. Cu câte locuri s-a mutat fiecare?', 'Cu două! K e de fapt M, iar G e I. Pe marginea roții, literele stau la rând. Numără acolo.', 'Cheia începe cu D, O, U. Ce număr poate fi?'] },
     gogoasa: 'CLANC! S-a descuiat!', gogoasa2: '„GOGOAȘĂ?!”, strigă Tenneșșee și sare în papuci. „Cine își pune o gogoașă la parolă? Parola mea era mult mai bună. Era PAROLĂ.”', gogoasa3: 'Știrea despre hoț nu mai are nicio gaură. Mai lipsește doar titlul cel mare.', departe: 'Alege titlul',
     alege: 'Alege titlul cel mare', alege2: 'Tenneșșee a propus „TENNEȘȘEE N-A DORMIT”. Archer a închis ochii. Mai bine alegi tu.', titluri: ['MOȘ CRĂCIUN E NEVINOVAT!', 'HOȚUL AVEA COADĂ CU DUNGI!', 'DETECTIVUL DAVID ȘTIE TOT!'],
@@ -310,6 +312,7 @@ const G = {
   /* ---------- MENIUL: de aici se recitește, se revede și se joacă din nou orice. După final, el e ultimul ecran. ---------- */
   meniu: { buton: 'Meniu', cuprins: 'Înapoi la cuprins', titlu: 'Unde mergem?', sub: 'Poți să te întorci oriunde ai mai fost.', titluFinal: 'Numărul 1 s-a terminat!', subFinal: 'Ne vedem în numărul următor. Până atunci, redacția rămâne deschisă: intră oriunde vrei.', inapoi: 'Înapoi unde eram',
     ziar: ['Ziarul', 'Citește-l din nou, din scoarță în scoarță.'], film: ['Filmul din brad', 'Ce a filmat camera 2, la ora 03:07.'], stiri: ['Știrile', 'Citește Tenneșșee. Până adoarme.'], poarta: ['Poarta închisorii', 'Trezește bufnița încă o dată.'], celula: ['Celula', 'Anchetează din nou, de la primul indiciu.'], final: ['Lumina din redacție', 'Stinge-o din nou. Cine e la fereastră?'],
-    filmNu: 'Ca să vezi filmul, scanează din nou codul QR de pe pagina 1 a scrisorii.',
+    filmNu: 'Scanează o dată codul QR de pe pagina 1 a scrisorii. De atunci, filmul pornește și de aici.', filmDemo: 'În machetă, filmul nu pornește. Pe tabletă, da.',
+    bilet: ['Psst! Vrei să te întorci altă dată? Scrie cheat code-ul <b>PUFU</b> la bufniță și te lasă direct aici.', 'Mișșișșippi'],
     capat: 'Ia-o de la început', sigur: 'O luăm de la început?', sigur2: 'Tot jocul pornește iar de la poarta închisorii. Ștampilele și indiciile se șterg. Răspunsurile tale despre T rămân în cutie.', da: 'Da, de la început', nu: 'Nu, rămân aici' },
 };

@@ -11,6 +11,16 @@ const LUNA = [60.2, 29.5, 4.4];
 /* capul paginii: titlul în stânga, misiunea în dreapta */
 const cap = (titlu, t, c = '') => `<div class="cap-p"><h1>${titlu}</h1>${misiune(t, ORDINE[S.p], c)}</div>`;
 const misiuneaNoua = t => schimba($('#mist'), cuPagini(t));
+/* tot ce poate spune Tenneșșee pe câte o pagină cât se lucrează la ea: din ele își ia căsuța lui înălțimea (tineLoc din ziar.js). Paginile de joc terminate se desenează din nou, cu totul, deci nu intră aici. */
+const deLaPagina = (P, ...t) => t.map(x => ({ h1: P.titlu, t: cuPagini(x) })), deCitire = k => () => [...deLaPagina(G[k], G[k].mis), { h1: G[k].titlu, t: cuPagini(G[k].gata), btn: 1 }];
+const SPUSE = {
+  evadare: deCitire('evadare'), operatiunea: deCitire('operatiunea'), jurnal: deCitire('jurnal'), concurs: deCitire('concurs'),
+  ce: () => { const P = G.ce; return [...deLaPagina(P, P.mis, P.toate), { h1: P.titlu2, t: P.mis2 }, { h1: P.titlu2, t: P.gata2 }, { h1: P.titlu3, t: P.mis3 }]; },
+  anunturi: () => { const P = G.anunturi, n = ` <b class="nr-m">${P.numar.replace('{n}', 3)}</b>`; return deLaPagina(P, P.mis + n, ...P.nu.map(t => t + n)); },
+  cand: () => { const P = G.cand; return deLaPagina(P, P.mis, P.mis2, P.mis3); },
+  comic: () => { const P = G.comic, n = ` <b class="nr-m">${P.numar.replace('{n}', 4).replace('{tot}', cadreCuHot)}</b>`; return [P.mis + n, P.hotNu + n, `${P.hotDa} ${P.mis}${n}`, P.hotTot].map(t => ({ h1: P.titlu, t, btn: +(t === P.hotTot) })); },
+  tiparnita: () => S.tiparnita.pas === 'medalie' ? [G.medalia.premiu.cutia, G.medalia.premiu.palaria, G.medalia.premiu.aproape, G.medalia.premiu.gata].map(t => ({ t })) : [],
+};
 /* un indiciu pe rând, în același loc */
 const indiciu = (lista, s, id = 'tip') => { const b = $('#' + id); if (b) b.onclick = () => { SFX.clic(); schimba($('#ms'), cuPagini(lista[s.tip % lista.length])); $('#ms').className = 'msg good nou-t'; s.tip++; salveaza(); }; };
 /* o pagină terminată se poate juca din nou; ștampila și găurile umplute rămân */
@@ -260,6 +270,7 @@ function cine() {
 }
 
 /* ---------- ultima pagină: tiparnița ---------- */
+/* tiparnita.jpg are lacătul roșu pe sertar; tiparnita-libera.jpg e la fel, fără el, după ce David îl deschide */
 const masina = (c, f = 'tiparnita.jpg', foaie = '') => `<div class="masina poz ${c}">${img(f, 'Tiparnița. Archer doarme deasupra.')}${img('tiparnita-roata.png', '', 'rt')}${foaie}</div>`;
 const pasulT = p => { S.tiparnita.pas = p; deseneaza(); scrollTo(0, 0); };
 const TIPAR = {
@@ -280,7 +291,7 @@ const TIPAR = {
   },
   roata() {
     const P = G.tiparnita;
-    cifru($('#scene'), { s: S.tiparnita, parola: P.parola, cheie: P.cheie, titlu: P.titluR, poza: masina(''), sfat: P.sfat, buton: P.buton, indicii: P.indicii, intai: P.intai, gresit: () => { SFX.tuse(); scutura($('.cifru .masina')); }, reusit: () => { setTimeout(() => { if (S.p === PAG.tiparnita && S.ecran === 'ziar') pasulT('deschis'); }, 700); } });
+    cifru($('#scene'), { s: S.tiparnita, parola: P.parola, cheie: P.cheie, titlu: P.titluR, poza: masina('', S.tiparnita.cheieOk ? 'tiparnita-libera.jpg' : 'tiparnita.jpg'), sfat: P.sfat, buton: P.buton, indicii: P.indicii, lacat: P.lacat, deschis: () => { $('.cifru .masina img').src = 'imagini/tiparnita-libera.jpg'; }, gresit: () => { SFX.tuse(); scutura($('.cifru .masina')); }, reusit: () => { setTimeout(() => { if (S.p === PAG.tiparnita && S.ecran === 'ziar') pasulT('deschis'); }, 700); } });
   },
   deschis() {
     const P = G.tiparnita; SFX.bravo();
