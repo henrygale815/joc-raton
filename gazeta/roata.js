@@ -18,18 +18,23 @@ function roataSvg() {
     <circle r="96" cy="5" fill="url(#umbraN)"/>${poza('roata-nod.webp', 78.1)}<g class="nod"><text y="31" font-size="82" id="nr">0</text></g></svg>`;
 }
 
-/* o: { s: starea, parola, cheie, titlu, poza, pas1, buton, nu, indicii, reusit, gresit } */
+/* o: { s: starea, parola, cheie, titlu, poza, sfat, buton, nu, indicii, reusit, gresit } */
 function cifru(L, o) {
   const T = G.roata, s = o.s, P = [...o.parola], loc = P.map((c, i) => AL.includes(c) ? i : -1).filter(i => i >= 0), N = loc.length;
   const adev = c => AL[rest(AL.indexOf(c) - Math.round(s.rot))]; let ales = null, rele = [];
   const casute = () => { let k = 0; return o.parola.split(' ').map(w => `<span>${[...w].map(() => { const i = k++, c = s.cod[i]; return `<button data-c="${i}" class="${c ? 'pus' : ''} ${i === tinta() ? 'acum' : ''} ${rele.includes(i) ? 'rea' : ''}" aria-label="Căsuța ${i + 1}${c ? ': ' + c + ', adică ' + adev(c) : ''}"><small>${c || ''}</small><b>${c ? adev(c) : ''}</b></button>`; }).join('')}</span>`).join(''); };
   const plin = () => Array.from({ length: N }, (_, i) => s.cod[i]).every(Boolean);
   const tinta = () => { if (ales != null) return ales; const i = Array.from({ length: N }, (_, j) => s.cod[j]).findIndex(c => !c); return i < 0 ? null : i; };
-  L.innerHTML = `<div class="cifru"><h1>${o.titlu}</h1><ol class="pasi-r"><li>${o.pas1}</li><li>${T.pas2}</li><li>${T.pas3}</li></ol>
+  L.innerHTML = `<div class="cifru"><div class="cap-p"><h1>${o.titlu}</h1><div class="mis rm" id="mis">${img('tennessee-cap.webp', 'Tenneșșee')}<div><p id="mist" aria-live="polite"></p></div></div></div>
     <div class="cf-st">${o.poza}<div class="casute" id="cs"></div><div class="msg" id="cm" aria-live="polite"></div><div class="row"><button class="btn" id="cok">${o.buton}</button><button class="hint" id="cst">${T.sterge}</button><button class="hint" id="cti">${G.indiciu}</button></div>${DEMO ? `<button class="btn demo mica" id="cde">Machetă: pe biletul primit era scris ${incurca(o.parola, o.cheie)}, cheia ${o.cheie}</button>` : ''}</div>
     <div class="cf-dr"><button class="sag st" aria-label="${T.stanga}">←</button>${roataSvg()}<button class="sag dr" aria-label="${T.dreapta}">→</button></div></div>`;
-  const w = $('#w'), pasii = $$('.pasi-r li');
-  const arataPasul = () => { const p = plin() ? 2 : s.cod.some(Boolean) || Math.round(s.rot) % NL ? 1 : 0; pasii.forEach((e, i) => e.classList.toggle('acum', i === p)); };
+  const w = $('#w'); let spus = '', ceas = 0;
+  /* Tenneșșee spune câte un lucru: unde e cheia, apoi ce se apasă, apoi cum se corectează. Cât se învârte roata, așteaptă. */
+  const arataPasul = () => {
+    const t = plin() ? T.pas3 : s.cod.some(Boolean) || Math.round(s.rot) % NL ? T.pas2 : o.sfat; clearTimeout(ceas); if (t === spus) return;
+    if (!spus) { spus = t; $('#mist').innerHTML = t; return; }
+    ceas = setTimeout(() => { if (w.isConnected) { spus = t; schimba($('#mist'), t); } }, s.cod.some(Boolean) ? 250 : 1100);
+  };
   const umpleCasute = () => {
     $('#cs').innerHTML = casute(); $('#cok').classList.toggle('pulse2', plin()); arataPasul();
     $$('#cs button').forEach(b => { b.onclick = () => { const i = +b.dataset.c; ales = ales === i ? null : i; SFX.clic(); umpleCasute(); if (ales != null && s.cod[i]) schimba($('#cm'), T.schimb); }; });
@@ -82,16 +87,16 @@ Object.assign(ECRANE, {
     const zice = (t, c = '') => { const e = $('#zc'); if (!e) return; e.className = 'zice ' + c; e.innerHTML = t; void e.offsetWidth; e.classList.add('on'); voce(t, 'paznic'); };
     ['poarta-deschisa.jpg', 'cel-b-lesina.webp', 'cel-b-saluta.webp'].forEach(f => { new Image().src = 'imagini/' + f; });
     if (s.deschis) {
-      L.innerHTML = `<div class="ecran poarta-e"><h1>${T.titlu}</h1>${scena('mare saluta deschis')}<div class="row" style="justify-content:center;margin-top:14px"><button class="btn pulse2" id="m">${T.intra}</button></div></div>`; $('#zc').innerHTML = T.treci; $('#zc').classList.add('on');
+      L.innerHTML = `<div class="ecran poarta-e"><h1>${T.titlu}</h1>${scena('mare saluta deschis')}</div>`; $('#pt').insertAdjacentHTML('beforeend', `<div class="pb"><button class="b-ina pulse2" id="m">${T.intra}</button></div>`); $('#zc').innerHTML = T.treci; $('#zc').classList.add('on');
       $('#m').onclick = () => { SFX.clanc(); inCelula(); }; return;
     }
     L.innerHTML = '<div class="ecran cf-e"><div id="cf"></div></div>'; let n = 0;
-    cifru($('#cf'), { s, parola: T.parola, cheie: T.cheie, titlu: T.titlu, poza: scena(''), pas1: T.pas1, buton: T.buton, indicii: T.indicii, gresit: () => { SFX.sforait(); zice(T.nu[n++ % T.nu.length]); },
+    cifru($('#cf'), { s, parola: T.parola, cheie: T.cheie, titlu: T.titlu, poza: scena(''), sfat: T.sfat, buton: T.buton, indicii: T.indicii, gresit: () => { SFX.sforait(); zice(T.nu[n++ % T.nu.length]); },
       reusit: () => {
-        s.deschis = 1; salveaza(); L.innerHTML = `<div class="ecran poarta-e"><h1>${T.titlu}</h1>${scena('mare')}<div class="row" style="justify-content:center;margin-top:14px;min-height:60px" id="pb"></div></div>`;
-        const p = $('#pt'), dupa = (ms, f) => setTimeout(() => { if (p.isConnected) f(); }, ms); p.insertAdjacentHTML('beforeend', `<b class="parola-t">${T.parola}!</b>`);
+        s.deschis = 1; salveaza(); L.innerHTML = `<div class="ecran poarta-e"><h1>${T.titlu}</h1>${scena('mare')}</div>`;
+        const p = $('#pt'), dupa = (ms, f) => setTimeout(() => { if (p.isConnected) f(); }, ms); p.insertAdjacentHTML('beforeend', `<b class="parola-t">${T.parola}!</b><div class="pb" id="pb"></div>`);
         /* bufnița nu trece singură la replica următoare: așteaptă o atingere, pe buton sau pe poză */
-        const buton = (t, f) => { $('#pb').innerHTML = `<button class="btn pulse2" id="m">${t}</button>`; const o = () => { p.onclick = null; f(); }; $('#m').onclick = o; p.onclick = o; };
+        const buton = (t, f) => { $('#pb').innerHTML = `<button class="b-ina pulse2" id="m">${t}</button>`; p.onclick = () => { p.onclick = null; f(); }; };
         const deschide = () => {
           SFX.clic(); $('#pb').innerHTML = ''; p.classList.remove('sare'); p.classList.add('saluta'); zice(T.treci);
           dupa(1500, () => { p.classList.add('deschis'); SFX.clanc(); noise(.9, .16, 500, .1, 1); tone(140, .9, 'sawtooth', .05, .1, 320); buton(T.intra, () => { SFX.clanc(); inCelula(); }); });

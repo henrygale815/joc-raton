@@ -11,9 +11,9 @@ const PAG = Object.fromEntries(ORDINE.map((k, i) => [k, i]));
 
 /* ---------- starea: tot ce a făcut David, ținută minte pe iPad ---------- */
 const CHEIE = 'gazeta-nr1-d';
-const nou = () => ({ ecran: DEMO ? 'acasa' : 'poarta', p: 1, g: {}, semnT: 0, cio: 0, stampile: [], citite: [], terminat: 0, din: '',
+const nou = () => ({ ecran: DEMO ? 'acasa' : 'poarta', p: 1, g: {}, semnT: 0, cio: 0, stampile: [], citite: [], terminat: 0, din: '', iglu: 0,
   poarta: { rot: 0, cod: [], gres: 0, tip: 0, deschis: 0 }, cel: { ind: {}, rap: {}, tip: '', scris: 0, iar: 0, intrat: 0, intr: [], pazn: [], gad: [] },
-  ce: { pas: 1, gasite: [], puse: [], nu: [], tip: 0, luna: 0, x: 67, y: 37 }, anunturi: [], cand: { ord: [3, 4, 0, 1, 2], pas: 1, tip: 0, rau: 0 }, hot: [],
+  ce: { pas: 1, gasite: [], puse: [], nu: [], tip: 0, luna: 0, x: 53.5, y: 24 }, anunturi: [], cand: { ord: [3, 4, 0, 1, 2], pas: 1, tip: 0, rau: 0 }, hot: [],
   tiparnita: { pas: 'cere', rot: 0, cod: [], gres: 0, tip: 0, titlu: -1 }, palarie: 0, cap: '', ghiciri: [], note: false });
 let S = nou();
 const salveaza = () => { try { localStorage.setItem(CHEIE, JSON.stringify(S)); } catch (e) {} };
@@ -87,6 +87,12 @@ function noise(d, vol, f0, delay = 0, urca) {
   g.gain.exponentialRampToValueAtTime(.001, t + d);
   s.connect(f).connect(g).connect(a.destination); s.start(t);
 }
+/* un sunet înregistrat (SUNETE din voce.js), de fiecare dată puțin altfel; dacă nu se poate desface, „altfel” face unul pe loc */
+function sunet(k, vol, altfel) {
+  const a = ac(); if (!a) return;
+  desface(k, typeof SUNETE !== 'undefined' ? SUNETE[k] : '').then(b => { const z = a.createBufferSource(), g = a.createGain(); g.gain.value = vol; z.playbackRate.value = .93 + Math.random() * .16; z.buffer = b; z.connect(g).connect(a.destination); z.start(); })
+    .catch(() => { delete CLIPURI[k]; altfel(); });
+}
 const SFX = {
   clic: () => noise(.03, .25, 4000),
   clanc: () => { noise(.12, .6, 1800); tone(180, .35, 'square', .12); tone(1240, .5, 'triangle', .12, .03); },
@@ -95,14 +101,12 @@ const SFX = {
   stampila: () => { noise(.25, .55, 600); tone(90, .2, 'sine', .4); },
   bravo: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .25, 'triangle', .18, i * .11)),
   /* o foaie de ziar adevărată (SUNETE din voce.js), de fiecare dată puțin altfel; dacă nu se poate desface, un foșnet făcut pe loc */
-  pagina: () => {
-    const a = ac(); if (!a) return;
-    desface('foaie', typeof SUNETE !== 'undefined' ? SUNETE.foaie : '').then(b => { const z = a.createBufferSource(), g = a.createGain(); g.gain.value = .55; z.playbackRate.value = .93 + Math.random() * .16; z.buffer = b; z.connect(g).connect(a.destination); z.start(); })
-      .catch(() => { delete CLIPURI.foaie; noise(.32, .13, 2600); });
-  },
+  pagina: () => sunet('foaie', .55, () => noise(.32, .13, 2600)),
+  /* la geam, pe întuneric: gheruțe pe sticlă, apoi un chicot. Amândouă încet, ca să nu sperie. */
+  gheare: () => sunet('gheare', .8, () => [0, .3, .6].forEach(d => noise(.16, .05, 3000, d, 1))), chicot: v => sunet('chicot', v || .3, () => [0, .14, .28, .42].forEach(d => tone(700 - d * 300, .1, 'triangle', .04, d))),
   sforait: () => { noise(.8, .3, 420, 0, 1); tone(74, .8, 'sawtooth', .07); noise(.5, .1, 2400, 1); },
   tic: () => tone(2300, .035, 'square', .06), tac: () => tone(1500, .035, 'square', .06),
-  tictac: n => { for (let i = 0; i < (n || 6); i++) tone(i % 2 ? 1500 : 2300, .035, 'square', .06, i * .42); },
+  tictac: (n, v = .06) => { for (let i = 0; i < (n || 6); i++) tone(i % 2 ? 1500 : 2300, .035, 'square', v, i * .42); },
   gong: () => { tone(392, 1.1, 'sine', .2); tone(784, .8, 'sine', .08); }, puf: () => noise(.2, .4, 900),
   clinc: () => { tone(2093, .5, 'sine', .14); tone(3136, .35, 'sine', .06, .03); },
   declic: () => { noise(.03, .5, 3200); noise(.05, .4, 1500, .07); tone(2600, .5, 'sine', .03, .1, 4200); },
@@ -111,7 +115,7 @@ const SFX = {
   tipar: () => { for (let i = 0; i < 9; i++) { noise(.09, .4, 900, i * .42); tone(130, .12, 'square', .08, i * .42 + .1); noise(.14, .14, 3600, i * .42 + .2); } },
   /* o foaie: apasă tiparnița, foaia iese, apoi cade pe teanc */
   apasa: d => { noise(.09, .45, 900, d); tone(128, .13, 'square', .08, d + .08); tone(84, .16, 'sine', .22, d + .02); noise(.18, .15, 3600, d + .16); }, cade: d => { noise(.07, .3, 1500, d); noise(.12, .22, 420, d + .02); },
-  sst: () => noise(1, .22, 7000, 0, 1),
+  sst: () => noise(1.2, .05, 5200, .1, 1),
   /* „îîî”-ul de la pagina 4: un bâzâit care coboară încet. Întoarce vocea, ca pagina s-o oprească. */
   iii: a => {
     const o = a.createOscillator(), f = a.createBiquadFilter(), g = a.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(190, a.currentTime); o.frequency.linearRampToValueAtTime(70, a.currentTime + 9);
@@ -119,7 +123,7 @@ const SFX = {
   },
   /* biletul care intră prin fantă și cade pe fundul cutiei */
   fanta: () => { noise(.26, .2, 3400, 0, 1); noise(.09, .5, 520, .34); tone(150, .16, 'sine', .4, .34, 95); },
-  fuga: () => { for (let i = 0; i < 11; i++) { noise(.05, .26, 1100, i * .13); tone(i % 2 ? 170 : 140, .05, 'triangle', .16, i * .13); } },
+  fuga: () => { for (let i = 0; i < 11; i++) { noise(.05, .12, 1100, i * .13); tone(i % 2 ? 170 : 140, .05, 'triangle', .08, i * .13); } },
   clopot: () => [0, .9].forEach(d => { tone(1318, 1.6, 'sine', .035, d); tone(2637, 1, 'sine', .014, d); }),
   miau: () => { tone(620, .32, 'sawtooth', .05, 0, 880); tone(880, .3, 'sawtooth', .05, .3, 520); },
 };
@@ -255,7 +259,7 @@ const GHINDA_SVG = `<svg viewBox="-150 -170 300 350" role="button" tabindex="0" 
 const cheita = n => `<svg class="cheita" viewBox="0 0 190 86" role="img" aria-label="O cheie desenată, cu numărul ${n}"><g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><circle cx="44" cy="43" r="35"/><path d="M79 43H178M146 43V66M168 43V62"/></g><text x="44" y="${n > 9 ? 58 : 60}" text-anchor="middle" font-size="${n > 9 ? 42 : 48}" fill="currentColor">${n}</text></svg>`;
 
 /* ---------- meniul: de oriunde, înapoi la orice a trecut deja ---------- */
-const butonMeniu = (c = '') => `<button class="meniul ${c}" aria-label="${G.meniu.buton}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>`;
+const butonMeniu = (c = '') => S.terminat ? `<button class="meniul la-cuprins ${c}">← ${G.meniu.cuprins}</button>` : `<button class="meniul ${c}" aria-label="${G.meniu.buton}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>`;
 const laMeniu = () => { SFX.pagina(); if (S.ecran !== 'meniu') S.din = S.ecran; ecran('meniu'); };
 /* înainte de ziar, celula jucată din nou duce tot la știri; după, înapoi la ziar */
 const celulaDinNou = () => { S.cel = { ...nou().cel, iar: S.cio ? 1 : 0, scris: S.cel.scris }; ecran('celula'); };
@@ -336,21 +340,20 @@ const ECRANE = {
       <div class="ciotx">${T.text.map(t => `<p>${t.replace(/\{(\w+)\}/g, (_, k) => et[k])}</p>`).join('')}</div><div class="row ciob"><p class="mic">${T.legenda}</p><button class="btn pulse2" id="m">${T.buton}</button></div></div>`;
     SFX.pagina(); $('#m').onclick = e => { e.currentTarget.disabled = true; S.cio = 1; salveaza(); SFX.bravo(); zboaraZiarul(L, () => ecran('ziar', 1)); };
   },
-  /* meniul; după final e și ultimul ecran */
+  /* meniul, în ordinea jocului; după final e și ultimul ecran, cuprinsul */
   meniu(L) {
-    const T = G.meniu, F = S.terminat, P = Object.keys(DIN_NOU).filter(k => S.cio && gata(k));
+    const T = G.meniu, F = S.terminat;
     const C = [
-      ['ziar', S.cio, img('poza-zilei.jpg'), () => ecran('ziar', 1)],
       ['film', 1, img('st-camera.jpg') + '<i class="rec">03:07</i>', () => { const k = cheiaFilmului(); if (k && !DEMO) location.href = FILM + '?ziar#' + k; else anunta(T.filmNu); }],
-      ['stiri', S.cel.scris, img('st-fond.jpg') + img('st-2.webp', '', 'peste'), () => ecran('video')],
       ['poarta', 1, img('poarta.jpg') + img('cel-b-doarme.webp', '', 'peste b'), () => { S.poarta = nou().poarta; ecran('poarta'); }],
       ['celula', S.poarta.deschis || S.cio, img('cel-celula.jpg') + img('cel-nevinovat.webp', '', 'peste r'), celulaDinNou],
+      ['stiri', S.cel.scris || S.cio || F, img('st-fond.jpg') + img('st-2.webp', '', 'peste'), () => ecran('video')],
+      ['ziar', S.cio, img('poza-zilei.jpg'), () => ecran('ziar', 1)],
       ['final', F, img('final-lumina.jpg'), () => ecran('final')],
     ].filter(c => c[1]);
     L.innerHTML = `<div class="ecran men-e"><h1>${F ? T.titluFinal : T.titlu}</h1><p class="povf">${F ? T.subFinal : T.sub}</p><div class="carti">${C.map(([k, , p], i) => `<button data-c="${i}"><span>${p}</span><b>${T[k][0]}</b><small>${T[k][1]}</small></button>`).join('')}</div>
-      ${P.length ? `<div class="row pagd"><b>${T.pagini}</b>${P.map(k => `<button class="chip" data-p="${k}">${T.nume[k]}</button>`).join('')}</div>` : ''}<div class="row jos-m">${S.din ? `<button class="btn blue mica" id="ina">${T.inapoi}</button>` : ''}<button class="btn mica" id="cap0">${T.capat}</button></div></div>`;
+      <div class="row jos-m">${S.din ? `<button class="btn blue mica" id="ina">${T.inapoi}</button>` : ''}<button class="btn mica" id="cap0">${T.capat}</button></div></div>`;
     $$('.carti [data-c]').forEach(b => { b.onclick = () => { SFX.clic(); C[+b.dataset.c][3](); }; });
-    $$('.pagd [data-p]').forEach(b => { b.onclick = () => joacaDinNou(b.dataset.p); });
     if ($('#ina')) $('#ina').onclick = () => { SFX.clic(); ecran(ECRANE[S.din] || S.din === 'ziar' ? S.din : 'poarta'); };
     $('#cap0').onclick = () => {
       SFX.clic(); document.body.insertAdjacentHTML('beforeend', `<div class="parinti sigur" role="dialog" aria-modal="true" aria-labelledby="sgt"><div><h2 id="sgt">${T.sigur}</h2><p>${T.sigur2}</p><div class="row"><button class="btn blue" id="snu">${T.nu}</button><button class="btn" id="sda">${T.da}</button></div></div></div>`);
@@ -360,27 +363,36 @@ const ECRANE = {
   /* finalul: se stinge lumina */
   final(L) {
     const T = G.final;
-    L.innerHTML = `<div class="ecran"><div class="subnoapte" id="ft"><h1>${T.titlu}</h1><p class="povf">${T.text}</p><p class="et-i">${T.snur}</p></div><div class="noapte" id="no">${img('final-lumina.jpg', 'Redacția, seara. Tenneșșee doarme cu capul pe perna primită de la Moș Crăciun.')}<button class="snur" id="sn" aria-label="${T.snur}"><i></i></button></div></div>`;
+    L.innerHTML = `<div class="ecran"><div class="subnoapte" id="ft"><h1>${T.titlu}</h1><p class="povf">${T.text}</p><p class="et-i">${T.snur}</p></div><div class="noapte" id="no">${img('final-lumina.jpg', 'Redacția, seara. Tenneșșee doarme cu capul pe perna primită de la Moș Crăciun.')}<button class="snur" id="sn" aria-label="${T.snur}"></button></div></div>`;
     ['final-gol.jpg', 'final-geam.webp', 'final-sst.webp', 'final-palarie.webp', 'final-fuge.webp'].forEach(f => { new Image().src = 'imagini/' + f; });
+    ['gheare', 'chicot'].forEach(k => { if (typeof SUNETE !== 'undefined') desface(k, SUNETE[k]).catch(() => { delete CLIPURI[k]; }); });
     const N = $('#no'), sn = $('#sn'), F = $('#ft'); let y0 = null, vazut = 0, gataS = false, t0;
+    /* luminițele din brad, în % din poză; culorile vin pe rând */
+    const LUMINITE = [[87, 37.8], [85.7, 42.3], [88.1, 43], [84.2, 47.2], [86.7, 48], [89.7, 48.8], [82.7, 53.6], [85.5, 54.3], [88.6, 53.6], [91.4, 55.8], [81, 60], [84.2, 60.7], [87.4, 60.2], [90.6, 61.4], [93.2, 63.2], [79.7, 67], [83, 67.8], [86.6, 67.1], [90.1, 68.2], [94, 68.2]];
     const zice = t => { F.innerHTML = '<p class="et-i"></p>'; schimba(F.firstChild, t); };
     /* pe întuneric: camera goală, apoi ratonul, decupat pe forma geamului (final-geam.webp), ca să stea în spatele lui; deasupra, bezna cu lumina lanternei */
     const stinge = () => {
       if (gataS) return; gataS = true; SFX.clic(); sn.remove();
-      N.innerHTML = `${img('final-gol.jpg', 'Aceeași cameră, pe întuneric')}<div class="geamul" id="ge" data-r="sst">${img('final-sst.webp', 'Mișșișșippi la geam, îmbrăcat în Moș, cu ceasul furat', 'r-sst')}${img('final-palarie.webp', '', 'r-palarie')}${img('final-fuge.webp', '', 'r-fuge')}${Array.from({ length: 14 }, (_, i) => `<i style="left:${45 + (i * 37 % 29)}%;animation-delay:${-(i * 53 % 40) / 10}s;animation-duration:${3 + i % 4 * .7}s"></i>`).join('')}</div><div class="bez" id="bz"></div>`;
-      zice(T.lanterna); N.style.setProperty('--x', '50%'); N.style.setProperty('--y', '78%'); t0 = setTimeout(() => { if (!vazut) { SFX.tictac(8); zice(T.aude); } }, 9000);
+      N.innerHTML = `${img('final-gol.jpg', 'Aceeași cameră, pe întuneric')}<div class="geamul" id="ge" data-r="sst">${img('final-sst.webp', 'Mișșișșippi la fereastră, îmbrăcat în Moș, cu ceasul furat', 'r-sst')}${img('final-palarie.webp', '', 'r-palarie')}${img('final-fuge.webp', '', 'r-fuge')}${Array.from({ length: 14 }, (_, i) => `<i style="left:${45 + (i * 37 % 29)}%;animation-delay:${-(i * 53 % 40) / 10}s;animation-duration:${3 + i % 4 * .7}s"></i>`).join('')}</div><div class="bez stinsa" id="bz"></div><div class="lumb" aria-hidden="true">${LUMINITE.map(([x, y], i) => `<i class="c${i % 4}" style="left:${x}%;top:${y}%;animation-delay:${-(i * 37 % 50) / 10}s"></i>`).join('')}</div>`;
+      /* întâi numai întuneric și luminițele din brad; se aud gheruțe, apoi un chicot; abia după aceea se aprinde lanterna, îndreptată spre Archer */
+      F.innerHTML = ''; const cat = (s, f) => setTimeout(() => { if (N.isConnected && $('#bz') && !vazut) f(); }, s * 1000);
+      N.style.setProperty('--x', '52.4%'); N.style.setProperty('--y', '66%'); cat(1.6, () => { SFX.gheare(); zice(T.aude); }); cat(5.8, () => SFX.chicot(.3)); cat(8.2, aprinde);
+    };
+    /* lanterna; dacă nu-l găsește, ratonul mai zgârie o dată */
+    const aprinde = () => {
+      SFX.declic(); $('#bz').classList.remove('stinsa'); zice(T.lanterna); const iar = () => { t0 = setTimeout(() => { if (vazut || !N.isConnected) return; SFX.gheare(); setTimeout(() => { if (!vazut && N.isConnected) SFX.chicot(.3); }, 3600); iar(); }, 12000); }; iar();
       const misca = e => { const b = N.getBoundingClientRect(), x = (e.clientX - b.x) / b.width, y = (e.clientY - b.y) / b.height; N.style.setProperty('--x', x * 100 + '%'); N.style.setProperty('--y', y * 100 + '%'); if (!vazut && Math.hypot((x - .593) * 1.6, y - .3) < .16) prins(); };
       N.onpointerdown = N.onpointermove = misca;
     };
     /* prins în lumină: „Șșșș!”, își scoate căciula, se lasă sub pervaz, fuge prin fața geamului, apoi rămâne numai ninsoarea */
     const prins = () => {
       vazut = 1; clearTimeout(t0); N.onpointermove = N.onpointerdown = null; const R = $('#ge'), dupa = (s, f) => setTimeout(() => { if (R.isConnected) f(); }, s * 1000);
-      $('#bz').classList.add('prins'); SFX.sst(); SFX.tictac(5); N.insertAdjacentHTML('beforeend', `<div class="sst">${T.sst}</div>`); F.innerHTML = '';
-      dupa(2.4, () => { $('.sst').remove(); R.dataset.r = 'palarie'; SFX.clinc(); });
-      dupa(4.1, () => { R.dataset.r = 'jos'; SFX.puf(); });
+      $('#bz').classList.add('prins'); SFX.sst(); SFX.tictac(5, .025); N.insertAdjacentHTML('beforeend', `<div class="sst">${T.sst}</div>`); F.innerHTML = '';
+      dupa(2.4, () => { $('.sst').remove(); R.dataset.r = 'palarie'; SFX.chicot(.22); });
+      dupa(4.1, () => { R.dataset.r = 'jos'; noise(.2, .14, 900); });
       dupa(4.9, () => { R.dataset.r = 'fuge'; SFX.fuga(); });
       dupa(6.9, () => { R.dataset.r = ''; SFX.clopot(); });
-      dupa(8.6, () => { $('#bz').className = 'bez tot'; N.insertAdjacentHTML('beforeend', `<div class="gen"><b>${T.gata}</b><p>${T.numar2}<small>${T.numar2b}</small></p><div class="row" style="justify-content:center;margin-top:14px"><button class="btn" id="zi">${T.inapoi}</button></div></div>`); SFX.gong(); S.terminat = 1; salveaza(); $('#zi').onclick = () => { SFX.clic(); ecran('meniu'); }; });
+      dupa(8.6, () => { $('#bz').className = 'bez tot'; N.insertAdjacentHTML('beforeend', `<div class="gen"><b>${T.gata}</b><p>${T.numar2}<small>${T.numar2b}</small></p><div class="row" style="justify-content:center;margin-top:14px"><button class="btn" id="zi">${T.inapoi}</button></div></div>`); SFX.gong(); S.terminat = 1; S.din = ''; salveaza(); $('#zi').onclick = () => { SFX.clic(); ecran('meniu'); }; });
     };
     sn.onpointerdown = e => { y0 = e.clientY; try { sn.setPointerCapture(e.pointerId); } catch (x) {} }; sn.onpointermove = e => { if (y0 != null && e.clientY - y0 > 22) stinge(); }; sn.onpointerup = () => { y0 = null; }; sn.onclick = stinge;
   },
