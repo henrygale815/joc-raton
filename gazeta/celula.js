@@ -25,12 +25,12 @@ function vorbeste(linii, gata, fel) {
   const pas = () => {
     if (n !== vorba || !sc.isConnected) return; clearTimeout(ceasVorba);
     const l = linii[i++];
-    if (!l) { urmatoarea = null; poza('nevinovat'); ceasVorba = setTimeout(() => { if (n === vorba) taci(); }, 5000); gata?.(); return; }
+    if (!l) { urmatoarea = null; poza('nevinovat'); ceasVorba = setTimeout(() => { if (n === vorba) taci(); }, 9000); gata?.(); return; }
     const [cine, t] = l, urm = linii[i];
     if (cine === 'tace') { $$('#sc .bal').forEach(b => b.classList.remove('on')); poza('nevinovat'); ceasVorba = setTimeout(pas, 1800); return; }
     if (cine === 'sus' || (cine === 'jos' && linii[i - 2]?.[0] === 'jos')) $$('#sc .b-sus,#sc .b-jos').forEach(b => b.classList.remove('on'));
     balon(cine, t); voce(t, cine); if (cine !== 'paznic') poza(fel || 'vorbeste');
-    const citit = 1000 + 62 * t.length;
+    const citit = 1500 + 85 * t.length;
     // ecoul vine imediat după vorba de sus, apoi rămân amândouă cât să fie citite
     ceasVorba = setTimeout(pas, cine === 'sus' && urm?.[0] === 'jos' ? 420 + 34 * t.length : cine === 'jos' ? citit + 700 : citit + 350);
   };
@@ -38,7 +38,7 @@ function vorbeste(linii, gata, fel) {
 }
 const sefulZice = t => { const e = $('#zs'); if (e) { e.textContent = t; e.classList.remove('nou'); void e.offsetWidth; e.classList.add('nou'); } };
 
-/* locurile în care se ascunde câte un indiciu. La geam sunt două: gratiile și urmele. */
+/* locurile în care se ascunde câte un indiciu. La fereastră sunt două: gratiile și urmele. */
 const LOCURI = ['geam', 'tort', 'scris', 'afis', 'paznic', 'gadila'];
 const facut = k => !!(k === 'geam' ? S.cel.ind.geam && S.cel.ind.urme : S.cel.ind[k]);
 let acum = null;   // indiciul văzut de aproape
@@ -53,14 +53,15 @@ function gasit(k) {
 const punctele = () => { const p = $('#pct'); if (p) p.innerHTML = Object.keys(G.raport.goluri).map(k => `<i class="${deschis(k) ? 'on' : ''}"></i>`).join(''); };
 
 /* ---------- celula ---------- */
-const ZONE = [['geam', 5, 6, 23.5, 57, 'Geamul'], ['calendar', 34, 21, 9, 24, 'Calendarul'], ['afis', 58.4, 14, 13, 35.5, 'Afișul'], ['tort', 58.5, 50, 14, 14, 'Tortul'], ['scris', 28.5, 55, 12, 12.5, 'Perna'], ['paznic', 85.5, 42, 9.5, 37, 'Paznicul'],
+const ZONE = [['geam', 5, 6, 23.5, 57, 'Fereastra'], ['calendar', 34, 21, 9, 24, 'Calendarul'], ['afis', 58.4, 14, 13, 35.5, 'Afișul'], ['tort', 58.5, 50, 14, 14, 'Tortul'], ['scris', 28.5, 55, 12, 12.5, 'Perna'], ['paznic', 85.5, 42, 9.5, 37, 'Paznicul'],
   ['usa', 73.5, 14, 10.5, 34, 'Ușa'], ['ciorap', 77, 48, 5, 21, 'Ciorapul'], ['ghirlanda', 41, 4, 22, 11, 'Ghirlanda'], ['pat', 8, 70, 27, 27, 'Patul']];
 const GLUME = ['usa', 'ciorap', 'ghirlanda', 'pat'];
 const inCadru = (x, y, w, h) => `left:${x}%;top:${y}%;width:${w}%;height:${h}%`;
 const CODITE = '<svg class="v" viewBox="0 0 40 40" preserveAspectRatio="none" aria-hidden="true"><path d="M3 0L18 39L37 0"/></svg><svg class="o" viewBox="0 0 40 40" preserveAspectRatio="none" aria-hidden="true"><path d="M40 4L1 20L40 36"/></svg>';
 const baloane = () => ['sus', 'jos', 'paznic'].map(c => `<div class="bal b-${c}" aria-live="polite"><span></span>${CODITE}</div>`).join('');
 const suspectul = () => ['nevinovat', 'vorbeste', 'gadilat'].map(p => img(`cel-${p}.webp`, '', p)).join('');
-const jos = (text, butoane) => `<div class="jos-cel"><div class="sef">${img('tennessee.jpg', 'Tenneșșee')}<div><p id="zs" aria-live="polite">${text}</p></div></div><div class="alegeri" id="al">${butoane}</div></div>`;
+/* sus: Tenneșșee, cu ce are de spus (și, la nevoie, un buton lângă el); „alegeri” sunt butoanele. De aproape, ele stau chiar în imagine (inPoza). */
+const jos = (text, butoane, langa = '') => `<div class="jos-cel"><div class="sef">${img('tennessee.jpg', 'Tenneșșee')}<div><p id="zs" aria-live="polite">${text}</p></div>${langa}</div><div class="alegeri" id="al">${butoane}</div></div>`;
 
 const POZE_CEL = ['cel-zapada.jpg', 'cel-tort.jpg', 'cel-afis.jpg', 'cel-b-doarme.webp', 'cel-b-saluta.webp', 'cel-b-lesina.webp', 'cel-gata.webp', 'cel-gol.jpg', 'cel-u-pila.webp', 'cel-u-lingura.webp', 'cel-u-periuta.webp', 'cel-u-morcov.webp', 'cel-u-pieptan.webp'];
 Object.assign(ECRANE, {
@@ -75,6 +76,8 @@ Object.assign(ECRANE, {
   dezvaluire(L) { dezvaluie(L); },
 });
 
+const inPoza = () => { const a = $('#al'); a.classList.add('in-poza'); $('#sc').append(a); };
+
 /* de departe: ✓ unde a găsit tot; ? unde mai e ceva de găsit, numai dacă a cerut ajutor */
 function semne() {
   const n = LOCURI.filter(facut).length, pune = (e, k) => { if (!e) return; e.classList.toggle('gata', facut(k)); e.classList.toggle('cauta', ajutor && LOCURI.includes(k) && !facut(k)); };
@@ -86,20 +89,25 @@ function camera() {
   sc.className = 'scena'; sc.dataset.poza = 'nevinovat';
   sc.innerHTML = `${img('cel-celula.jpg', T.alt, 'fundal')}<span class="semn-mic">${SEMNT}</span>
     ${ZONE.map(([k, x, y, w, h, n]) => `<button class="zona" data-z="${k}" style="${inCadru(x, y, w, h)}" aria-label="${n}"></button>`).join('')}
-    <span class="umbra-s"></span><button class="ins" id="ins" aria-label="Cel din celulă">${suspectul()}</button>${baloane()}`;
-  $('#sj').innerHTML = jos(!n ? T.intro : n < LOCURI.length ? T.stadiu.replace('{n}', n) : T.stadiuTot, `${T.intrebari.map(([q], i) => `<button class="chip" data-q="${i}">${q}</button>`).join('')}<button class="chip gad" id="gad">${T.gadila[0]}</button>
-    <span class="capat"><button class="hint" id="sef">${T.sef}</button>${S.cel.iar ? `<button class="btn blue mica" id="zi">${T.ziar}</button>` : ''}<button class="btn mica" id="rap">${T.raport}<span class="pct" id="pct"></span></button></span>`);
+    <span class="umbra-s"></span><button class="ins" id="ins" aria-label="Cel din celulă">${suspectul()}</button>${baloane()}${S.cel.iar ? `<button class="b-ina" id="zi">← ${T.ziar}</button>` : ''}<button class="b-ina dr" id="rap">${T.raport}<span class="pct" id="pct"></span></button>`;
+  $('#sj').innerHTML = jos(!n ? T.intro : n < LOCURI.length ? T.stadiu.replace('{n}', n) : T.stadiuTot, `<b class="et-al">${T.intreaba}</b>${T.intrebari.map(([q], i) => `<button class="chip ${S.cel.intr.includes(i) ? 'pus' : ''}" data-q="${i}">${q}</button>`).join('')}<button class="chip" id="gad">${T.gadila[0]}</button>`, `<button class="hint" id="sef">${T.sef}</button>`);
   punctele(); semne();
-  const gadila = () => { SFX.puf(); vorbeste(T.gadila[1], () => sefulZice(T.gadila[2]), 'gadilat'); gasit('gadila'); };
+  /* de fiecare dată râde altfel: întâi varianta care e indiciu, apoi toate celelalte, pe sărite, și abia după aceea se repetă */
+  const gadila = () => {
+    const V = T.gadila[1], C = S.cel; let ramase = V.map((_, k) => k).filter(k => k && !C.gad.includes(k)); if (!ramase.length) { C.gad = C.gad.slice(-1); ramase = V.map((_, k) => k).filter(k => k && !C.gad.includes(k)); }
+    const k = C.ind.gadila ? ramase[Math.floor(Math.random() * ramase.length)] : 0; if (k) C.gad.push(k); salveaza();
+    SFX.puf(); vorbeste(V[k][0], () => sefulZice(V[k][1]), 'gadilat'); gasit('gadila'); $('#gad').classList.add('pus');
+  };
   $('#ins').onclick = gadila; $('#gad').onclick = gadila;
-  $$('#al [data-q]').forEach(b => b.onclick = () => { b.classList.add('pus'); vorbeste(T.intrebari[+b.dataset.q][1]); });
+  const apasat = b => { const i = +b.dataset.q; b.classList.add('pus'); if (!S.cel.intr.includes(i)) S.cel.intr.push(i); salveaza(); };
+  $$('#al [data-q]').forEach(b => b.onclick = () => { apasat(b); vorbeste(T.intrebari[+b.dataset.q][1]); });
   $$('.zona').forEach(b => b.onclick = () => {
     const k = b.dataset.z; b.classList.remove('arata');
     if (GLUME.includes(k)) { SFX.clic(); taci(); sefulZice(T.glume[k]); return; }
     SFX.pagina(); aproape(k);
   });
   $('#rap').onclick = () => { SFX.pagina(); ecran('raport'); };
-  if ($('#zi')) $('#zi').onclick = () => ecran('ziar', PAG.evadare);
+  if ($('#zi')) $('#zi').onclick = () => ecran('ziar');
   $('#sef').onclick = () => {
     SFX.clic(); const k = ['geam', 'urme', 'tort', 'scris', 'afis', 'paznic', 'gadila'].find(x => !S.cel.ind[x]) || 'toate';
     ajutor = k !== 'toate'; semne(); sefulZice(T.sfaturi[k]); if (ajutor) $('#zs').innerHTML += ' ' + T.unde; $$('.arata').forEach(e => e.classList.remove('arata'));
@@ -112,75 +120,77 @@ function aproape(k) {
   vorba++; clearTimeout(ceasVorba); urmatoarea = null;
   const sc = $('#sc'), gataDeja = facut(k); sc.className = 'scena aproape ' + k; sc.dataset.poza = 'nevinovat'; acum = k;
   APROAPE[k](sc, $('#sj'), G.celula[k]); $('#zs').insertAdjacentHTML('beforebegin', `<b class="intr" id="intr">${G.celula.intrebare}</b>`); if (gataDeja) bifat(k === 'calendar' ? G.celula.semnGasit : G.celula.gasitSus);
-  sc.insertAdjacentHTML('beforeend', `<button class="b-ina" id="ina">← ${G.celula.inapoi}</button>`); $('#ina').onclick = () => { SFX.clic(); camera(); };
+  inPoza(); sc.insertAdjacentHTML('beforeend', `<button class="b-ina" id="ina">← ${G.celula.inapoi}</button>`); $('#ina').onclick = () => { SFX.clic(); camera(); }; if (gataDeja && k !== 'calendar') drumInapoi();
 }
-/* după ce indiciul e rezolvat, șeful trage concluzia și apare drumul înapoi */
-const incheie = (k, text, buton = '') => { sefulZice(text); gasit(k); const a = $('#al'); a.innerHTML = `${buton}<span class="capat"><span class="bilet-r">${G.celula.gasit}</span><button class="btn mica" id="gt">${G.celula.inapoi}</button></span>`; $('#gt').onclick = () => { SFX.clic(); camera(); }; };
+/* un singur buton de întoarcere, sus în stânga: când indiciul e rezolvat, se aprinde */
+const drumInapoi = () => $('#ina')?.classList.add('gata');
+/* după ce indiciul e rezolvat, șeful trage concluzia și se aprinde drumul înapoi */
+const incheie = (k, text) => { sefulZice(text); gasit(k); $('#al').innerHTML = ''; drumInapoi(); };
 
 /* urmele sunt pictate în poză (cel-zapada.jpg). Peste ele se adaugă numai locul de atins, o lumină colorată pe fiecare urmă atinsă și bifa.
-   p = [x, y, mărimea] pentru fiecare urmă, măsurate pe poză la 1500 x 844; b = locul bifei */
+   p = [x, y, mărimea] pentru fiecare urmă, măsurate pe poză la 1500 x 844; b = locul bifei; c = cercul din jurul rândului [centrul, raza lată, raza lungă, înclinarea] */
 const DRUM = [
-  { vine: 1, cul: '#2f6fc4', b: [528, 344], p: [[455, 335, .84], [438, 435, 1.14], [522, 518, 1.42], [476, 611, 1.69]] },
-  { vine: 1, cul: '#d0402f', b: [776, 330], p: [[706, 321, .81], [697, 432, 1.13], [779, 518, 1.42], [721, 614, 1.7]] },
-  { vine: 0, cul: '#c27a12', b: [984, 300], p: [[964, 585, 2.77], [1055, 497, 2.28], [974, 401, 1.78], [1055, 306, 1.26]] }];
-const URME = DRUM.reduce((n, d) => n + d.p.length, 0);
+  { vine: 1, cul: '#2f6fc4', b: [528, 344], c: [478, 480, 108, 212, -6], p: [[455, 335, .84], [438, 435, 1.14], [522, 518, 1.42], [476, 611, 1.69]] },
+  { vine: 1, cul: '#d0402f', b: [776, 330], c: [733, 474, 108, 218, -5], p: [[706, 321, .81], [697, 432, 1.13], [779, 518, 1.42], [721, 614, 1.7]] },
+  { vine: 0, cul: '#c27a12', b: [984, 300], c: [1012, 452, 138, 232, 8], p: [[964, 585, 2.77], [1055, 497, 2.28], [974, 401, 1.78], [1055, 306, 1.26]] }];
 const urmeSvg = () => `<svg class="urme-s" id="us" viewBox="0 0 1500 844" role="img" aria-label="Trei rânduri de urme în zăpadă"><defs>${DRUM.map((d, r) => `<radialGradient id="lum${r}"><stop offset="0" stop-color="${d.cul}" stop-opacity=".62"/><stop offset=".55" stop-color="${d.cul}" stop-opacity=".34"/><stop offset="1" stop-color="${d.cul}" stop-opacity="0"/></radialGradient>`).join('')}</defs>
-  ${DRUM.map((d, r) => `<g class="rand" data-r="${r}">${d.p.map(([x, y, s]) => `<ellipse cx="${x}" cy="${y}" rx="${(31 * s).toFixed(1)}" ry="${(25 * s).toFixed(1)}" fill="url(#lum${r})"/>`).join('')}<g class="bifa" transform="translate(${d.b})"><circle r="25"/><path d="M-11 1L-3 10L12 -9"/></g></g>`).join('')}</svg>`;
+  ${DRUM.map((d, r) => `<g class="rand" data-r="${r}">${d.p.map(([x, y, s]) => `<ellipse cx="${x}" cy="${y}" rx="${(31 * s).toFixed(1)}" ry="${(25 * s).toFixed(1)}" fill="url(#lum${r})"/>`).join('')}<g class="inel-r" transform="translate(${d.c[0]} ${d.c[1]}) rotate(${d.c[4]})"><ellipse rx="${d.c[2]}" ry="${d.c[3]}"/><ellipse rx="${d.c[2]}" ry="${d.c[3]}"/></g><g class="bifa" transform="translate(${d.b})"><circle r="25"/><path d="M-11 1L-3 10L12 -9"/></g></g>`).join('')}</svg>`;
 
 const APROAPE = {
-  /* geamul: același ca în celulă, cu patru gratii, două tăiate. Pervazul și zăpada se văd împreună, iar David poate începe cu oricare.
+  /* fereastra: aceeași ca în celulă, cu patru gratii, două tăiate. Pervazul și zăpada se văd împreună, iar David poate începe cu oricare.
      Gratiile tăiate se pot atinge și jos, și sus; bifa stă pe bucata de jos. */
   geam(sc, sj, T) {
     const U = G.celula.urme, I = S.cel.ind, a = new Set(I.geam ? ['gratie1', 'gratie2', 'praf'] : []), prima = k => $(`#sc .zona[data-z="${k}"]`);
-    sc.innerHTML = `${img('cel-zapada.jpg', 'Geamul: patru gratii, două tăiate la mijloc, o bucată de gratie pe pervaz, praf de fier și, afară, trei rânduri de urme în zăpadă.', 'fundal')}${urmeSvg()}
+    sc.innerHTML = `${img('cel-zapada.jpg', 'Fereastra: patru gratii, două tăiate la mijloc, o bucată de gratie pe pervaz, praf de fier și, afară, trei rânduri de urme în zăpadă.', 'fundal')}${urmeSvg()}
       ${[['bucata', 47, 79, 19, 19, 'O bucată de gratie'], ['gratie1', 38.6, 60, 6.6, 28, 'Gratia tăiată din stânga'], ['gratie1', 37, 0, 6.6, 26, 'Partea ei de sus'], ['gratie2', 55.3, 57, 6.4, 24, 'Gratia tăiată din dreapta'], ['gratie2', 56.3, 0, 6.6, 34, 'Partea ei de sus'], ['praf', 30, 80, 9, 12, 'Praful de fier'], ['praf', 61.4, 82, 8, 9, 'Praful de fier']].map(([k, x, y, w, h, n]) => `<button class="zona" data-z="${k}" style="${inCadru(x, y, w, h)}" aria-label="${n}"></button>`).join('')}`;
     a.forEach(k => prima(k).classList.add('gata'));
-    sj.innerHTML = jos(T.cum, ''); const svg = $('#us'), rand = r => svg.querySelector(`[data-r="${r}"]`), urma = (r, i) => rand(r).children[i]; let gata = I.urme ? 3 : 0, asteapta = -1, socoteala = false; const coada = [];
+    sj.innerHTML = jos(T.cum, ''); const svg = $('#us'), rand = r => svg.querySelector(`[data-r="${r}"]`), urma = (r, i) => rand(r).children[i];
+    let gata = I.urme ? 3 : 0, inceput = -1, asteapta = -1, socoteala = false, cit = null;   // rândul început, rândul despre care e întrebarea, socoteala de la sfârșit, ce urmează după „Mai departe”
     if (I.urme) DRUM.forEach((d, r) => rand(r).classList.add('stiut'));
-    const nuE = b => { SFX.gresit(); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); };
+    const nuE = b => { SFX.gresit(); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); }, liber = () => asteapta < 0 && !socoteala;
+    /* un răspuns nu se schimbă singur: rămâne pe ecran până când David apasă „Mai departe” */
+    /* butoanele despre un rând de urme stau lângă cercul lui (langa0, langa1, langa2); celelalte, jos, la mijloc */
+    const pune = (h, loc = '') => { const al = $('#al'); al.className = 'alegeri in-poza ' + loc; al.innerHTML = h; };
+    const citeste = (t, f, loc) => { sefulZice(t); cit = f; pune(`<button class="b-ina pulse2" id="cit">${U.maiDeparte}</button>`, loc); $('#cit').onclick = () => { SFX.clic(); cit = null; pune(''); f(); }; };
     /* ce mai e de făcut aici: întâi se citește concluzia, apoi vine îndemnul */
-    const maiDeparte = concluzie => {
-      if (I.geam && I.urme) { incheie('urme', concluzie || T.tot); return; }
-      sefulZice(concluzie); $('#al').innerHTML = '';
-      setTimeout(() => { if (svg.isConnected && asteapta < 0 && !socoteala) sefulZice(I.geam ? T.maiUrme : T.maiPervaz); }, 3200);
-    };
+    const indemn = () => sefulZice(I.geam ? T.maiUrme : T.maiPervaz);
+    const maiDeparte = concluzie => { if (I.geam && I.urme) incheie('urme', concluzie || T.tot); else if (concluzie) citeste(concluzie, indemn); else indemn(); };
     if (I.geam && I.urme) maiDeparte(); else if (I.geam) sefulZice(T.maiUrme);
 
     $$('#sc .zona').forEach(b => b.onclick = () => {
       const k = b.dataset.z; k === 'praf' ? SFX.puf() : (tone(1480, .9, 'triangle', .16), tone(2210, .7, 'sine', .08, .02));
-      if (k === 'bucata') { if (asteapta < 0 && !socoteala) sefulZice(T.bucata); return; }
-      prima(k).classList.add('gata');
-      if (asteapta >= 0 || socoteala) { a.add(k); if (a.size === 3) gasit('geam'); return; }
-      sefulZice(T[k]); if (a.has(k)) return; a.add(k); if (a.size < 3) return;
-      gasit('geam'); setTimeout(() => { if (b.isConnected && asteapta < 0 && !socoteala) maiDeparte(T.gata); }, 1900);
+      if (k === 'bucata') { if (liber()) sefulZice(T.bucata); return; }
+      const noua = !a.has(k); a.add(k); prima(k).classList.add('gata');
+      if (noua && a.size === 3) { gasit('geam'); if (liber()) citeste(T[k], () => maiDeparte(T.gata)); } else if (liber()) sefulZice(T[k]);
     });
 
-    /* fiecare urmă se atinge; merge și cu degetul tras peste ele. Când un rând e întreg, vine întrebarea. */
-    const catePuse = () => $$('.rand .atins').length, socotite = () => { if (asteapta < 0 && !socoteala && gata < 3) $('#al').innerHTML = `<span class="bilet-r">${U.numar.replace('{n}', catePuse()).replace('{tot}', URME)}</span>`; };
-    const atinge = e => {
-      if (gata === 3) return; const b = svg.getBoundingClientRect(), x = (e.clientX - b.x) / b.width * 1500, y = (e.clientY - b.y) / b.height * 844; let r = -1, i = -1, d0 = 1;
+    /* urmele: câte un rând odată. Se ating una câte una sau cu degetul tras peste ele; când rândul e întreg, e încercuit și vine întrebarea despre el. */
+    const numara = r => pune(`<span class="bilet-r">${U.numar.replace('{n}', rand(r).querySelectorAll('.atins').length).replace('{tot}', DRUM[r].p.length)}</span>`, 'colt');
+    const atinge = (e, apasat) => {
+      if (gata === 3 || asteapta >= 0) return; const b = svg.getBoundingClientRect(), x = (e.clientX - b.x) / b.width * 1500, y = (e.clientY - b.y) / b.height * 844; let r = -1, i = -1, d0 = 1;
       DRUM.forEach((d, q) => d.p.forEach(([px, py, s], j) => { const h = Math.hypot((px - x) / (27 * s + 20), (py - y) / (23 * s + 20)); if (h < d0) { d0 = h; r = q; i = j; } }));
-      if (r < 0 || urma(r, i).classList.contains('atins')) return;
-      urma(r, i).classList.add('atins'); noise(.07, .34, 1500 + Math.random() * 900); if (catePuse() === 1 && asteapta < 0) sefulZice(U.cum); socotite();
-      if (DRUM[r].p.every((_, j) => urma(r, j).classList.contains('atins'))) { SFX.clinc(); if (asteapta < 0) intreaba(r); else coada.push(r); }
+      if (r < 0 || rand(r).classList.contains('stiut') || urma(r, i).classList.contains('atins')) return;
+      if (inceput >= 0 && r !== inceput) { if (apasat) { SFX.clic(); sefulZice(U.altul); const g = rand(inceput); g.classList.remove('unde'); void g.getBoundingClientRect(); g.classList.add('unde'); } return; }
+      if (inceput < 0) { inceput = r; cit = null; $$('.rand.cerc').forEach(g => g.classList.remove('cerc')); sefulZice(U.cum); }
+      urma(r, i).classList.add('atins'); rand(r).classList.remove('unde'); noise(.07, .34, 1500 + Math.random() * 900); numara(r);
+      if (DRUM[r].p.every((_, j) => urma(r, j).classList.contains('atins'))) { SFX.clinc(); inceput = -1; intreaba(r); }
     };
     let tras = false;
-    svg.onpointerdown = e => { e.preventDefault(); tras = true; try { svg.setPointerCapture(e.pointerId); } catch (x) {} atinge(e); };
+    svg.onpointerdown = e => { e.preventDefault(); tras = true; try { svg.setPointerCapture(e.pointerId); } catch (x) {} atinge(e, true); };
     svg.onpointermove = e => { if (tras) atinge(e); }; svg.onpointerup = svg.onpointercancel = () => { tras = false; };
     const intreaba = r => {
-      asteapta = r; rand(r).classList.add('acum'); sefulZice(U.intreb);
-      $('#al').innerHTML = `<button class="btn mica" data-v="1">${U.vin}</button><button class="btn mica" data-v="0">${U.pleaca}</button>`;
+      asteapta = r; tras = false; rand(r).classList.add('acum', 'cerc'); sefulZice(U.intreb);
+      pune(`<button class="b-ina" data-v="1">${U.vin}</button><button class="b-ina" data-v="0">${U.pleaca}</button>`, 'langa' + r);
       $$('#al [data-v]').forEach(b => b.onclick = () => {
         if (+b.dataset.v !== DRUM[r].vine) { nuE(b); sefulZice(U.gresit); return; }
-        rand(r).classList.remove('acum'); rand(r).classList.add('stiut'); asteapta = -1; gata++; SFX.stampila(); $('#al').innerHTML = '';
-        sefulZice(DRUM[r].vine ? U.bine[$$('.rand.stiut').filter(x => +x.dataset.r < 2).length - 1] : U.bine[2]);
-        if (gata === 3) { socoteala = true; setTimeout(socoteste, 1900); return; }
-        setTimeout(() => { if (!svg.isConnected || asteapta >= 0) return; if (coada.length) intreaba(coada.shift()); else { sefulZice(U.mai); socotite(); } }, 1900);
+        rand(r).classList.remove('acum'); rand(r).classList.add('stiut'); asteapta = -1; gata++; SFX.stampila(); socoteala = gata === 3;
+        const raspuns = DRUM[r].vine ? U.bine[$$('.rand.stiut').filter(x => +x.dataset.r < 2).length - 1] : U.bine[2];
+        citeste(raspuns, () => { rand(r).classList.remove('cerc'); if (gata === 3) socoteste(); else sefulZice(U.mai); }, 'langa' + r);
       });
     };
     const socoteste = () => {
-      if (!svg.isConnected) return; sefulZice(U.socoteala);
-      $('#al').innerHTML = [1, 2, 3].map(n => `<button class="btn mica nr" data-n="${n}">${n}</button>`).join('');
+      sefulZice(U.socoteala);
+      pune([1, 2, 3].map(n => `<button class="b-ina nr" data-n="${n}">${n}</button>`).join(''));
       $$('#al [data-n]').forEach(b => b.onclick = () => { const n = +b.dataset.n; if (n !== 2) { nuE(b); sefulZice(U['nu' + n]); return; } socoteala = false; gasit('urme'); maiDeparte(U.gata); });
     };
   },
@@ -212,9 +222,9 @@ const APROAPE = {
 
   scris(sc, sj, T) {
     sc.innerHTML = `<div class="zoom-pat"></div><div class="reteta"><h2>${T.titlu}</h2>${T.randuri.map(([a, b], i) => `<button data-i="${i}"><i></i><span class="m">${a}</span> <span class="s">${b}</span></button>`).join('')}</div>`;
-    sj.innerHTML = jos(T.cum, ''); const B = $$('.reteta button'), da = new Set(S.cel.ind.scris ? [2, 3] : []); da.forEach(i => B[i].classList.add('da')); if (da.size) incheie('scris', T.gata);
+    sj.innerHTML = jos(T.cum, ''); const B = $$('.reteta button'); if (S.cel.ind.scris) { B[2].classList.add('da'); incheie('scris', T.gata); }
     B.forEach((b, i) => b.onclick = () => {
-      if (i === 2 || i === 3) { if (da.has(i)) { SFX.clic(); return; } da.add(i); b.classList.add('da'); if (da.size === 2) incheie('scris', T.gata); else { SFX.clanc(); sefulZice(T.una); } return; }
+      if (i === 2 || i === 3) { b.classList.add('da'); if (S.cel.ind.scris) SFX.clic(); else { SFX.clanc(); incheie('scris', T.gata); } return; }
       SFX.clic(); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake', 'citit'); if (!S.cel.ind.scris) sefulZice(T.nu[i]); });
   },
 
@@ -228,17 +238,17 @@ const APROAPE = {
     $$('.ins.mare .zona').forEach(b => b.onclick = () => {
       const k = b.dataset.z, f = $(`[data-f="${k}"]`); f.classList.add(k === 'palarie' ? 'ok' : 'nu'); k === 'palarie' ? SFX.clic() : SFX.stampila(); if (k !== 'palarie') v.add(k); const plin = v.size >= 3;
       $$(`.ins.mare [data-z="${k}"]`).forEach(z => z.classList.add('gata'));
-      vorbeste(T.spun[k]); if (plin && !$('#gt')) incheie('afis', T.gata); if (k === 'palarie') sefulZice(T.palarie);
+      vorbeste(T.spun[k]); if (plin && !$('#ina.gata')) incheie('afis', T.gata); if (k === 'palarie') sefulZice(T.palarie);
     });
   },
 
   paznic(sc, sj, T) {
-    let n = S.cel.ind.paznic ? 3 : 0; const a = new Set();
+    let n = S.cel.ind.paznic ? 3 : 0; const a = S.cel.pazn;
     sc.innerHTML = `<div class="perete usa"></div><button class="bufnita" id="bu" aria-label="Paznicul">${img('cel-b-doarme.webp', 'O bufniță cu șapcă și chei, adormită pe un scaun', 'd')}${img('cel-b-saluta.webp', 'Bufnița salută, cu un ochi închis', 't')}</button><b class="zzz">Zzz</b>${baloane()}`;
     sj.innerHTML = jos(n === 3 ? T.treaz : T.cum, '');
-    const treaz = () => { sc.classList.add('treaz'); $('#al').innerHTML = T.intrebari.map(([q], i) => `<button class="chip" data-q="${i}">${q}</button>`).join('') + `<span class="capat"><span class="bilet-r">${G.celula.gasit}</span><button class="btn mica" id="gt">${G.celula.inapoi}</button></span>`;
-      $('#gt').onclick = () => { SFX.clic(); camera(); }; gasit('paznic');   // îl știe din clipa în care îl trezește, oricât de repede pleacă
-      $$('#al [data-q]').forEach(b => b.onclick = () => { b.classList.add('pus'); a.add(b.dataset.q); vorbeste([['paznic', T.intrebari[+b.dataset.q][1]]], () => { if (a.size === 3) sefulZice(T.gata); }); }); };
+    const treaz = () => { sc.classList.add('treaz'); $('#al').innerHTML = T.intrebari.map(([q], i) => `<button class="chip ${a.includes(i) ? 'pus' : ''}" data-q="${i}">${q}</button>`).join('');
+      gasit('paznic'); drumInapoi();   // îl știe din clipa în care îl trezește, oricât de repede pleacă
+      $$('#al [data-q]').forEach(b => b.onclick = () => { const i = +b.dataset.q; b.classList.add('pus'); if (!a.includes(i)) a.push(i); salveaza(); vorbeste([['paznic', T.intrebari[i][1]]], () => { if (a.length === T.intrebari.length) sefulZice(T.gata); }); }); };
     if (n === 3) treaz(); else SFX.sforait();
     $('#bu').onclick = () => { const b = $('#bu'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); if (n >= 3) { SFX.puf(); return; } vorbeste([['paznic', T.trezire[n]]]); n++; if (n === 3) { SFX.puf(); treaz(); sefulZice(T.treaz); } };
   },
@@ -246,7 +256,13 @@ const APROAPE = {
   calendar(sc, sj, T) {
     const zi = i => i < 1 || i > 31 ? '<i></i>' : i === 24 ? `<i class="mare24">${T.tort}</i>` : i === 25 ? `<i class="pa">${T.pa}</i>` : `<i class="${i < 24 ? 'taiat' : ''}">${i}</i>`;   // 1 decembrie 2026 e marți
     sc.innerHTML = `<div class="perete"></div><div class="calend"><i class="inel"></i><i class="inel"></i><div class="luna">DECEMBRIE</div><div class="zilele">${Array.from({ length: 35 }, (_, i) => zi(i)).join('')}</div><button class="semn-c" id="sm" aria-label="Un semn mic, în colț">${SEMNT}</button></div>`;
-    sj.innerHTML = jos(T.cum, ''); $('#sm').onclick = () => { SFX.tictac(5); $('#sm').classList.add('vazut'); sefulZice(T.semn); S.cel.ind.calendar = S.semnT = 1; salveaza(); bifat(G.celula.semnGasit); };
+    sj.innerHTML = jos(T.cum, ''); const C = $('.calend');
+    /* atins, semnul vine la mijlocul imaginii, de cinci ori mai mare; încă o atingere îl pune la loc */
+    $('#sm').onclick = () => {
+      if (C.classList.contains('marit')) { SFX.clic(); C.classList.remove('marit'); return; }
+      const r = sc.getBoundingClientRect(), b = $('#sm').getBoundingClientRect(); C.style.setProperty('--dx', r.x + r.width / 2 - b.x - b.width / 2 + 'px'); C.style.setProperty('--dy', r.y + r.height / 2 - b.y - b.height / 2 + 'px');
+      C.classList.add('marit'); SFX.tictac(5); sefulZice(T.semn); S.cel.ind.calendar = S.semnT = 1; salveaza(); bifat(G.celula.semnGasit);
+    };
   },
 };
 
@@ -254,9 +270,8 @@ const APROAPE = {
 let golAcum = null;
 function raportul(L) {
   const R = G.raport, r = S.cel.rap, chei = Object.keys(R.goluri), plin = () => chei.every(k => r[k] != null);
-  const urmator = () => chei.find(k => deschis(k) && r[k] == null) || null;
-  if (!golAcum || !deschis(golAcum) || r[golAcum] != null) golAcum = urmator();
-  L.innerHTML = `<div class="ecran cel"><div class="foaie-r"><h1>${R.titlu}</h1><div id="ft"></div><p class="semnat">${R.semnat}</p></div><div id="sj">${jos((S.cel.gres || []).length ? R.repara : plin() ? R.plin : cateDeschise() ? R.cum : R.goluri.cati[3], '')}</div></div>`;
+  golAcum = null;   // cuvintele apar numai când David atinge un spațiu
+  L.innerHTML = `<div class="ecran cel"><div class="foaie-r"><button class="b-ina" id="ic">← ${G.celula.inapoi}</button><h1>${R.titlu}</h1><div id="ft"></div><div class="jos-r"><button class="btn mica trimite" id="tr">${R.trimite}</button><p class="semnat">${R.semnat}</p></div></div><div id="sj">${jos((S.cel.gres || []).length ? R.repara : plin() ? R.plin : cateDeschise() ? R.cum : R.goluri.cati[3], '')}</div></div>`;
   const LACAT = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 7h10v7H3zM5 7V5a3 3 0 0 1 6 0v2"/></svg>';
   const gol = k => {
     const d = deschis(k), v = r[k] != null ? R.goluri[k][1][r[k]] : '', c = [v && 'plin', !d && 'inchis', golAcum === k && 'acum', (S.cel.gres || []).includes(k) && 'gres'].filter(Boolean).join(' ');
@@ -264,27 +279,39 @@ function raportul(L) {
   };
   const scrie = () => {
     $('#ft').innerHTML = R.text.map(t => `<p>${t.replace(/\{(\w+)\}/g, (_, k) => gol(k))}</p>`).join('');
-    const variante = golAcum ? R.goluri[golAcum][1].map((t, i) => `<button class="btn mica" data-o="${i}">${t}</button>`).join('') : '';
-    $('#al').innerHTML = `${variante}<span class="capat"><button class="btn blue mica" id="ic">${G.celula.inapoi}</button><button class="btn mica trimite ${plin() ? 'pulse2' : ''}" id="tr" ${plin() ? '' : 'disabled'}>${R.trimite}</button></span>`;
-    $$('.gol').forEach(b => b.onclick = () => { const k = b.dataset.k; if (!deschis(k)) { SFX.gresit(); sefulZice(R.goluri[k][3]); return; } SFX.clic(); golAcum = k; sefulZice((S.cel.gres || []).includes(k) ? R.goluri[k][3] : R.cum); scrie(); });
-    $$('#al [data-o]').forEach(b => b.onclick = () => {
+    $('#tr').classList.toggle('pulse2', plin()); $('#tr').disabled = !plin();
+    $$('.gol').forEach(b => b.onclick = () => { const k = b.dataset.k; if (!deschis(k)) { SFX.gresit(); sefulZice(R.goluri[k][3]); return; } SFX.clic(); if (golAcum === k) { golAcum = null; scrie(); return; } golAcum = k; sefulZice((S.cel.gres || []).includes(k) ? R.goluri[k][3] : R.cum); scrie(); });
+    optiuni(); const nascut = performance.now(); $$('.optiuni [data-o]').forEach(b => b.onclick = () => {
+      if (performance.now() - nascut < 280) return;   // o atingere dublă nu alege și la spațiul următor
       const k = golAcum; r[k] = +b.dataset.o; S.cel.gres = (S.cel.gres || []).filter(x => x !== k); SFX.litera(); setTimeout(SFX.litera, 90);
-      golAcum = urmator(); salveaza(); if (!S.cel.gres.length && plin()) sefulZice(R.plin); scrie(); $(`.gol[data-k="${k}"]`).classList.add('scris');
+      golAcum = null; salveaza(); if (!S.cel.gres.length && plin()) sefulZice(R.plin); scrie(); $(`.gol[data-k="${k}"]`).classList.add('scris');
     });
-    $('#ic').onclick = () => { SFX.pagina(); ecran('celula'); };
-    $('#tr').onclick = trimiteRaportul;
   };
+  $('#ic').onclick = () => { SFX.pagina(); ecran('celula'); };
+  $('.foaie-r').onclick = e => { if (golAcum && !e.target.closest('button,.optiuni')) { golAcum = null; scrie(); } };
+  /* cuvintele din care alege apar într-un balon, chiar deasupra spațiului; dacă sus nu e loc, dedesubt */
+  const optiuni = () => {
+    $('.optiuni')?.remove(); if (!golAcum) return; const F = $('.foaie-r');
+    F.insertAdjacentHTML('beforeend', `<div class="optiuni" role="group" aria-label="Alege">${R.goluri[golAcum][1].map((t, i) => `<button class="btn mica" data-o="${i}">${t}</button>`).join('')}<i></i></div>`); asaza();
+  };
+  const asaza = () => {
+    const O = $('.optiuni'), F = $('.foaie-r'), g = golAcum && $(`.gol[data-k="${golAcum}"]`); if (!O || !g) return;
+    const x = g.offsetLeft + g.offsetWidth / 2, w = O.offsetWidth, s = Math.max(6, Math.min(F.clientWidth - w - 6, x - w / 2)), sus = g.offsetTop - O.offsetHeight - 13;
+    const incape = F.getBoundingClientRect().top + sus > 4; O.classList.toggle('sub', !incape); O.style.left = s + 'px'; O.style.top = (incape ? sus : g.offsetTop + g.offsetHeight + 13) + 'px'; O.lastElementChild.style.left = x - s + 'px';
+  };
+  const R0 = new ResizeObserver(() => { if ($('.foaie-r')) asaza(); else R0.disconnect(); }); R0.observe($('.foaie-r')); document.fonts?.ready.then(asaza);
   const trimiteRaportul = () => {
     const rele = chei.filter(k => r[k] !== R.goluri[k][2]), n = rele.length;
     if (!n) { SFX.stampila(); S.cel.scris = 1; S.cel.gres = []; golAcum = null; ecran('dezvaluire'); return; }
     S.cel.gres = rele; golAcum = null; salveaza(); proba(rele);
   };
+  $('#tr').onclick = trimiteRaportul;
   /* raport greșit: tiparnița scoate o probă, cu titlurile care ar ieși. Apoi rândurile greșite rămân subliniate. */
   const proba = rele => {
     const n = rele.length, F = $('.foaie-r'), titluri = rele.map(k => R.titluri[R.goluri[k][1][r[k]]]).slice(0, 4);
-    F.outerHTML = `<div class="proba-t"><b class="pm">GAZETA MIȘȘIȘȘIPPI</b><h1>${titluri[0]}</h1>${titluri.length > 1 ? `<div class="pt">${titluri.slice(1).map(t => `<h2>${t}</h2>`).join('')}</div>` : ''}<span class="stampila">${R.proba}</span></div>`;
+    F.outerHTML = `<div class="proba-t"><b class="pm">GAZETA MIȘȘIȘȘIPPI</b><h1>${titluri[0]}</h1>${titluri.length > 1 ? `<div class="pt">${titluri.slice(1).map(t => `<h2>${t}</h2>`).join('')}</div>` : ''}<span class="stampila">${R.proba}</span><button class="btn mica pulse2" id="rp">${R.inapoi}</button></div>`;
     SFX.tipar(); setTimeout(SFX.tuse, 900); sefulZice(R.gresit.replace('{n}', n === 1 ? R.unul : `${R.multe[n]} ${R.leaga}`).replace('{s}', R.subliniat[n === 1 ? 0 : 1]));
-    $('#al').innerHTML = `<span class="capat"><button class="btn mica pulse2" id="rp">${R.inapoi}</button></span>`; $('#rp').onclick = () => { SFX.pagina(); raportul(L); };
+    $('#rp').onclick = () => { SFX.pagina(); raportul(L); };
   };
   scrie();
 }
@@ -294,12 +321,12 @@ function dezvaluie(L) {
   const T = G.dezvaluire, R = T.replici;
   L.innerHTML = `<div class="ecran cel"><div class="scena" id="sc" data-poza="nevinovat">${img('cel-celula.jpg', '', 'fundal')}${img('cel-gol.jpg', '', 'fundal gol2')}<span class="semn-mic">${SEMNT}</span><span class="umbra-s"></span><div class="ins" id="ins">${suspectul()}</div>
     ${img('cel-gata.webp', 'Paltonul se deschide: Mișși cade deasupra, Șșippi dedesubt', 'gata-r')}<span class="lesin">${img('cel-b-lesina.webp', 'Paznicul leșină')}</span>${baloane()}</div><div id="sj">${jos(T.inceput, '')}</div></div>`;
-  const sc = $('#sc'), viu = () => sc.isConnected, dupa = (ms, f) => setTimeout(() => { if (viu()) f(); }, ms);
+  inPoza(); const sc = $('#sc'), viu = () => sc.isConnected, dupa = (ms, f) => setTimeout(() => { if (viu()) f(); }, ms);
   sc.addEventListener('click', () => { if (urmatoarea) urmatoarea(); });
   sc.classList.add('tremura');
   [0, 1, 2].forEach(i => dupa(700 + i * 520, () => { noise(.05, .5, 5000); tone(900 + i * 260, .09, 'square', .09); sc.insertAdjacentHTML('beforeend', `<i class="nasture n${i}"></i>`); }));
   const buton = () => {
-    sefulZice(T.sef); SFX.bravo(); $('#al').innerHTML = `<span class="capat"><button class="btn pulse2" id="tp">${S.cel.iar ? G.celula.ziar : T.buton}</button></span>`; $('#tp').onclick = () => { vorba++; clearTimeout(ceasVorba); urmatoarea = null; S.cel.iar ? ecran('ziar', PAG.evadare) : ecran('video'); };
+    sefulZice(T.sef); SFX.bravo(); $('#al').innerHTML = `<button class="b-ina gata" id="tp">${S.cel.iar ? G.celula.ziar : T.buton}</button>`; $('#tp').onclick = () => { vorba++; clearTimeout(ceasVorba); urmatoarea = null; ecran(S.cel.iar ? 'ziar' : 'video'); };
   };
   dupa(2500, () => { sc.classList.remove('tremura'); sc.classList.add('desfacut'); SFX.puf(); SFX.buf(); });
   dupa(3400, () => vorbeste(R.slice(0, 2), () => {
