@@ -14,7 +14,7 @@ const CHEIE = 'gazeta-nr1-d';
 const nou = () => ({ ecran: DEMO ? 'acasa' : 'poarta', p: 1, g: {}, semnT: 0, cio: 0, stampile: [], citite: [], terminat: 0, din: '', iglu: 0,
   poarta: { rot: 0, cod: [], gres: 0, tip: 0, deschis: 0 }, cel: { ind: {}, rap: {}, tip: '', scris: 0, iar: 0, intrat: 0, intr: [], pazn: [], gad: [] },
   ce: { pas: 1, gasite: [], puse: [], nu: [], tip: 0, luna: 0, x: 53.5, y: 24 }, anunturi: [], cand: { ord: [3, 4, 0, 1, 2], pas: 1, tip: 0, rau: 0 }, hot: [],
-  tiparnita: { pas: 'cere', cheieOk: 0, rot: 0, cod: [], gres: 0, tip: 0, titlu: -1 }, palarie: 0, cap: '', ghiciri: [], note: false });
+  tiparnita: { pas: 'cere', cheieOk: 0, cifre: [5, 5], rot: 0, cod: [], gres: 0, tip: 0, titlu: -1 }, palarie: 0, cap: '', ghiciri: [], note: false });
 let S = nou();
 const salveaza = () => { try { localStorage.setItem(CHEIE, JSON.stringify(S)); } catch (e) {} };
 const reia = () => { try { return JSON.parse(localStorage.getItem(CHEIE)); } catch (e) { return null; } };
@@ -51,11 +51,28 @@ const aproba = (k = ORDINE[S.p]) => `<div class="aproba">${gata(k) ? `<button cl
 const lasaStampila = () => { const k = ORDINE[S.p], b = $('#pune'); if (b) b.onclick = () => { S.citite.push(k); salveaza(); PAGINI[k](); stampileaza(); }; };
 /* misiunea unei pagini stă mereu sus, deasupra locului în care se lucrează: capul lui Tenneșșee, eticheta și instrucțiunea */
 const misiune = (t, k = ORDINE[S.p], c = '') => {
-  const b = gata(k), n = Math.min(ULTIMA, PAG[k] + 1);
+  const b = gata(k), n = Math.min(ULTIMA, PAG[k] + 1); queueMicrotask(() => tineLoc(SPUSE[k]?.() || []));
   return `<div class="mis ${b ? 'bun' : ''} ${c}" id="mis">${img('tennessee-cap.webp', 'Tenneșșee')}<div><b class="et ${felul(k)}">${eticheta(k)}</b><p id="mist" aria-live="polite">${cuPagini(t)}</p></div>${b && n !== S.p ? `<button class="btn mica" data-go="${n}">${G.urm.replace('{n}', n)}</button>` : ''}</div>`;
 };
-/* un text care se schimbă clipește o dată și rămâne scris cu cerneală proaspătă */
-const schimba = (el, t) => { if (!el) return; el.innerHTML = t; el.classList.remove('nou-t'); void el.offsetWidth; if (t) el.classList.add('nou-t'); };
+/* un text care se schimbă clipește o dată și rămâne scris cu cerneală proaspătă; dacă îl spune Tenneșșee, sare toată căsuța lui */
+const schimba = (el, t) => { if (!el) return; el.innerHTML = t; el.classList.remove('nou-t'); void el.offsetWidth; if (t) { el.classList.add('nou-t'); const c = el.closest('.mis,.sef'); if (c) atrage(c); } };
+
+/* ---------- căsuța lui Tenneșșee: .mis în ziar și la roată, .sef în celulă ---------- */
+/* când spune altceva: un mic salt, o clipă de galben aprins și un foșnet încet */
+function atrage(c, mut) { c.classList.remove('salt'); void c.offsetWidth; c.classList.add('salt'); if (!mut) SFX.fosnet(); }
+/* are de la început înălțimea celei mai lungi replici din locul acela, ca nimic de sub ea să nu se miște când se schimbă vorba.
+   Mărimile vin din stil, nu din getBoundingClientRect, care le vede strâmbe cât se întoarce pagina.
+   replici: { t: textul, h1: titlul de lângă ea, intr: întrebarea de deasupra, btn: 1 dacă are butonul spre pagina următoare } */
+let replici = [];
+function tineLoc(r) {
+  if (r) replici = r; const b = $('.mis,.sef'), p = b?.querySelector('[aria-live]'); if (!p) return;
+  const tot = b.closest('.cap-p') || b, c = tot.cloneNode(true), B = c.matches('.mis,.sef') ? c : c.querySelector('.mis'), P = B.querySelector('[aria-live]'), H = c.querySelector('h1'), I = B.querySelector('.intr'), h1 = H?.innerHTML, btn = B.querySelector('[data-go]');
+  const mas = (e, k) => parseFloat(getComputedStyle(e)[k]), inalt = e => Math.ceil(mas(e, 'height')); b.style.minHeight = B.style.minHeight = tot.style.minHeight = c.style.minHeight = ''; B.classList.remove('salt'); c.style.cssText = `position:absolute;visibility:hidden;margin:0;width:${mas(tot, 'width')}px`; c.setAttribute('aria-hidden', 'true'); tot.after(c);
+  let h = inalt(B), H0 = inalt(c); if (btn) btn.remove(); const alt = btn || Object.assign(document.createElement('button'), { className: 'btn mica', textContent: G.urm.replace('{n}', ULTIMA) });
+  for (const x of replici) { if (H) H.innerHTML = x.h1 || h1; if (I && x.intr) I.innerHTML = x.intr; P.innerHTML = x.t; if (x.btn) B.append(alt); else alt.remove(); h = Math.max(h, inalt(B)); H0 = Math.max(H0, inalt(c)); }
+  c.remove(); b.style.minHeight = h + 'px'; if (tot !== b) tot.style.minHeight = H0 + 'px';
+}
+addEventListener('resize', () => tineLoc()); document.fonts?.ready.then(() => tineLoc()); document.fonts?.addEventListener?.('loadingdone', () => tineLoc());
 /* ștampila cade o singură dată, când pagina a devenit bună de tipar */
 function stampileaza() {
   const k = ORDINE[S.p]; if (S.ecran !== 'ziar') return; capul();
@@ -102,6 +119,8 @@ const SFX = {
   bravo: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .25, 'triangle', .18, i * .11)),
   /* o foaie de ziar adevărată (SUNETE din voce.js), de fiecare dată puțin altfel; dacă nu se poate desface, un foșnet făcut pe loc */
   pagina: () => sunet('foaie', .55, () => noise(.32, .13, 2600)),
+  /* Tenneșșee spune altceva: aceeași foaie, abia auzită */
+  fosnet: () => sunet('foaie', .17, () => noise(.2, .05, 2600)),
   /* la geam, pe întuneric: gheruțe pe sticlă, apoi un chicot. Amândouă încet, ca să nu sperie. */
   gheare: () => sunet('gheare', .8, () => [0, .3, .6].forEach(d => noise(.16, .05, 3000, d, 1))), chicot: v => sunet('chicot', v || .3, () => [0, .14, .28, .42].forEach(d => tone(700 - d * 300, .1, 'triangle', .04, d))),
   sforait: () => { noise(.8, .3, 420, 0, 1); tone(74, .8, 'sawtooth', .07); noise(.5, .1, 2400, 1); },
@@ -205,7 +224,7 @@ function dinAdresa() {
   const h = location.hash.slice(1), m = h.match(/^pagina-(\d+)$/);
   if (m && +m[1] >= 1 && +m[1] <= ULTIMA && (DEMO || (S.cio && deschisa(+m[1])))) { S.ecran = 'ziar'; S.p = +m[1]; return true; }
   const e = DEMO && Object.keys(ADRESE).find(k => ADRESE[k] === h); if (!e) return false;
-  if (e === 'final' || e === 'meniu') { totRezolvat(); S.g.unde = 1; S.tiparnita.pas = 'medalie'; S.terminat = +(e === 'meniu'); } S.ecran = e; return true;
+  if (e === 'final' || e === 'meniu') { caDupaFinal(); S.terminat = +(e === 'meniu'); } S.ecran = e; return true;
 }
 addEventListener('hashchange', () => { if (!taceAdresa && dinAdresa()) deseneaza(1); });
 
@@ -215,6 +234,8 @@ function totRezolvat() {
   S.ce = { ...S.ce, pas: 4, gasite: Object.keys(LUCRURI), puse: Object.keys(LUCRURI) }; S.anunturi = [1, 2, 3, 4]; S.cand = { ...S.cand, ord: [0, 1, 2, 3, 4], pas: 4 };
   S.hot = G.comic.cadre.map((c, i) => c.hot ? i : -1).filter(i => i >= 0); S.stampile = [...DE_FACUT]; S.citite = DE_FACUT.filter(deCitit);
 }
+/* tot jocul, ca după SFÂRȘIT; așa se intră la cuprins și cu codul PUFU, spus bufniței */
+function caDupaFinal() { totRezolvat(); S.g.unde = 1; S.iglu = 1; Object.assign(S.tiparnita, { pas: 'medalie', cheieOk: 1, titlu: Math.max(0, S.tiparnita.titlu) }); S.palarie = 2; S.terminat = 1; S.din = ''; }
 const deLaCapat = () => { const n = S.note; S = nou(); S.note = n; ecran(S.ecran); };
 /* din meniu, David ia jocul de la început; ce a scris despre T rămâne */
 const iarDeLaInceput = () => { const { note, ghiciri } = S; S = { ...nou(), note, ghiciri }; ecran('poarta'); };
@@ -267,9 +288,9 @@ const biletul = (B, sters) => {
 /* ---------- meniul: de oriunde, înapoi la orice a trecut deja ---------- */
 const butonMeniu = (c = '') => S.terminat ? `<button class="meniul la-cuprins ${c}">← ${G.meniu.cuprins}</button>` : `<button class="meniul ${c}" aria-label="${G.meniu.buton}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>`;
 const laMeniu = () => { SFX.pagina(); if (S.ecran !== 'meniu') S.din = S.ecran; ecran('meniu'); };
-/* înainte de ziar, celula jucată din nou duce tot la știri; după, înapoi la ziar */
+/* înainte de ziar, celula jucată din nou duce tot la știri; cât lucrează la ziar, înapoi la ziar. După SFÂRȘIT, orice parte rejucată duce înapoi la cuprins. */
 const celulaDinNou = () => { S.cel = { ...nou().cel, iar: S.cio ? 1 : 0, scris: S.cel.scris }; ecran('celula'); };
-const inCelula = () => S.cio ? celulaDinNou() : ecran('celula');
+const inCelula = () => S.terminat ? ecran('meniu') : S.cio ? celulaDinNou() : ecran('celula');
 /* filmul din brad stă pe altă pagină, încuiat cu cheia din codul QR; pagina lui ține minte cheia pe iPad-ul pe care a fost văzut */
 const FILM = '../camera2-7kq4x/', cheiaFilmului = () => { try { return localStorage.getItem('camera2-cheie'); } catch (e) { return null; } };
 
@@ -311,7 +332,7 @@ const ECRANE = {
     };
     /* fără voce, cuvintele se împart după lungime, cu o pauză mică la fiecare semn */
     const imparte = (W, d) => { const g = W.map(w => w.length + 2 + (/[.!?]$/.test(w) ? 7 : /[,:]$/.test(w) ? 3 : 0)), s = g.reduce((a, b) => a + b); let q = 0; return g.map(x => { const c = q / s * d; q += x; return c; }); };
-    const INAINTE = [1.75, .8, .3, .35, .35], gataTot = () => ecran(S.cio ? 'ziar' : 'ciorna'), aprinde = () => $('#cd').classList.remove('stins');
+    const INAINTE = [1.75, .8, .3, .35, .35], gataTot = () => ecran(S.terminat ? 'meniu' : S.cio ? 'ziar' : 'ciorna'), aprinde = () => $('#cd').classList.remove('stins');
     const joaca = () => {
       stop(); const v = V[i], cd = $('#cd'); if (!cd) return;
       if (!v) { pune(['', '5', '', V[V.length - 1].scena.at(-1)[3]]); $('#lb').classList.add('on'); cd.classList.add('stins'); $('#br').style.cssText = 'width:100%'; $('#sb').textContent = 'Zzzzz...'; $('#iar').hidden = false; $('#m').classList.add('pulse2'); return; }
@@ -350,7 +371,7 @@ const ECRANE = {
   meniu(L) {
     const T = G.meniu, F = S.terminat;
     const C = [
-      ['film', 1, img('st-camera.jpg') + '<i class="rec">03:07</i>', () => { const k = cheiaFilmului(); if (k && !DEMO) location.href = FILM + '?ziar#' + k; else anunta(T.filmNu); }],
+      ['film', 1, img('st-camera.jpg') + '<i class="rec">03:07</i>', () => { const k = cheiaFilmului(); if (k && !DEMO) location.href = FILM + '?ziar#' + k; else anunta(DEMO ? T.filmDemo : T.filmNu); }],
       ['poarta', 1, img('poarta.jpg') + img('cel-b-doarme.webp', '', 'peste b'), () => { S.poarta = nou().poarta; ecran('poarta'); }],
       ['celula', S.poarta.deschis || S.cio, img('cel-celula.jpg') + img('cel-nevinovat.webp', '', 'peste r'), celulaDinNou],
       ['stiri', S.cel.scris || S.cio || F, img('st-fond.jpg') + img('st-2.webp', '', 'peste'), () => ecran('video')],
@@ -358,7 +379,7 @@ const ECRANE = {
       ['final', F, img('final-lumina.jpg'), () => ecran('final')],
     ].filter(c => c[1]);
     L.innerHTML = `<div class="ecran men-e"><h1>${F ? T.titluFinal : T.titlu}</h1><p class="povf">${F ? T.subFinal : T.sub}</p><div class="carti">${C.map(([k, , p], i) => `<button data-c="${i}"><span>${p}</span><b>${T[k][0]}</b><small>${T[k][1]}</small></button>`).join('')}</div>
-      <div class="row jos-m">${S.din ? `<button class="btn blue mica" id="ina">${T.inapoi}</button>` : ''}<button class="btn mica" id="cap0">${T.capat}</button></div></div>`;
+      <div class="row jos-m">${F ? `<div class="psst"><p>${T.bilet[0]}</p><i>${T.bilet[1]}</i></div>` : ''}${S.din ? `<button class="btn blue mica" id="ina">${T.inapoi}</button>` : ''}<button class="btn mica" id="cap0">${T.capat}</button></div></div>`;
     $$('.carti [data-c]').forEach(b => { b.onclick = () => { SFX.clic(); C[+b.dataset.c][3](); }; });
     if ($('#ina')) $('#ina').onclick = () => { SFX.clic(); ecran(ECRANE[S.din] || S.din === 'ziar' ? S.din : 'poarta'); };
     $('#cap0').onclick = () => {
