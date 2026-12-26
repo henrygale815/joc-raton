@@ -44,7 +44,7 @@ button:focus-visible,#jos:focus-visible{outline:4px solid #7fd39a;outline-offset
     <p class="doar-la-inceput" id="t">25 decembrie, ora 03:07<br>S-a mișcat ceva lângă brad.</p>
     <div id="bara" class="doar-la-inceput"><i></i></div>
     <div id="butoane">
-      <a id="jos" href="../gazeta/" hidden>Am găsit pagina 2</a>
+      <a id="jos" href="../gazeta/" hidden>Am găsit pagina 2 a scrisorii</a>
       <button id="b" type="button" hidden><svg viewBox="0 0 24 24"><path d="M5 2 22 12 5 22Z"/></svg><span>Vezi filmarea</span></button>
     </div>
   </div>
@@ -54,7 +54,10 @@ const $ = i => document.getElementById(i), m = $('m'), v = $('v'), b = $('b'), t
 // butonul spre joc apare după film. Dacă pagina se deschide din nou în următoarele trei ore, e acolo de la început:
 // destul cât să caute în brad, dar proba părinților din seara dinainte nu-l arată a doua zi înaintea filmului
 const vazut = () => { try { return Date.now() - localStorage.getItem('camera2-vazut') < 3 * 36e5; } catch (e) {} };
-const spune = s => { t.textContent = s; bara.hidden = true; };
+// din meniul ziarului se ajunge aici cu ?ziar: atunci butonul duce înapoi și e acolo de la început
+const dinZiar = location.search === '?ziar';
+if (dinZiar) $('jos').textContent = 'Înapoi la ziar';
+const spune = s => { t.textContent = s; bara.hidden = true; $('jos').hidden = !dinZiar; };
 let film;
 async function deschide() {
   const cheie = decodeURIComponent(location.hash.slice(1)).trim();
@@ -77,10 +80,12 @@ async function deschide() {
     const k = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', new TextEncoder().encode(cheie)), 'AES-GCM', false, ['decrypt']);
     film = new Blob([await crypto.subtle.decrypt({ name: 'AES-GCM', iv: r.subarray(0, 12) }, k, r.subarray(12))], { type: 'video/mp4' });
   } catch (e) { return spune('Codul nu e întreg. Mai scanează o dată.'); }
+  // cheia rămâne numai pe aparatul ăsta, ca filmul să poată fi revăzut din meniul ziarului
+  try { localStorage.setItem('camera2-cheie', cheie); } catch (e) {}
   v.src = URL.createObjectURL(film);
   // dacă un browser mai vechi nu redă adresa blob:, încercăm încă o dată cu data:
   v.onerror = () => { v.onerror = null; const f = new FileReader(); f.onload = () => { v.src = f.result; }; f.readAsDataURL(film); };
-  bara.hidden = true; b.hidden = false; b.onclick = porneste; $('jos').hidden = !vazut();
+  bara.hidden = true; b.hidden = false; b.onclick = porneste; $('jos').hidden = !(dinZiar || vazut());
 }
 function porneste() { m.className = 'joaca'; v.currentTime = 0; v.play().catch(() => { m.className = ''; }); }
 v.onended = () => { m.className = 'gata'; b.lastElementChild.textContent = 'Încă o dată'; $('jos').hidden = false; try { localStorage.setItem('camera2-vazut', Date.now()); } catch (e) {} };

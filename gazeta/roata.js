@@ -83,16 +83,20 @@ Object.assign(ECRANE, {
     ['poarta-deschisa.jpg', 'cel-b-lesina.webp', 'cel-b-saluta.webp'].forEach(f => { new Image().src = 'imagini/' + f; });
     if (s.deschis) {
       L.innerHTML = `<div class="ecran poarta-e"><h1>${T.titlu}</h1>${scena('mare saluta deschis')}<div class="row" style="justify-content:center;margin-top:14px"><button class="btn pulse2" id="m">${T.intra}</button></div></div>`; $('#zc').innerHTML = T.treci; $('#zc').classList.add('on');
-      $('#m').onclick = () => { SFX.clanc(); ecran('celula'); }; return;
+      $('#m').onclick = () => { SFX.clanc(); inCelula(); }; return;
     }
     L.innerHTML = '<div class="ecran cf-e"><div id="cf"></div></div>'; let n = 0;
     cifru($('#cf'), { s, parola: T.parola, cheie: T.cheie, titlu: T.titlu, poza: scena(''), pas1: T.pas1, buton: T.buton, indicii: T.indicii, gresit: () => { SFX.sforait(); zice(T.nu[n++ % T.nu.length]); },
       reusit: () => {
         s.deschis = 1; salveaza(); L.innerHTML = `<div class="ecran poarta-e"><h1>${T.titlu}</h1>${scena('mare')}<div class="row" style="justify-content:center;margin-top:14px;min-height:60px" id="pb"></div></div>`;
         const p = $('#pt'), dupa = (ms, f) => setTimeout(() => { if (p.isConnected) f(); }, ms); p.insertAdjacentHTML('beforeend', `<b class="parola-t">${T.parola}!</b>`);
-        dupa(1300, () => { p.classList.add('sare'); SFX.buf(); zice(T.sare, 'tare'); });
-        dupa(4300, () => { p.classList.remove('sare'); p.classList.add('saluta'); zice(T.treci); });
-        dupa(6300, () => { p.classList.add('deschis'); SFX.clanc(); noise(.9, .16, 500, .1, 1); tone(140, .9, 'sawtooth', .05, .1, 320); $('#pb').innerHTML = `<button class="btn pulse2" id="m">${T.intra}</button>`; $('#m').onclick = () => { SFX.clanc(); ecran('celula'); }; });
+        /* bufnița nu trece singură la replica următoare: așteaptă o atingere, pe buton sau pe poză */
+        const buton = (t, f) => { $('#pb').innerHTML = `<button class="btn pulse2" id="m">${t}</button>`; const o = () => { p.onclick = null; f(); }; $('#m').onclick = o; p.onclick = o; };
+        const deschide = () => {
+          SFX.clic(); $('#pb').innerHTML = ''; p.classList.remove('sare'); p.classList.add('saluta'); zice(T.treci);
+          dupa(1500, () => { p.classList.add('deschis'); SFX.clanc(); noise(.9, .16, 500, .1, 1); tone(140, .9, 'sawtooth', .05, .1, 320); buton(T.intra, () => { SFX.clanc(); inCelula(); }); });
+        };
+        dupa(1300, () => { p.classList.add('sare'); SFX.buf(); zice(T.sare, 'tare'); dupa(900, () => buton(T.maiDeparte, deschide)); });
       } });
     $('#zc').innerHTML = T.somn; $('#zc').classList.add('on'); setTimeout(() => { if ($('#cf')) SFX.sforait(); }, 600);
   },
