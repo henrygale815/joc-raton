@@ -40,7 +40,7 @@ const G = {
     indicii: ['Pe <b class="c-maro">cheia</b> de pe pagina 2 a scrisorii scrie un număr. Unde mai vezi un număr aici?', 'La mijlocul roții trebuie să scrie 23.', 'Prima literă din parolă e G. Lipită de ea, pe cercul alb, trebuie să fie N.'],
     sare: 'NICI EU! Nici eu nu dorm!', treci: 'Parola e bună. Poftiți, domnule detectiv! Vă duc la celulă.', treciIar: 'Parola e bună. Poftiți oricând, domnule detectiv!', maiDeparte: 'Mai departe', intra: 'Intră în închisoare',
     /* codul din bilețelul de la cuprins: cine îl scrie aici ajunge direct la cuprinsul de la sfârșit, cu totul descuiat */
-    scurt: 'PUFU', pufu: 'Zzz... PUFU? Treci, treci... Zzz...', laCuprins: 'Mergi la cuprins' },
+    scurt: 'RACON', pufu: 'Zzz... RACON? Treci, treci... Zzz...', laCuprins: 'Mergi la cuprins' },
 
   celula: {
     alt: 'Celula lui Mișșișșippi: o fereastră cu gratii tăiate, un pat, un calendar, un afiș, un tort pe masă și un paznic care doarme lângă ușă.',
@@ -96,7 +96,7 @@ const G = {
   /* raportul: {cheia} = un spațiu; [indiciul care îl deschide, variantele, care e bună, ce spune șeful dacă e încă închis] */
   raport: {
     titlu: 'Raport către ziar',
-    text: ['Stimate domnule Tenneșșee,', 'Cel din celulă zice că e Mișșișșippi. Nu e. Sunt de fapt {cati} ratoni, {cum}. Îi cheamă {cine}.', 'Adevăratul Mișșișșippi {ce} pe {unde}. A tăiat gratiile cu {cu}. Cei doi i-au trimis-o într-{tort}.', 'În timpul ăsta, paznicul {paznic}. Deci la bradul meu, la ora 03:07, a fost adevăratul Mișșișșippi!'],
+    text: ['Stimate domnule Tenneșșee,', 'Cel din celulă zice că e Credibilul Raton Mișșișșippi. Nu e. Sunt de fapt {cati} ratoni, {cum}. Îi cheamă {cine}.', 'Adevăratul Mișșișșippi {ce} pe {unde}. A tăiat gratiile cu {cu}. Cei doi i-au trimis-o într-{tort}.', 'În timpul ăsta, paznicul {paznic}. Deci la bradul meu, la ora 03:07, a fost adevăratul Mișșișșippi!'],
     semnat: 'Detectiv: David',
     goluri: {
       cati: ['urme', ['zece', 'doi', 'zero'], 1, 'Câți sunt? Uită-te la urmele de la fereastră.'],
@@ -154,18 +154,18 @@ const G = {
   prima: { titlu: 'MIȘȘIȘȘIPPI A EVADAT!', sub: 'În celulă erau doi ratoni mici și un palton mare.', ciorna: 'Ciornă',
     stire: ['„Nu lipsește nimeni”, a declarat azi-dimineață paznicul, o bufniță. „Am numărat prizonierii: unu. Exact câți trebuie.”',
       'Detectivul David a numărat mai bine.',
-      'Adevăratul Mișșișșippi a fugit pe fereastră, fără palton. La ora 03:07 a fost filmat lângă bradul detectivului.'],
+      'Credibilul Raton Mișșișșippi, cel adevărat, a fugit pe fereastră, fără palton. La ora 03:07 a fost filmat lângă bradul detectivului.'],
     toata: 'Toată povestea, la pagina\u00a0{pag:evadare}',
     jaf: 'JEFUIT ÎN SOMN!', gauri: 'Azi-noapte, un hoț a intrat în redacție. A luat {ce} Hoțul e {cine} A venit {cand} A făcut asta {dece} A pus altă parolă la tiparniță și a ascuns-o {unde}',
     nu: 'Știrea asta nu e gata: are cinci găuri. Răspunsurile sunt în paginile de mai jos. Se deschid pe rând.',
     anunt: 'Cazul 2', cerinte: 'Îl rezolvă tot detectivul David. Altul n-avem.', incepe: 'Începe: pagina {n}', continua: 'Continuă: pagina {n}',
     aproape: 'Mai e o gaură!', aproape2: 'Toate paginile sunt bune de tipar. Mergi la tiparniță, la pagina {pag:tiparnita}.',
-    cuprins: [['evadare', 'Evadarea, pas cu pas'], ['ce', 'CE a furat hoțul? CINE e?'], ['operatiunea', 'Ce este Operațiunea T?'], ['anunturi', 'Mica publicitate'], ['jurnal', 'Jurnalul din Ajun'], ['cand', 'CÂND a venit hoțul?'], ['comic', 'Tenneșșee în Țara Șomnului'], ['concurs', 'Concurs: ce înseamnă T?']],
+    cuprins: [['evadare', 'Evadarea, pas cu pas'], ['ce', 'CE\u00a0a\u00a0furat\u00a0hoțul? CINE\u00a0e?'], ['operatiunea', 'Ce este Operațiunea\u00a0T?'], ['anunturi', 'Mica publicitate'], ['jurnal', 'Jurnalul din Ajun'], ['cand', 'CÂND a venit hoțul?'], ['comic', 'Tenneșșee\u00a0în Țara\u00a0Șomnului'], ['concurs', 'Concurs: ce\u00a0înseamnă\u00a0T?']],
     video: ['Jurnalul video', 'Citește Tenneșșee. Dacă nu adoarme.'],
     vremea: 'Ninge. În scorbură, sforăit slab.', pretul: '1 ghindă. Mare, nu mică.' },
 
   evadare: { titlu: 'Evadarea, pas\u00a0cu\u00a0pas', mis: 'Pagina asta e scrisă din raportul tău. Tenneșșee a adăugat doar virgulele. Citește-o până la capăt, apoi pune-i ștampila.', gata: 'Bună de tipar! Tenneșșee a mai numărat o dată virgulele. Sunt toate.',
-    pasi: [['tort', 'Ajunul, dimineața', 'Nepoții lui Mișșișșippi aduc un tort. „Poftim!”, spune unul. „Poftim!”, spune și celălalt.'],
+    pasi: [['tort', 'Ajunul, dimineața', 'Nepoții Credibilului Raton Mișșișșippi aduc un tort. „Poftim!”, spune unul. „Poftim!”, spune și celălalt.'],
       ['paznic', 'Puțin mai târziu', 'Paznicul controlează tortul. Mănâncă o felie. „E tort”, declară el.'],
       ['pila', 'Toată ziua', 'Mișșișșippi mănâncă până dă de pilă. Apoi pilește gratiile și, ca să nu se audă, cântă colinde. Bufnița, care ziua doarme, nu închide un ochi.'],
       ['urme', 'Miezul nopții', 'Bufnița, obosită de atâtea colinde, adoarme. Nepoții intră pe fereastră. Mișșișșippi iese și le lasă paltonul și pălăria.'],
@@ -286,7 +286,7 @@ const G = {
     gataTipar: 'Totul e gata!', gataTipar2: 'Zece pagini, un titlu și un motan adormit pe tiparniță. Mai trebuie doar să apeși.', tipar: 'Pornește tiparnița!', porneste: 'Tiparnița pornește...', porneste2: 'Ține-te bine! Archer, tu poți să dormi.' },
 
   editie: { data: ['Ziar terminat', '25 decembrie 2026', 'Prețul: gratis, de bucurie'], sub: 'Pădurea are un detectiv.', stampila: 'CAZ REZOLVAT', legenda: 'Detectivul, fotografiat de Archer. În poză e David 2. David 1 era ocupat cu ancheta.', legenda2: 'Detectivul, cu pălăria cea nouă. Archer a trebuit să facă poza încă o dată. În poză e tot David 2.',
-    gauri: 'Hoțul a luat {ce} Se numește {cine} A venit {cand} A făcut asta {dece} A pus altă parolă la tiparniță și a ascuns-o {unde}',
+    gauri: 'Hoțul a luat {ce} Se numește Credibilul Raton {cine} A venit {cand} A făcut asta {dece} A pus altă parolă la tiparniță și a ascuns-o {unde}',
     plans: 'Cazul a fost rezolvat de detectivul David. Martorii spun că Tenneșșee a plâns. „E de la ceapă”, a declarat el. În redacție nu există ceapă.',
     cititor: '<b>De la cititori.</b> Un cititor cu coada în dungi ne roagă să scriem că evadarea a fost elegantă. Nu scriem.',
     pozaZilei: '<b>Poza zilei. Ora 00:08.</b> Moș Crăciun trece prin fața lunii. Tenneșșee se uita în partea cealaltă. Foto: Archer.',
@@ -312,6 +312,6 @@ const G = {
   meniu: { buton: 'Meniu', cuprins: 'Înapoi la cuprins', titlu: 'Unde mergem?', sub: 'Poți să te întorci oriunde ai mai fost.', titluFinal: 'Numărul 1 s-a terminat!', subFinal: 'Ne vedem în numărul următor. Până atunci, redacția rămâne deschisă: intră oriunde vrei.', inapoi: 'Înapoi unde eram',
     ziar: ['Ziarul', 'Citește-l din nou, din scoarță în scoarță.'], film: ['Filmul din brad', 'Ce a filmat camera 2, la ora 03:07.'], stiri: ['Știrile', 'Citește Tenneșșee. Până adoarme.'], poarta: ['Poarta închisorii', 'Trezește bufnița încă o dată.'], celula: ['Celula', 'Anchetează din nou, de la primul indiciu.'], final: ['Lumina din redacție', 'Stinge-o din nou. Cine e la fereastră?'],
     filmNu: 'Scanează o dată codul QR de pe pagina 2 a scrisorii. De atunci, filmul pornește și de aici.', filmDemo: 'În machetă, filmul nu pornește. Pe tabletă, da.',
-    bilet: ['Psst! Vrei să te întorci altă dată? Scrie cheat code-ul <b>PUFU</b> la bufniță și te lasă direct aici.', 'Mișșișșippi'],
+    bilet: ['Psst! Vrei să te întorci altă dată? Scrie cheat code-ul <b>RACON</b> la bufniță și te lasă direct aici.', 'Credibilul Raton Mișșișșippi'],
     capat: 'Ia-o de la început', sigur: 'O luăm de la început?', sigur2: 'Tot jocul pornește iar de la poarta închisorii. Ștampilele și indiciile se șterg. Răspunsurile tale despre T rămân în cutie.', da: 'Da, de la început', nu: 'Nu, rămân aici' },
 };
