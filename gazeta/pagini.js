@@ -31,7 +31,8 @@ const indiciu = (lista, s, id = 'tip') => { const b = $('#' + id); if (b) b.oncl
 /* o pagină terminată se poate juca din nou; ștampila și găurile umplute rămân */
 const DIN_NOU = { ce: () => { S.ce = nou().ce; }, anunturi: () => { S.anunturi = []; }, cand: () => { S.cand = nou().cand; }, comic: () => { S.hot = []; }, tiparnita: () => { S.tiparnita = { ...nou().tiparnita, titlu: S.tiparnita.titlu }; } };
 const joacaDinNou = k => { DIN_NOU[k](); SFX.pagina(); ecran('ziar', PAG[k]); };
-const iarasi = () => `<button class="hint iarasi" id="iarp">${G.iarasi}</button>`, dinNou = () => { $('#iarp').onclick = () => joacaDinNou(ORDINE[S.p]); };
+/* butonul de rejucat arată la fel peste tot și altfel decât legăturile: albastru, cu săgeată rotundă */
+const iarasi = (t = G.iarasi, id = 'iarp') => `<button class="iarasi" id="${id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 13a7.6 7.6 0 1 1-2.3-6.4L20 9.2M20 3.6v5.6h-5.6"/></svg>${t}</button>`, dinNou = () => { $('#iarp').onclick = () => joacaDinNou(ORDINE[S.p]); };
 const scutura = b => { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); };
 
 const PAGINI = {
@@ -59,7 +60,7 @@ const PAGINI = {
     const P = G.evadare, F = { tort: '', paznic: img('cel-b-saluta.webp', 'Paznicul salută'), pila: img('cel-u-pila.webp', 'Pila'), urme: `<div class="mic2">${img('cel-zapada.jpg', 'Urme în zăpadă')}</div>`, doarme: img('cel-b-doarme.webp', 'Paznicul doarme') };
     $('#scene').innerHTML = `${cap(P.titlu, gata('evadare') ? P.gata : P.mis)}
       <div class="pasi">${P.pasi.map(([k, cand, t], i) => `<figure><div class="proba p-${k}">${F[k]}</div><figcaption><b><i>${i + 1}</i>${cand}</b>${t}</figcaption></figure>`).join('')}</div><div class="fotograf">${img('archer.png', 'Archer, motanul tigrat al redacției, cu aparatul foto la gât')}<p>${P.archer}</p></div>
-      <div class="josev"><p>${P.pedeapsa}</p><p>${P.nestiute}</p><div class="apr2">${aproba()}${gata('evadare') ? `<button class="hint" id="rej">${P.rejoaca}</button>` : ''}</div></div>`;
+      <div class="josev"><p>${P.pedeapsa}</p><p>${P.nestiute}</p><div class="apr2">${aproba()}${gata('evadare') ? iarasi(P.rejoaca, 'rej') : ''}</div></div>`;
     legaturi(); lasaStampila(); if ($('#rej')) $('#rej').onclick = () => { SFX.pagina(); celulaDinNou(); };
   },
 
@@ -330,7 +331,7 @@ const TIPAR = {
     const P = $('#prem');
     /* legitimația apare abia când pălăria e pe cap: Archer face poza pentru ea */
     const sfarsit = acum => {
-      P.innerHTML = `<p>${M.t}</p><div class="leg ${acum ? 'apare' : ''}">${img('david2-detectiv.jpg', 'David 2, cu pălăria de detectiv')}<div><b class="n">${L[0]}<br>${L[1]}</b>Nume: <s>${n[0]}</s> <s>${n[1]}</s> <u>${n[2]}</u><br>Angajat ca: ${L[3]}<br>Plata: ${L[4]}<br>Valabilă ${L[5]}</div></div><div class="row"><button class="btn pulse2" id="fin">${M.stinge}</button><button class="hint" id="ie">${M.inapoi}</button>${S.terminat ? `<button class="hint" id="iarp">${G.iarasi}</button>` : ''}</div>`; if (S.terminat) dinNou();
+      P.innerHTML = `<p>${M.t}</p><div class="leg ${acum ? 'apare' : ''}">${img('david2-detectiv.jpg', 'David 2, cu pălăria de detectiv')}<div><b class="n">${L[0]}<br>${L[1]}</b>Nume: <s>${n[0]}</s> <s>${n[1]}</s> <u>${n[2]}</u><br>Angajat ca: ${L[3]}<br>Plata: ${L[4]}<br>Valabilă ${L[5]}</div></div><div class="row"><button class="btn pulse2" id="fin">${M.stinge}</button><button class="hint" id="ie">${M.inapoi}</button>${S.terminat ? iarasi() : ''}</div>`; if (S.terminat) dinNou();
       $('#fin').onclick = () => ecran('final'); $('#ie').onclick = () => mergi(1);
     };
     const blit = () => { const f = $('#cap2'); f.classList.remove('blit'); void f.offsetWidth; f.classList.add('blit'); SFX.declic(); };
