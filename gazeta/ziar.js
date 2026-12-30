@@ -53,7 +53,7 @@ const lasaStampila = () => { const k = ORDINE[S.p], b = $('#pune'); if (b) b.onc
 /* misiunea unei pagini stă mereu sus, deasupra locului în care se lucrează: capul lui Tenneșșee, eticheta și instrucțiunea */
 const misiune = (t, k = ORDINE[S.p], c = '') => {
   const b = gata(k), n = Math.min(ULTIMA, PAG[k] + 1); queueMicrotask(() => tineLoc(SPUSE[k]?.() || []));
-  return `<div class="mis ${b ? 'bun' : ''} ${c}" id="mis">${img('tennessee-cap.webp', 'Tenneșșee')}<div><b class="et ${felul(k)}">${eticheta(k)}</b><p id="mist" aria-live="polite">${cuPagini(t)}</p></div>${b && n !== S.p ? `<button class="btn mica" data-go="${n}">${G.urm.replace('{n}', n)}</button>` : ''}</div>`;
+  return `<div class="mis ${b ? 'bun' : ''} ${c}" id="mis">${img('tennessee-cap.webp', 'Tenneșșee')}<div><p id="mist" aria-live="polite">${cuPagini(t)}</p></div>${b && n !== S.p ? `<button class="btn mica" data-go="${n}">${G.urm.replace('{n}', n)}</button>` : ''}</div>`;
 };
 /* un text care se schimbă clipește o dată și rămâne scris cu cerneală proaspătă; dacă îl spune Tenneșșee, sare toată căsuța lui */
 const schimba = (el, t) => { if (!el) return; el.innerHTML = t; el.classList.remove('nou-t'); void el.offsetWidth; if (t) { el.classList.add('nou-t'); const c = el.closest('.mis,.sef'); if (c) atrage(c); } };

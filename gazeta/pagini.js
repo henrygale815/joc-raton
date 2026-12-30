@@ -71,7 +71,7 @@ const PAGINI = {
   operatiunea() {
     const P = G.operatiunea;
     $('#scene').innerHTML = `${cap(P.titlu, gata('operatiunea') ? P.gata : P.mis)}<div class="op"><div><div class="tnote"><button class="tt" aria-label="Biletul cu semnul T"><b>OPERAȚIUNEA T</b>${SEMNT}</button><i>${P.bilet}</i></div><p class="legenda" style="text-align:center">${P.legenda}</p>
-      <p class="cit">${P.citire}</p><button class="btn asc hold" id="asc"><b class="tasta" aria-hidden="true">T</b><span>${P.tine}</span></button><div class="tii">${P.scris[0]}<b id="tii">${P.scris[1]}</b></div></div>
+      <p class="cit">${P.citire}</p><button class="btn asc hold" id="asc"><b class="tasta" aria-hidden="true">T</b><span>${P.tine}</span></button><div class="tii">${P.scris[0]}&nbsp;<b id="tii">${P.scris[1]}</b></div></div>
       <div class="opt">${P.text.map(t => `<p>${t.replace('{semn}', P.semn[S.semnT ? 1 : 0])}</p>`).join('')}${aproba()}</div></div>`; legaturi(); lasaStampila();
     $('.tt').onclick = () => SFX.tictac(3);
     /* Î-ul se aude și se lungește pe foaie cât ține David degetul pe buton. Când îl ridică, Tenneșșee sforăie. Merge și cu tasta T. */
@@ -81,7 +81,7 @@ const PAGINI = {
     const jos = e => {
       if (iv) return; e.preventDefault(); n = 0; t.textContent = P.scris[1]; b.classList.add('merge'); const a = ac();
       if (a) o = SFX.iii(a);
-      iv = setInterval(() => { n++; if (!t.isConnected) { sus(); return; } t.textContent += 'Î'; if (n >= 110) sus(); }, 65);
+      iv = setInterval(() => { n++; if (!t.isConnected) { sus(); return; } t.textContent += 'Î'; if (n >= 98) sus(); }, 65);
     };
     b.onpointerdown = jos; b.onpointerup = b.onpointercancel = b.onpointerleave = sus; b.oncontextmenu = e => e.preventDefault();
     b.onkeydown = e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) jos(e); }; b.onkeyup = b.onblur = sus;
@@ -180,7 +180,7 @@ const PAGINI = {
   /* ===== 8. Banda desenată: povestea o spun imaginile (cadrele le face atelier/banda.js); hoțul se ascunde în cinci cadre ===== */
   comic() {
     const P = G.comic, tot = () => S.hot.length === cadreCuHot, numar = () => `<b class="nr-m">${P.numar.replace('{n}', S.hot.length).replace('{tot}', cadreCuHot)}</b>`;
-    $('#scene').innerHTML = `<div class="cap-p sus-c"><div><h1>${P.titlu}</h1><p class="gluma" style="margin:0">${P.sub}</p></div>${misiune(tot() ? P.hotTot : `${P.mis} ${numar()}`)}</div><div class="banda">${P.cadre.map((c, i) => `<button data-i="${i}" class="k${i + 1} ${S.hot.includes(i) ? 'hot' : ''}">${img(`p7-${i + 1}.jpg`, [...c.r, ...(c.hartie || []), c.sunet].join(' ').replace(/\|/g, ' ').trim() + ' ' + c.d)}</button>`).join('')}</div>${tot() ? iarasi() : ''}`;
+    $('#scene').innerHTML = `<div class="cap-p sus-c"><div><h1>${P.titlu}</h1><p class="epis">${P.sub}</p></div>${misiune(tot() ? P.hotTot : `${P.mis} ${numar()}`)}</div><div class="banda">${P.cadre.map((c, i) => `<button data-i="${i}" class="k${i + 1} ${S.hot.includes(i) ? 'hot' : ''}">${img(`p7-${i + 1}.jpg`, [...c.r, ...(c.hartie || []), c.sunet].join(' ').replace(/\|/g, ' ').trim() + ' ' + c.d)}</button>`).join('')}</div>${tot() ? iarasi() : ''}`;
     legaturi(); if (tot()) dinNou();
     const rand = (n, pas, f) => { for (let i = 0; i < n; i++) f(i, i * pas); };
     const galop = () => rand(4, .42, (i, t) => [0, .09, .18].forEach(d => tone(190 - d * 300, .06, 'triangle', .3, t + d)));
