@@ -235,7 +235,7 @@ function totRezolvat() {
   S.ce = { ...S.ce, pas: 4, gasite: Object.keys(LUCRURI), puse: Object.keys(LUCRURI) }; S.anunturi = [1, 2, 3, 4]; S.cand = { ...S.cand, ord: [0, 1, 2, 3, 4], pas: 4 };
   S.hot = G.comic.cadre.map((c, i) => c.hot ? i : -1).filter(i => i >= 0); S.stampile = [...DE_FACUT]; S.citite = DE_FACUT.filter(deCitit);
 }
-/* tot jocul, ca după SFÂRȘIT; așa se intră la cuprins și cu codul PUFU, spus bufniței */
+/* tot jocul, ca după SFÂRȘIT; așa se intră la cuprins și cu codul RACON, spus bufniței */
 function caDupaFinal() { totRezolvat(); S.g.unde = 1; S.iglu = 1; Object.assign(S.tiparnita, { pas: 'medalie', cheieOk: 1, titlu: Math.max(0, S.tiparnita.titlu) }); S.palarie = 2; S.terminat = 1; S.din = ''; }
 const deLaCapat = () => { const n = S.note; S = nou(); S.note = n; ecran(S.ecran); };
 /* din meniu, David ia jocul de la început; ce a scris despre T rămâne */
