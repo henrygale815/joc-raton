@@ -24,7 +24,8 @@ const putinaMiscare = matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* ---------- ciorna: ce pagini mai sunt de terminat ---------- */
 const DE_FACUT = LISTA.filter(l => l[2]).map(l => l[0]);   // toate paginile care primesc ștampilă, în ordine
 const cadreCuHot = G.comic.cadre.filter(c => c.hot).length;
-const tiparit = () => ['editie', 'medalie'].includes(S.tiparnita.pas);
+/* cine are deja pălăria a tipărit ziarul o dată: rămâne tipărit și când joacă iar tiparnița */
+const tiparit = () => S.palarie === 2 || ['editie', 'medalie'].includes(S.tiparnita.pas);
 const GATA = { ce: () => S.g.ce && S.g.cine, anunturi: () => S.anunturi.length === 4, cand: () => S.g.cand, comic: () => S.hot.length === cadreCuHot, concurs: () => S.g.dece,
   prima: () => tiparit(), tiparnita: () => tiparit() };
 const deCitit = k => LISTA[PAG[k] - 1][2] === 2;
@@ -52,7 +53,7 @@ const lasaStampila = () => { const k = ORDINE[S.p], b = $('#pune'); if (b) b.onc
 /* misiunea unei pagini stă mereu sus, deasupra locului în care se lucrează: capul lui Tenneșșee, eticheta și instrucțiunea */
 const misiune = (t, k = ORDINE[S.p], c = '') => {
   const b = gata(k), n = Math.min(ULTIMA, PAG[k] + 1); queueMicrotask(() => tineLoc(SPUSE[k]?.() || []));
-  return `<div class="mis ${b ? 'bun' : ''} ${c}" id="mis">${img('tennessee-cap.webp', 'Tenneșșee')}<div><b class="et ${felul(k)}">${eticheta(k)}</b><p id="mist" aria-live="polite">${cuPagini(t)}</p></div>${b && n !== S.p ? `<button class="btn mica" data-go="${n}">${G.urm.replace('{n}', n)}</button>` : ''}</div>`;
+  return `<div class="mis ${b ? 'bun' : ''} ${c}" id="mis">${img('tennessee-cap.webp', 'Tenneșșee')}<div><p id="mist" aria-live="polite">${cuPagini(t)}</p></div>${b && n !== S.p ? `<button class="btn mica" data-go="${n}">${G.urm.replace('{n}', n)}</button>` : ''}</div>`;
 };
 /* un text care se schimbă clipește o dată și rămâne scris cu cerneală proaspătă; dacă îl spune Tenneșșee, sare toată căsuța lui */
 const schimba = (el, t) => { if (!el) return; el.innerHTML = t; el.classList.remove('nou-t'); void el.offsetWidth; if (t) { el.classList.add('nou-t'); const c = el.closest('.mis,.sef'); if (c) atrage(c); } };
@@ -256,7 +257,7 @@ const BARA = [['Hârtiile', ['acasa'], () => ecran('acasa')],
   ['Celula', ['celula', 'raport', 'dezvaluire'], () => { S.poarta.deschis = 1; S.cel = nou().cel; ecran('celula'); }],
   ['Știrile', ['video', 'ciorna'], () => { S.poarta.deschis = 1; S.cio = 0; ecran('video'); }],
   ['Ziarul', ['ziar'], () => { S.cio = 1; ecran('ziar', 1); }],
-  ['Sfârșitul', ['final', 'meniu'], () => { totRezolvat(); S.g.unde = 0; S.tiparnita = nou().tiparnita; ecran('ziar', PAG.tiparnita); }]];
+  ['Sfârșitul', ['final', 'meniu'], () => { totRezolvat(); S.g.unde = 0; S.tiparnita = nou().tiparnita; S.palarie = 0; ecran('ziar', PAG.tiparnita); }]];
 function bara() {
   const B = $('#bara'); if (!DEMO) { B.hidden = true; $('#note').hidden = true; return; }
   B.innerHTML = `<b>Machetă</b>${BARA.map(([t, e], i) => `<button data-b="${i}" aria-pressed="${e.includes(S.ecran)}">${t}</button>`).join('')}<button class="dr" data-b="z">De la capăt</button><button data-b="n" aria-pressed="${S.note}">${S.note ? 'Ascunde notele' : 'Note'}</button>`;
@@ -279,10 +280,13 @@ const GHINDA_SVG = `<svg viewBox="-150 -170 300 350" role="button" tabindex="0" 
 /* ---------- ce scrii de mână: cheia cu număr ---------- */
 const cheita = n => `<svg class="cheita" viewBox="0 0 190 86" role="img" aria-label="O cheie desenată, cu numărul ${n}"><g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><circle cx="44" cy="43" r="35"/><path d="M79 43H178M146 43V66M168 43V62"/></g><text x="44" y="${n > 9 ? 58 : 60}" text-anchor="middle" font-size="${n > 9 ? 42 : 48}" fill="currentColor">${n}</text></svg>`;
 
-/* biletul ratonului, numai în machetă, la foile de scris de mână: în joc nu apare. În semnătură, R-urile au virgulițele rămase de la Ș */
-const biletul = B => {
-  const cod = (t, k) => [...t].map((c, i) => { const n = incurca(c, k); return c === 'Ș' && n === 'R' ? '<span class="virg">R</span>' : n; }).join('');
-  return `<div class="hart f3 bil-r"><p class="tt3">${B.titlu}</p><p>${B.catre}</p><p>${B.lista.map(t => `<span class="nb">${t}</span>`).join(' &nbsp; ')}</p><p>${B.parola}</p><p class="cod">${cod(G.tiparnita.parola, G.tiparnita.cheie)}</p><p>${B.cheie}</p><p class="cod">${cod(B.numar, B.mutat)}</p><p>${B.jos}</p><p class="semn-r">${cod(B.semnat, B.mutat)}</p></div>`;
+/* foile scrise de mână, numai în machetă: în joc nu apar. În semnătură, R-urile au virgulițele rămase de la Ș */
+const foaiaScrisa = (H, i) => {
+  const cod = (t, k) => [...t].map(c => { const n = incurca(c, k); return c === 'Ș' && n === 'R' ? '<span class="virg">R</span>' : n; }).join('');
+  const linie = (n, t) => `${H.nume[n] ? `<small>${H.nume[n]}</small>` : ''}<p class="cod">${t}</p>`;
+  const L = { qr: () => `<div class="josh"><div class="qr">codul QR<br>cu filmul</div><span class="chz">${cheita(G.poarta.cheie)}<small>${H.cheia}</small></span></div>`, poarta: () => linie('poarta', incurca(G.poarta.parola, G.poarta.cheie)),
+    parola: () => linie('parola', cod(G.tiparnita.parola, G.tiparnita.cheie)), lacat: () => linie('lacat', cod(H.numar, H.mutat)), semnat: () => linie('semnat', cod(H.semnat, H.mutat)) };
+  return `<div><span class="unde">${H.unde[i]}</span><div class="hart ${['', '', 'f2', 'f3 bil-r'][i]}">${H.pagini[i].map(t => { const m = t.match(/^\{(.+)\}$/); return m ? L[m[1]]() : `<p>${t}</p>`; }).join('')}<b class="nr-f">${i + 1}</b></div></div>`;
 };
 
 /* ---------- meniul: de oriunde, înapoi la orice a trecut deja ---------- */
@@ -300,11 +304,8 @@ const zboaraZiarul = (L, dupa) => { L.insertAdjacentHTML('beforeend', '<div clas
 const ECRANE = {
   /* numai în machetă: foile scrise de mână, care vin înaintea jocului */
   acasa(L) {
-    const H = G.hartii, s = H.scrisoare, p = t => `<p>${t}</p>`;
-    L.innerHTML = `<div class="ecran"><h1>${H.titlu}</h1><p class="mic" style="margin:0 0 14px">Foile le scrii tu, de mână. David nu vede ecranul ăsta: la el, jocul începe la poarta închisorii.</p><div class="hartii">
-      <div><span class="unde">1. Cutia poștală</span><div class="hart">${s.slice(0, 4).map(p).join('')}<div class="qr">codul QR<br>cu filmul</div>${p(s[5])}<div class="josh"><span>${s[6]}</span><span class="chz">${cheita(G.poarta.cheie)}<small>${H.cheia}</small></span></div></div></div>
-      <div><span class="unde">2. Foaia din brad, pe față</span><div class="hart f2">${p(H.fata[0])}${p(H.fata[1])}${p(H.fata[2])}<p class="cod">${incurca(G.poarta.parola, G.poarta.cheie)}</p>${p(H.fata[3])}</div></div>
-      <div><span class="unde">Aceeași foaie, pe spate</span>${biletul(H.spate)}</div></div>
+    const H = G.hartii;
+    L.innerHTML = `<div class="ecran"><h1>${H.titlu}</h1><p class="mic" style="margin:0 0 14px">Textul de pe foile scrise de mână. David nu vede ecranul ăsta: la el, jocul începe la poarta închisorii.</p><div class="hartii">${H.pagini.map((_, i) => foaiaScrisa(H, i)).join('')}</div>
       <div class="row" style="justify-content:center;margin-top:16px"><button class="btn" id="m">Ia iPad-ul: poarta închisorii</button></div></div>`;
     $('#m').onclick = () => { SFX.clic(); S.poarta = nou().poarta; ecran('poarta'); };
   },
