@@ -290,7 +290,7 @@ const TIPAR = {
     $('#scene').innerHTML = `${cap(P.titlu2, P.text)}${scenaT(masina({ lacat: 1 }), `<p class="et-i2">${P.mis}</p><div class="rlist">${P.unde.map(([t], i) => `<button data-u="${i}"><b>${t}</b></button>`).join('')}</div>`)}`;
     $$('[data-u]').forEach(b => { b.onclick = () => { const r = P.unde[+b.dataset.u][1]; if (r) { SFX.gresit(); scutura(b); misiuneaNoua(r); return; } b.classList.add('da'); SFX.bravo(); umple('unde'); setTimeout(() => { if (S.p === PAG.tiparnita) pasulT('roata'); }, 600); }; });
   },
-  /* parola și cheia sunt numai pe hârtie, pe spatele paginii 2; aici nu se arată niciun bilet, fiindcă n-ar semăna cu cel scris de mână */
+  /* parola și cheia sunt numai pe hârtie, pe pagina 4 a scrisorii; aici nu se arată niciun bilet, fiindcă n-ar semăna cu cel scris de mână */
   roata() {
     const P = G.tiparnita;
     cifru($('#scene'), { s: S.tiparnita, parola: P.parola, cheie: P.cheie, titlu: P.titluR, poza: masina({ lacat: !S.tiparnita.cheieOk }), sfat: P.sfat, buton: P.buton, indicii: P.indicii, lacat: P.lacat, gresit: () => { SFX.tuse(); scutura($('.cifru .tip-p')); }, reusit: () => { setTimeout(() => { if (S.p === PAG.tiparnita && S.ecran === 'ziar') pasulT('deschis'); }, 700); } });

@@ -550,12 +550,13 @@ body:has(.bara button){--bara:48px}
 .ecran .msg{color:#fff4d6}.ecran .msg.bad{color:#ffc2b5}.ecran .hint{color:#ffe58a}
 
 /* ===================== HÂRTIILE (numai în machetă) ===================== */
-.hartii{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.86fr);gap:24px;align-items:start}
+.hartii{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
 .hart{position:relative;font-size:19.500px;line-height:1.28;padding:16px 20px 14px}.hart p{margin:0 0 8px}
 .hart.f2{transform:rotate(1deg)}
 .hart.f3{font:700 25px/1.22 Caveat,var(--mana);color:#7a3413;transform:rotate(-2deg)}.hart ol{margin:0 0 8px;padding-left:1.2em}.hart .tt3{font-size:1.2em;text-align:center;text-decoration:underline;text-underline-offset:4px}
 .hart .cod{font:400 34px/1.1 var(--mana);letter-spacing:.13em;text-align:center;margin:6px 0 10px;white-space:nowrap}
 .qr{width:96px;height:96px;border:2.5px dashed #1c2f52;border-radius:6px;display:grid;place-items:center;text-align:center;font:700 14px/1.2 var(--ui);margin:2px auto 8px}
+.hart small{display:block;font:700 15px/1 var(--ui);text-align:center;color:#3f7d1e}.nr-f{position:absolute;left:10px;bottom:8px;width:28px;height:28px;border:2px solid;border-radius:50%;display:grid;place-items:center;font:700 17px/1 var(--ui)}.hart{padding-bottom:42px!important}
 .josh{display:flex;justify-content:space-between;align-items:end;gap:12px}.chz{display:grid;justify-items:center}.chz small{font-size:15px}
 .cheita{width:118px;height:auto;display:block}.cheita text{font-family:var(--mana)}.chz2{display:flex;align-items:center;justify-content:center;gap:5px}.chz2 .cheita{width:76px}
 .gogo{width:32px;height:32px;flex:none}
