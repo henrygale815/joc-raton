@@ -24,7 +24,8 @@ const putinaMiscare = matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* ---------- ciorna: ce pagini mai sunt de terminat ---------- */
 const DE_FACUT = LISTA.filter(l => l[2]).map(l => l[0]);   // toate paginile care primesc ștampilă, în ordine
 const cadreCuHot = G.comic.cadre.filter(c => c.hot).length;
-const tiparit = () => ['editie', 'medalie'].includes(S.tiparnita.pas);
+/* cine are deja pălăria a tipărit ziarul o dată: rămâne tipărit și când joacă iar tiparnița */
+const tiparit = () => S.palarie === 2 || ['editie', 'medalie'].includes(S.tiparnita.pas);
 const GATA = { ce: () => S.g.ce && S.g.cine, anunturi: () => S.anunturi.length === 4, cand: () => S.g.cand, comic: () => S.hot.length === cadreCuHot, concurs: () => S.g.dece,
   prima: () => tiparit(), tiparnita: () => tiparit() };
 const deCitit = k => LISTA[PAG[k] - 1][2] === 2;
@@ -256,7 +257,7 @@ const BARA = [['Hârtiile', ['acasa'], () => ecran('acasa')],
   ['Celula', ['celula', 'raport', 'dezvaluire'], () => { S.poarta.deschis = 1; S.cel = nou().cel; ecran('celula'); }],
   ['Știrile', ['video', 'ciorna'], () => { S.poarta.deschis = 1; S.cio = 0; ecran('video'); }],
   ['Ziarul', ['ziar'], () => { S.cio = 1; ecran('ziar', 1); }],
-  ['Sfârșitul', ['final', 'meniu'], () => { totRezolvat(); S.g.unde = 0; S.tiparnita = nou().tiparnita; ecran('ziar', PAG.tiparnita); }]];
+  ['Sfârșitul', ['final', 'meniu'], () => { totRezolvat(); S.g.unde = 0; S.tiparnita = nou().tiparnita; S.palarie = 0; ecran('ziar', PAG.tiparnita); }]];
 function bara() {
   const B = $('#bara'); if (!DEMO) { B.hidden = true; $('#note').hidden = true; return; }
   B.innerHTML = `<b>Machetă</b>${BARA.map(([t, e], i) => `<button data-b="${i}" aria-pressed="${e.includes(S.ecran)}">${t}</button>`).join('')}<button class="dr" data-b="z">De la capăt</button><button data-b="n" aria-pressed="${S.note}">${S.note ? 'Ascunde notele' : 'Note'}</button>`;

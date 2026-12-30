@@ -29,7 +29,7 @@ const SPUSE = {
 /* un indiciu pe rând, în același loc */
 const indiciu = (lista, s, id = 'tip') => { const b = $('#' + id); if (b) b.onclick = () => { SFX.clic(); schimba($('#ms'), cuPagini(lista[s.tip % lista.length])); $('#ms').className = 'msg good nou-t'; s.tip++; salveaza(); }; };
 /* o pagină terminată se poate juca din nou; ștampila și găurile umplute rămân */
-const DIN_NOU = { ce: () => { S.ce = nou().ce; }, anunturi: () => { S.anunturi = []; }, cand: () => { S.cand = nou().cand; }, comic: () => { S.hot = []; } };
+const DIN_NOU = { ce: () => { S.ce = nou().ce; }, anunturi: () => { S.anunturi = []; }, cand: () => { S.cand = nou().cand; }, comic: () => { S.hot = []; }, tiparnita: () => { S.tiparnita = { ...nou().tiparnita, titlu: S.tiparnita.titlu }; } };
 const joacaDinNou = k => { DIN_NOU[k](); SFX.pagina(); ecran('ziar', PAG[k]); };
 const iarasi = () => `<button class="hint iarasi" id="iarp">${G.iarasi}</button>`, dinNou = () => { $('#iarp').onclick = () => joacaDinNou(ORDINE[S.p]); };
 const scutura = b => { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); };
@@ -330,7 +330,7 @@ const TIPAR = {
     const P = $('#prem');
     /* legitimația apare abia când pălăria e pe cap: Archer face poza pentru ea */
     const sfarsit = acum => {
-      P.innerHTML = `<p>${M.t}</p><div class="leg ${acum ? 'apare' : ''}">${img('david2-detectiv.jpg', 'David 2, cu pălăria de detectiv')}<div><b class="n">${L[0]}<br>${L[1]}</b>Nume: <s>${n[0]}</s> <s>${n[1]}</s> <u>${n[2]}</u><br>Angajat ca: ${L[3]}<br>Plata: ${L[4]}<br>Valabilă ${L[5]}</div></div><div class="row"><button class="btn pulse2" id="fin">${M.stinge}</button><button class="hint" id="ie">${M.inapoi}</button></div>`;
+      P.innerHTML = `<p>${M.t}</p><div class="leg ${acum ? 'apare' : ''}">${img('david2-detectiv.jpg', 'David 2, cu pălăria de detectiv')}<div><b class="n">${L[0]}<br>${L[1]}</b>Nume: <s>${n[0]}</s> <s>${n[1]}</s> <u>${n[2]}</u><br>Angajat ca: ${L[3]}<br>Plata: ${L[4]}<br>Valabilă ${L[5]}</div></div><div class="row"><button class="btn pulse2" id="fin">${M.stinge}</button><button class="hint" id="ie">${M.inapoi}</button>${S.terminat ? `<button class="hint" id="iarp">${G.iarasi}</button>` : ''}</div>`; if (S.terminat) dinNou();
       $('#fin').onclick = () => ecran('final'); $('#ie').onclick = () => mergi(1);
     };
     const blit = () => { const f = $('#cap2'); f.classList.remove('blit'); void f.offsetWidth; f.classList.add('blit'); SFX.declic(); };
@@ -375,7 +375,7 @@ function editia() {
   const E = G.editie, t = G.tiparnita.titluri[Math.max(0, S.tiparnita.titlu)];
   $('#scene').innerHTML = `<div class="ed"><div class="cap1"><b class="t">GAZETA MIȘȘIȘȘIPPI</b></div><div class="data">${E.data.map((x, i) => `<span${i === 2 ? ' id="pret" class="hold"' : ''}>${x}</span>`).join('')}</div><h1>${t}</h1><p class="sub">${E.sub}</p>
     <div class="trei"><div><div class="portret">${img(S.palarie === 2 ? 'david2-detectiv.jpg' : 'david2-portret.jpg', 'David 2, detectivul Gazetei, cu lupa')}<span class="stampila">${E.stampila}</span></div><p class="legenda">${S.palarie === 2 ? E.legenda2 : E.legenda}</p></div><div><p>${cuGauri(E.gauri)}</p><p>${E.plans}</p><p>${E.cititor}</p></div><div><figure class="poz">${img('poza-zilei.jpg', 'Sania lui Moș Crăciun trece prin fața lunii. Tenneșșee se uită cu binoclul în partea cealaltă.')}</figure><p class="legenda">${E.pozaZilei}</p><button class="vezi" data-go="${PAG.evadare}">→ ${cuPagini(E.evadarea)}</button></div></div>
-    <div class="jos"><p>${E.voce}</p><button class="btn ${S.tiparnita.pas === 'editie' ? 'pulse2' : ''}" id="m">${S.tiparnita.pas === 'editie' ? E.departe : E.medalia}</button></div></div>`;
+    <div class="jos"><p>${E.voce}</p><button class="btn ${S.palarie < 2 ? 'pulse2' : ''}" id="m">${S.palarie < 2 ? E.departe : E.medalia}</button></div></div>`;
   /* titlul lung se micșorează cât să încapă pe un rând; măsurăm din nou după ce se încarcă literele */
   const h = $('.ed h1'), incape = () => { if (!h.isConnected) return; h.style.removeProperty('--k'); const k = h.parentElement.offsetWidth / (h.scrollWidth + 1); if (k < 1) h.style.setProperty('--k', k); };
   incape(); document.fonts?.ready.then(incape);
