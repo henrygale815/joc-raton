@@ -557,6 +557,8 @@ body:has(.bara button){--bara:48px}
 .hart .cod{font:400 34px/1.1 var(--mana);letter-spacing:.13em;text-align:center;margin:6px 0 10px;white-space:nowrap}
 .qr{width:96px;height:96px;border:2.5px dashed #1c2f52;border-radius:6px;display:grid;place-items:center;text-align:center;font:700 14px/1.2 var(--ui);margin:2px auto 8px}
 .hart small{display:block;font:700 15px/1 var(--ui);text-align:center;color:#3f7d1e}.nr-f{position:absolute;left:10px;bottom:8px;width:28px;height:28px;border:2px solid;border-radius:50%;display:grid;place-items:center;font:700 17px/1 var(--ui)}.hart{padding-bottom:42px!important}
+/* culorile de pe foile scrise de mână: numerele în cerc verde deschis, codurile verde închis, parola tiparniței roșie, cheia și parola de la poartă maro */
+.c-nr{display:inline-grid;place-items:center;width:1.4em;height:1.4em;margin:-.2em .04em;border:.13em solid #57a51f;border-radius:50%;color:#3a7d10;font-size:.95em;line-height:1;vertical-align:.02em}.c-cod{color:#0b6e5c}.c-par{color:#c01616}.c-maro{color:#7a2e1d}
 .josh{display:flex;justify-content:space-between;align-items:end;gap:12px}.chz{display:grid;justify-items:center}.chz small{font-size:15px}
 .cheita{width:118px;height:auto;display:block}.cheita text{font-family:var(--mana)}.chz2{display:flex;align-items:center;justify-content:center;gap:5px}.chz2 .cheita{width:76px}
 .gogo{width:32px;height:32px;flex:none}
